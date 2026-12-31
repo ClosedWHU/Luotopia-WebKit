@@ -1,3 +1,7 @@
+export { setupTabs } from './marketing-tabs.js';
+export { setupImageLightbox } from './marketing-lightbox.js';
+export { createHeightAnimator, setupDrawerGroup } from './marketing-drawers.js';
+
 /*
  * The scene light.
  *

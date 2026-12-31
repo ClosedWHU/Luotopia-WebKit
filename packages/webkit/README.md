@@ -117,6 +117,14 @@ Use one provider of each kind per document. Both accept an optional `storageKey`
 - `/i18n` exports `LocaleProvider`, `LanguageSelector` and `useLocale()`. Supply a nonempty `locales` list of unique language tags as `{ value, label, dir? }` and optionally `defaultLocale`. The hook returns `locale`, `locales` and `setLocale`. The provider updates the document language and optional direction. Use `locale` to select application translations, including the selector `label` and dialog button text. No catalogs are bundled.
 - `/hooks` exports `usePreference(storageKey, initial, options)` returning `[value, select]` and `useDialog(open)` returning a native dialog ref. All subpath exports are available at the root.
 
+### Marketing interactions
+
+Import the controllers from `@closedwhu/luotopia-webkit/marketing`. Create one `AbortController` per page and abort it before removing the page. Use unique IDs for panels and dialogs.
+
+- Call `setupTabs(tablist, initialButton, signal)` on the `Tabs.astro` root. Supply a button selected from the URL or device, or pass `null` for the first tab. Arrow keys, Home and End move focus and select the associated `aria-controls` panel.
+- Create `const animate = createHeightAnimator(signal)` once. Call `setupDrawerGroup(group, animate, signal)` for each `[data-drawer-group]` containing `DownloadDrawer.astro` elements. Enter or Space toggles the focused summary. The previous drawer closes after its replacement opens. `animate(element, fromPx, null, onDone)` expands a padding-free body to its natural height. Pass a pixel target to collapse it.
+- Call `setupImageLightbox(dialog, signal, getScrollController)` on the image dialog. Link each thumbnail with `data-image-lightbox` set to its dialog ID and `href` set to the original image. The optional getter returns an object with `stop()`, `start()` and `isStopped`. Wheel and pinch zoom around the pointer, dragging pans, and Escape returns focus to the link.
+
 ## Keyboard and small screens
 
 Tab to each native selector and use the platform's arrow keys to change options. Activate buttons with Enter or Space. In a dialog, Tab and Shift+Tab cycle through controls. Mark a focus target with `data-autofocus`. Confirmation starts on Cancel. Escape and the close button request cancellation unless busy. Closing restores focus to the opener when it remains mounted. Use ordinary forms inside `Dialog` and handle submission in the application.

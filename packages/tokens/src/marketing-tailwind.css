@@ -747,8 +747,8 @@ body {
   pointer-events: none;
 }
 
-.state-layer:hover::before {
-  opacity: 0.08;
+@media (hover: hover) {
+  .state-layer:hover::before { opacity: 0.08; }
 }
 
 .state-layer:focus-visible::before {
@@ -757,13 +757,6 @@ body {
 
 .state-layer:active::before {
   opacity: 0.12;
-}
-
-/* The tint is a hover affordance; `:active` already covers the touch press. */
-@media (hover: none) {
-  .state-layer:hover::before {
-    opacity: 0;
-  }
 }
 
 /*
