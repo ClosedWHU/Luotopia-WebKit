@@ -11,7 +11,8 @@ if (process.env.GITHUB_REPOSITORY !== 'ClosedWHU/Luotopia-WebKit' ||
 for (const part of ['tokens', 'webkit']) {
   const {name, version} = JSON.parse(readFileSync(`packages/${part}/package.json`));
   if (name !== `@closedwhu/luotopia-${part}` || !/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Unexpected release');
-  const file = `artifacts/closedwhu-luotopia-${part}-${version}.tgz`;
+  // npm interprets an unprefixed owner/name pair as a GitHub repository.
+  const file = `./artifacts/closedwhu-luotopia-${part}-${version}.tgz`;
   const url = `${registry}/${name.replace('/', '%2f')}/${version}`;
   const current = await fetch(url);
   if (current.ok) {
