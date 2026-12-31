@@ -1,0 +1,22 @@
+---
+/** The host manages disclosure groups and optional height transitions. */
+export interface Props {
+  title: string;
+  open?: boolean;
+}
+
+const { title, open = false } = Astro.props;
+---
+
+<details class="lt-dl-drawer" open={open}>
+  <summary class="lt-dl-drawer-head state-layer flex items-center gap-2 px-3.5 py-3 cursor-pointer select-none list-none">
+    <slot name="icon" />
+    <h4 class="flex-1 text-title-small text-on-surface">{title}</h4>
+    <slot name="caret" />
+  </summary>
+  <div class="lt-dl-drawer-body">
+    <div class="space-y-2 px-3.5 py-3">
+      <slot />
+    </div>
+  </div>
+</details>

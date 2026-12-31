@@ -1,7 +1,7 @@
 {
   "name": "@closedwhu/luotopia-webkit",
-  "version": "0.2.0",
-  "description": "Accessible React controls and preferences for Luotopia products",
+  "version": "0.3.0",
+  "description": "React product controls and independent Astro marketing components for Luotopia",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -14,6 +14,7 @@
   },
   "files": [
     "dist",
+    "marketing/*.astro",
     "src/styles.css",
     "LICENSE",
     "NOTICE",
@@ -35,6 +36,13 @@
     "@closedwhu/luotopia-tokens": "workspace:^"
   },
   "exports": {
+    "./marketing": {
+      "types": "./dist/marketing.d.ts",
+      "import": "./dist/marketing.js"
+    },
+    "./marketing/AuroraBackground.astro": "./marketing/AuroraBackground.astro",
+    "./marketing/PageHeader.astro": "./marketing/PageHeader.astro",
+    "./marketing/FeatureCard.astro": "./marketing/FeatureCard.astro",
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
@@ -51,6 +59,12 @@
       "types": "./dist/i18n.d.ts",
       "import": "./dist/i18n.js"
     },
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./marketing/ImageLightbox.astro": "./marketing/ImageLightbox.astro",
+    "./marketing/DownloadDrawer.astro": "./marketing/DownloadDrawer.astro",
+    "./marketing/Hero.astro": "./marketing/Hero.astro",
+    "./marketing/Actions.astro": "./marketing/Actions.astro",
+    "./marketing/Tabs.astro": "./marketing/Tabs.astro",
+    "./marketing/IconPlate.astro": "./marketing/IconPlate.astro"
   }
 }

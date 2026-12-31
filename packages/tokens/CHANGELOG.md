@@ -1,5 +1,11 @@
 # @closedwhu/luotopia-tokens
 
+## 0.2.0
+
+### Minor Changes
+
+- Add the independent marketing palette, typography, glass surfaces, motion and component styles. Share configurable tap feedback across both designs.
+
 ## 0.1.1
 
 ### Patch Changes

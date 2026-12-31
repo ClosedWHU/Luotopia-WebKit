@@ -17,14 +17,16 @@ export interface ChoiceMenuProps<T extends string> {
   label: string;
   title: string;
   closeLabel: string;
+  closeIcon?: ReactNode;
+  checkIcon?: ReactNode;
   children: ReactNode;
   options: readonly ChoiceOption<T>[];
   value: T;
   onSelect: (value: T) => void;
 }
 
-function ChoiceDialog({ title, closeLabel, close, children }: {
-  title: string; closeLabel: string; close: () => void; children: ReactNode;
+function ChoiceDialog({ title, closeLabel, closeIcon, close, children }: {
+  title: string; closeLabel: string; closeIcon?: ReactNode; close: () => void; children: ReactNode;
 }) {
   const ref = useDialog();
   const heading = useId();
@@ -37,10 +39,10 @@ function ChoiceDialog({ title, closeLabel, close, children }: {
         <div className="lt-choice-heading">
           <h2 id={heading}>{title}</h2>
           <button type="button" aria-label={closeLabel} onClick={close}>
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"
+            {closeIcon ?? <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"
               stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               <path d="M5 5l10 10M15 5L5 15" />
-            </svg>
+            </svg>}
           </button>
         </div>
         {children}
@@ -52,7 +54,7 @@ function ChoiceDialog({ title, closeLabel, close, children }: {
 /** Enter, Space or Down opens at the selection. Up/Down wrap, Home/End jump,
  * Enter or Space selects, and Escape returns focus to the trigger. */
 export function ChoiceMenu<T extends string>({ id, align = 'end', label, title, closeLabel, children,
-  options, value, onSelect }: ChoiceMenuProps<T>) {
+  options, value, onSelect, checkIcon, closeIcon }: ChoiceMenuProps<T>) {
   const generated = useId();
   const menuId = id ?? generated;
   const [open, setOpen] = useState(false);
@@ -111,9 +113,9 @@ export function ChoiceMenu<T extends string>({ id, align = 'end', label, title, 
         role="menuitemradio" aria-checked={checked} tabIndex={compact && checked ? 0 : -1}
         onClick={() => { onSelect(option.value); close(); }}>
         {option.icon}{option.label}
-        {checked && <svg className="lt-choice-check" aria-hidden="true" width="16" height="16"
+        {checked && (checkIcon ?? <svg className="lt-choice-check" aria-hidden="true" width="16" height="16"
           viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8"
-          strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 8l3.5 3.5L13.5 4" /></svg>}
+          strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 8l3.5 3.5L13.5 4" /></svg>)}
       </button>;
     })}
   </div>;
@@ -132,7 +134,7 @@ export function ChoiceMenu<T extends string>({ id, align = 'end', label, title, 
       {children}
     </button>
     {compact && open
-      ? <ChoiceDialog title={title} closeLabel={closeLabel} close={close}>{choices}</ChoiceDialog>
+      ? <ChoiceDialog title={title} closeLabel={closeLabel} closeIcon={closeIcon} close={close}>{choices}</ChoiceDialog>
       : choices}
   </div>;
 }

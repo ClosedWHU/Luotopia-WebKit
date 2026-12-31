@@ -1,5 +1,27 @@
 # Luotopia WebKit
 
+## Marketing with Astro
+
+| Entry under `@closedwhu/luotopia-webkit/marketing/` | Host supplies |
+| --- | --- |
+| `AuroraBackground.astro` | Optional WebGL enhancement |
+| `IconPlate.astro` | Light and dark image sources, alternative text and optional glass plate |
+| `Hero.astro` | Heading words, text, link, mark, subtitle, arrow and action slots |
+| `PageHeader.astro` | Title, subtitle and optional narrow layout |
+| `FeatureCard.astro` | Title, description, icon slot and optional badge |
+| `Actions.astro` | Primary and secondary URLs, labels and icon slots |
+| `Tabs.astro` | Tab definitions, Icon component, selection and keyboard handling |
+| `DownloadDrawer.astro` | Summary, icon, caret and content slots, plus `marketing-actions.css` |
+| `ImageLightbox.astro` | Labels, close icon, image source and dialog controls |
+
+For marketing pages, import `tailwindcss` and then `@closedwhu/luotopia-tokens/marketing-tailwind.css`. Include the `@closedwhu/luotopia-webkit/marketing` directory in Tailwind's `@source` paths relative to your stylesheet. Import `PageHeader.astro`, `AuroraBackground.astro` and `FeatureCard.astro` from `@closedwhu/luotopia-webkit/marketing/`. Pass text through props and supply a named `icon` slot for the card. Aurora includes a CSS field. The host can mount a shader in `[data-lt-aurora-field]`.
+
+Import `setupGlassLight` and `setupReveals` from `@closedwhu/luotopia-webkit/marketing`. Pass an AbortSignal to the former and the reduced motion preference to the latter. Abort the signal and run both returned cleanup functions before navigation. Set `data-revealed="true"` on reveal elements when scripting is disabled or unavailable. The marketing entry has no React runtime imports.
+
+## React products
+
+The stylesheet suppresses browser tap highlights on links and buttons. Set `data-lt-tap-highlight="native"` on a control or parent to restore them, or set `--lt-tap-highlight` to a color.
+
 Use React 19 and React DOM 19. Import the stylesheet once in your application entry. It loads the product and brand tokens through CSS imports. Use a bundler that resolves package CSS imports.
 
 ```tsx
@@ -52,6 +74,8 @@ All components and their prop types are named exports from the package root.
 ## Preferences and hooks
 
 `ChoiceMenu` from the root entry accepts `value`, `onSelect`, `options` and trigger content as children. Provide an accessible `label`, a dialog `title` and a translated `closeLabel`. Each option has a unique string `value`, a `label` and optional `icon`, `lang` and `dir`. Set `align="start"` to align the desktop menu with the start of the trigger. The default is `end`.
+
+Pass decorative `checkIcon` and `closeIcon` elements to match an existing icon set. Use `className="lt-choice-check"` on the check icon to align it at the end of the row.
 
 Enter, Space or Down opens the menu at the current selection. Use Up and Down to cycle, Home and End to jump, Enter or Space to select and Escape to dismiss. At widths up to 760px the same choices appear in a centered modal with a close button. The native `ThemeSelector` and `LanguageSelector` remain available for forms.
 
