@@ -1,5 +1,16 @@
 # @closedwhu/luotopia-webkit
 
+## 0.3.0
+
+### Minor Changes
+
+- Add independent marketing styles, glass lighting, reveal effects and Astro components. ChoiceMenu accepts custom check and close icons. Links and buttons now suppress browser tap highlights by default. Use `data-lt-tap-highlight="native"` to restore them.
+
+### Patch Changes
+
+- Updated dependencies
+  - @closedwhu/luotopia-tokens@0.2.0
+
 ## 0.2.0
 
 ### Minor Changes

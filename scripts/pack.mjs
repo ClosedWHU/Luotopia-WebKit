@@ -29,6 +29,8 @@ for (const part of ['tokens', 'webkit']) {
     if (!read(file).equals(readFileSync(file))) throw new Error(`Notice mismatch: ${file}`);
   }
   for (const f of files) {
+    if (part === 'webkit' && /^package\/marketing\/[A-Z][A-Za-z]+\.astro$/.test(f) &&
+        Object.values(meta.exports).includes(`./${f.slice(8)}`)) continue;
     if (!/^package\/(LICENSE|NOTICE|THIRD_PARTY_NOTICES\.md|README\.md|package\.json|src\/[a-z0-9-]+\.css|dist\/[a-z0-9-]+\.(js|d\.ts))$/.test(f)) throw new Error(`Unexpected file: ${f}`);
   }
   const packed = JSON.parse(read('package.json'));

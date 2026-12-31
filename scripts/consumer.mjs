@@ -57,10 +57,13 @@ checkConsumer(dependencies, (cwd, run) => {
       options:[{value:'en', label:'English', lang:'en'}], value:'en', onSelect(){}}, 'English'));
     if (!menu.includes('aria-checked="true"') || !menu.includes('lang="en"')) throw new Error(menu);
     import {readFileSync} from 'node:fs';
-    for (const file of ['tokens/product.css','tokens/brand.css','webkit/styles.css']) {
+    for (const file of ['tokens/product.css','tokens/brand.css','tokens/marketing.css','tokens/marketing-tailwind.css',
+      'webkit/styles.css', 'webkit/marketing/PageHeader.astro', 'webkit/marketing/AuroraBackground.astro', 'webkit/marketing/FeatureCard.astro']) {
       if (!readFileSync(new URL(import.meta.resolve('@closedwhu/luotopia-' + file))).length) throw new Error(file);
     }
     const html = renderToStaticMarkup(h(Button,{busy:true},'Confirm'));
+    const marketing = await import('@closedwhu/luotopia-webkit/marketing');
+    if (!marketing.setupGlassLight || !marketing.setupReveals) throw new Error('Missing marketing effects');
     if (!html.includes('disabled') || !html.includes('Confirm')) throw new Error(html);
     console.log('Consumer verified CSS, declarations and React SSR:', html);
   `);
