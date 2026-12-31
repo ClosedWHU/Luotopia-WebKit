@@ -99,12 +99,15 @@ await checkConsumer(dependencies, (cwd, run) => {
 await checkConsumer({[webkit]:dependencies[webkit], [tokens]:dependencies[tokens]}, (cwd, run) => {
   writeFileSync(join(cwd, 'marketing.mjs'), `
     import assert from 'node:assert/strict';
-    import {setupGlassLight, setupReveals} from '@closedwhu/luotopia-webkit/marketing';
+    import {setupGlassLight, setupReveals, setupTabs, setupImageLightbox, setupDrawerGroup, createHeightAnimator} from '@closedwhu/luotopia-webkit/marketing';
     for (const name of ['react', 'react-dom']) {
       assert.throws(() => import.meta.resolve(name), {code:'ERR_MODULE_NOT_FOUND'});
     }
     assert.equal(typeof setupGlassLight, 'function');
     assert.equal(typeof setupReveals, 'function');
+    for (const controller of [setupTabs, setupImageLightbox, setupDrawerGroup, createHeightAnimator]) {
+      assert.equal(typeof controller, 'function');
+    }
   `);
   run('node', ['marketing.mjs']);
 });

@@ -175,7 +175,7 @@ export function setupImageLightbox(
   doc.querySelectorAll<HTMLAnchorElement>("[data-image-lightbox]").forEach((link) => {
     if (link.dataset.imageLightbox !== dialog.id) return;
     listen(link, "click", (event) => {
-      if (typeof dialog.showModal !== "function" || event.button !== 0 ||
+      if (link.dataset.imageLightbox !== dialog.id || typeof dialog.showModal !== "function" || event.button !== 0 ||
           event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       trigger = link;

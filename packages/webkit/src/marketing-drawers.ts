@@ -87,15 +87,16 @@ export function setupDrawerGroup(
     const drawer = head.closest<HTMLDetailsElement>("details.lt-dl-drawer");
     if (!drawer) return;
     event.preventDefault();
-    if (drawer.open) {
+    if (drawer.open && current === drawer) {
       if (current === drawer) current = null;
       closeDrawer(drawer);
       return;
     }
+    const body = drawer.querySelector<HTMLElement>(".lt-dl-drawer-body");
+    const from = drawer.open && body ? body.getBoundingClientRect().height : 0;
     current = drawer;
     drawer.open = true;
-    const body = drawer.querySelector<HTMLElement>(".lt-dl-drawer-body");
-    if (body) animateHeight(body, 0, null, closeOthers);
+    if (body) animateHeight(body, from, null, closeOthers);
     else closeOthers();
   }
 

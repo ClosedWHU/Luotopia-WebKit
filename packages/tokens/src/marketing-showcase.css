@@ -71,6 +71,7 @@
  * build animation, straight to the settled state); these four CSS fades are
  * the half of the component the query never reached. */
 @media (prefers-reduced-motion: reduce) {
+  .brand3d .lt-btn:hover { transform: none; }
   .brand3d .viewer canvas,
   .brand3d .viewer .poster,
   .brand3d .tag,

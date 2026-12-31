@@ -1,5 +1,9 @@
 # @closedwhu/luotopia-webkit
 
+## 0.5.0
+
+Add optional DOM controllers for marketing tabs, grouped drawers and image previews. Keep keyboard handling, focus restoration and gesture cleanup independent of React. Respect reduced motion on secondary actions. Update tokens to 0.2.2.
+
 ## 0.4.0
 
 ### Minor Changes

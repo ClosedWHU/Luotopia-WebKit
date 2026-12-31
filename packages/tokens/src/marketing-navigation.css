@@ -372,6 +372,9 @@
 @media (prefers-reduced-motion: reduce) {
   .lt-navbar,
   .lt-mobile-menu,
+  .lt-mobile-menu[data-open="true"],
+  .lt-mobile-menu-scroll,
+  .lt-mobile-menu[data-open="true"] .lt-mobile-menu-scroll,
   .lt-mobile-menu .lt-navlink,
   .lt-lang-option,
   .lt-lang-chip,
