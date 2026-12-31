@@ -14,7 +14,8 @@ for (const part of ['tokens', 'webkit']) {
   // npm interprets an unprefixed owner/name pair as a GitHub repository.
   const file = `./artifacts/closedwhu-luotopia-${part}-${version}.tgz`;
   const url = `${registry}/${name.replace('/', '%2f')}/${version}`;
-  const current = await fetch(url);
+  const lookup = () => fetch(url, {cache: 'no-store', signal: AbortSignal.timeout(15000)});
+  const current = await lookup();
   if (current.ok) {
     const existing = await current.json();
     console.log(`Already published ${name}@${version} ${existing.dist.integrity}`);
@@ -23,15 +24,22 @@ for (const part of ['tokens', 'webkit']) {
   if (current.status !== 404) throw new Error(`${name} registry lookup: ${current.status}`);
   const expected = 'sha512-' + createHash('sha512').update(readFileSync(file)).digest('base64');
   execFileSync('npm', ['publish', file, '--access', 'public', '--provenance', '--registry', registry, '--ignore-scripts'], {stdio: 'inherit'});
-  for (let attempt = 0; ; attempt++) {
-    const response = await fetch(url);
+  // npm can acknowledge a write minutes before registry readers see it.
+  // Only repeat the read, never the publish operation.
+  const deadline = Date.now() + 12 * 60_000;
+  for (;;) {
+    const response = await lookup();
     if (response.ok) {
       const published = await response.json();
       if (published.dist.integrity !== expected) throw new Error(`Unexpected registry content for ${name}`);
-      console.log(`Verified ${name}@${version} ${expected}`);
-      break;
+      if (published.dist.attestations?.provenance) {
+        console.log(`Verified ${name}@${version} ${expected}`, published.dist.attestations.url);
+        break;
+      }
+    } else if (response.status !== 404) {
+      throw new Error(`Registry verification: ${response.status}`);
     }
-    if (attempt >= 11 || response.status !== 404) throw new Error(`Registry verification: ${response.status}`);
-    await delay(5000);
+    if (Date.now() >= deadline) throw new Error(`Registry metadata pending for ${name}@${version}`);
+    await delay(15000);
   }
 }
