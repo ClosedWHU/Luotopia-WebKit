@@ -58,7 +58,7 @@
   border-radius: 50%;
 }
 .lt-button:focus, .lt-field input:focus, .lt-choice select:focus {
-  outline: 3px solid var(--lt-accent);
+  outline: 3px solid var(--lt-focus, var(--lt-accent));
   outline-offset: 3px;
 }
 .lt-button:focus:not(:focus-visible), .lt-choice select:focus:not(:focus-visible) { outline: none; }

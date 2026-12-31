@@ -21,7 +21,19 @@
   --lt-enter: 240ms;
   --lt-ease: cubic-bezier(.2, .7, .2, 1);
   --lt-gutter: 20px;
-  --lt-gutter: clamp(20px, 5vw, 80px);
+  --lt-focus: var(--lt-accent);
+}
+
+@supports (width: clamp(20px, 5vw, 80px)) {
+  :root { --lt-gutter: clamp(20px, 5vw, 80px); }
+}
+
+@media (forced-colors: active) {
+  :root { --lt-focus: Highlight; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --lt-quick: 0ms; --lt-enter: 0ms; }
 }
 
 :root[data-theme='dark'] {
