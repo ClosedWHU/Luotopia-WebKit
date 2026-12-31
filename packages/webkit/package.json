@@ -7,6 +7,7 @@
   "publishConfig": {"access": "public", "registry": "https://registry.npmjs.org/"},
   "files": ["dist", "src/styles.css", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"],
   "type": "module",
+  "scripts": {"build": "tsc", "typecheck": "tsc --noEmit"},
   "sideEffects": ["**/*.css"],
   "peerDependencies": {"react": "^19.0.0", "react-dom": "^19.0.0"},
   "dependencies": {"@closedwhu/luotopia-tokens": "workspace:^"},
