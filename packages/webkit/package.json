@@ -1,0 +1,20 @@
+{
+  "name": "@closedwhu/luotopia-webkit",
+  "version": "0.1.0",
+  "description": "Accessible React controls and preferences for Luotopia products",
+  "license": "MIT",
+  "repository": {"type": "git", "url": "git+https://github.com/ClosedWHU/Luotopia-WebKit.git", "directory": "packages/webkit"},
+  "publishConfig": {"access": "public", "registry": "https://registry.npmjs.org/"},
+  "files": ["dist", "src/styles.css", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"],
+  "type": "module",
+  "sideEffects": ["**/*.css"],
+  "peerDependencies": {"react": "^19.0.0", "react-dom": "^19.0.0"},
+  "dependencies": {"@closedwhu/luotopia-tokens": "workspace:^"},
+  "exports": {
+    ".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"},
+    "./hooks": {"types": "./dist/hooks.d.ts", "import": "./dist/hooks.js"},
+    "./theme": {"types": "./dist/theme.d.ts", "import": "./dist/theme.js"},
+    "./i18n": {"types": "./dist/i18n.d.ts", "import": "./dist/i18n.js"},
+    "./styles.css": "./src/styles.css"
+  }
+}

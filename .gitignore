@@ -1,0 +1,11 @@
+node_modules/
+dist/
+out/
+.next/
+*.tgz
+*.tsbuildinfo
+.env*
+.npmrc
+coverage/
+test-results/
+playwright-report/
