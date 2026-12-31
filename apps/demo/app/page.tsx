@@ -34,7 +34,7 @@ export default function Page() {
             <h1>WebKit Demo</h1>
           </div>
           <p className="lead">Try React components for forms, feedback and preferences. Copy the examples into your project.</p>
-          <div className="links"><a href="#setup">Set up WebKit ↓</a><a href="#button">Explore components ↓</a></div>
+          <div className="links"><a href="#setup">Set up WebKit ↓</a><a href="#button">Explore components ↓</a><a href="/marketing/">Marketing demo →</a></div>
         </section>
         <section id="setup" tabIndex={-1}>
           <h2>Setup</h2>

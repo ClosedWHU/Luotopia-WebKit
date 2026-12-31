@@ -1,12 +1,14 @@
 # Luotopia WebKit
 
-React components and CSS design tokens for Luotopia products. The CSS package works independently of React. The component library accepts application data and callbacks through props.
+WebKit has two independent design systems. The product theme serves React applications. The marketing theme uses Aurora backgrounds, glass surfaces and Astro components. Use one theme per document. Both support configurable tap feedback. The CSS package works independently of React.
 
 Use Node 22 and `corepack pnpm install --frozen-lockfile` at the repository root. See [CONTRIBUTING.md](CONTRIBUTING.md) before adding components or assets.
 
 The code is [MIT licensed](LICENSE). See [NOTICE](NOTICE) for branding and [third-party notices](THIRD_PARTY_NOTICES.md) for external materials.
 
 ## [WebKit Demo](https://webkit.whu.sb)
+
+The [marketing demo](https://webkit.whu.sb/marketing/) is a separate Astro document. Its stylesheet never enters the React example page. Both static builds share the same Pages deployment.
 
 Run `pnpm build` from the workspace root to generate `apps/demo/out`. Cloudflare Pages serves that directory from the `luotopia-webkit` project. The production branch is `main`. Run `wrangler pages dev` from the root to preview the exported site with its response headers. The demo deploys independently of npm releases.
 

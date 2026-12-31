@@ -1,0 +1,11 @@
+/* Preserve focus-visible and the control's own pressed state. */
+a, button {
+  -webkit-tap-highlight-color: var(--lt-tap-highlight, transparent);
+}
+
+[data-lt-tap-highlight='native'] a,
+[data-lt-tap-highlight='native'] button,
+a[data-lt-tap-highlight='native'],
+button[data-lt-tap-highlight='native'] {
+  -webkit-tap-highlight-color: initial;
+}

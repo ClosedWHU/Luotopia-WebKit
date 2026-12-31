@@ -13,7 +13,19 @@ for (const part of ['tokens', 'webkit']) {
   if (name !== `@closedwhu/luotopia-${part}` || !/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Unexpected release');
   // npm interprets an unprefixed owner/name pair as a GitHub repository.
   const file = `./artifacts/closedwhu-luotopia-${part}-${version}.tgz`;
-  const url = `${registry}/${name.replace('/', '%2f')}/${version}`;
+  const index = `${registry}/${name.replace('/', '%2f')}`;
+  const url = `${index}/${version}`;
+  // npm install reads the abbreviated index, which can lag the version endpoint.
+  async function installable(integrity) {
+    const response = await fetch(index, {cache:'no-store', signal:AbortSignal.timeout(15000),
+      headers:{Accept:'application/vnd.npm.install-v1+json; q=1.0, application/json; q=0.8, */*'}});
+    if (response.status === 404) return false;
+    if (!response.ok) throw new Error(`Registry index: ${response.status}`);
+    const entry = (await response.json()).versions?.[version];
+    if (!entry) return false;
+    if (entry.dist.integrity !== integrity) throw new Error(`Unexpected install index content for ${name}`);
+    return true;
+  }
   const lookup = () => fetch(url, {cache: 'no-store', signal: AbortSignal.timeout(15000)});
   const current = await lookup();
   if (current.ok) {
@@ -32,7 +44,7 @@ for (const part of ['tokens', 'webkit']) {
     if (response.ok) {
       const published = await response.json();
       if (published.dist.integrity !== expected) throw new Error(`Unexpected registry content for ${name}`);
-      if (published.dist.attestations?.provenance) {
+      if (published.dist.attestations?.provenance && await installable(expected)) {
         console.log(`Verified ${name}@${version} ${expected}`, published.dist.attestations.url);
         break;
       }

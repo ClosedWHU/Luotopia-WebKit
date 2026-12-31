@@ -1,4 +1,5 @@
 @import '@closedwhu/luotopia-tokens/product.css';
+@import '@closedwhu/luotopia-tokens/interaction.css';
 
 .lt-card, .lt-dialog, .lt-button, .lt-avatar, .lt-notice, .lt-field, .lt-choice,
 .lt-field input, .lt-choice select {
@@ -195,6 +196,7 @@
   font-weight: 650;
 }
 .lt-dialog.lt-choice-dialog { width: 340px; padding: 0; }
+.lt-choice-dialog .lt-choice-list { background: var(--lt-surface); }
 .lt-choice-panel {
   box-sizing: border-box;
   display: flex;

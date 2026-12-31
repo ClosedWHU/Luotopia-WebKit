@@ -4,3 +4,8 @@ The original contributors have separately licensed shared Luotopia interface
 code under the MIT License for distribution in WebKit. The original projects
 retain their existing licenses. No trademark rights are granted. Applications
 can supply their own names and visual identities.
+
+The marketing styles, effects and Astro components originated in Luotopia
+Homepage (https://github.com/ClosedWHU/Luotopia). Their copyright holders
+separately licensed these portions under the MIT License for WebKit. The
+original Homepage repository retains its AGPL-3.0-or-later license.
