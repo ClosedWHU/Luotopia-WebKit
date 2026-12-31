@@ -3,16 +3,42 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const cwd = mkdtempSync(join(tmpdir(), 'luotopia-consumer-'));
-const run = (cmd, args) => execFileSync(cmd, args, {cwd, stdio: 'inherit', shell: process.platform === 'win32'});
-try {
-  const dependencies = {react: '19.3.1', 'react-dom': '19.3.1', '@types/react': '^19', typescript: '~5.9.3'};
-  for (const part of ['tokens','webkit']) {
-    const {name, version} = JSON.parse(readFileSync(`packages/${part}/package.json`));
-    dependencies[name] = process.argv.includes('--registry') ? version : `file:${resolve('artifacts', `closedwhu-luotopia-${part}-${version}.tgz`)}`;
+const registry = process.argv.includes('--registry');
+const peers = {react: '19.3.1', 'react-dom': '19.3.1'};
+const tokens = '@closedwhu/luotopia-tokens';
+const webkit = '@closedwhu/luotopia-webkit';
+const dependencies = {...peers, '@types/react': '^19', typescript: '~5.9.3'};
+for (const part of ['tokens','webkit']) {
+  const {name, version} = JSON.parse(readFileSync(`packages/${part}/package.json`));
+  dependencies[name] = registry ? version : `file:${resolve('artifacts', `closedwhu-luotopia-${part}-${version}.tgz`)}`;
+}
+
+function checkConsumer(dependencies, verify) {
+  const cwd = mkdtempSync(join(tmpdir(), 'luotopia-consumer-'));
+  const run = (cmd, args) => execFileSync(cmd, args, {cwd, stdio: 'inherit', shell: process.platform === 'win32'});
+  try {
+    writeFileSync(join(cwd, 'package.json'), JSON.stringify({private:true, type:'module', dependencies}));
+    run('npm', ['install', '--ignore-scripts', '--no-fund', '--no-audit', '--registry=https://registry.npmjs.org']);
+    writeFileSync(join(cwd, 'entries.mjs'), String.raw`
+      import assert from 'node:assert/strict';
+      import {readFileSync} from 'node:fs';
+      import {createRequire} from 'node:module';
+      for (const suffix of ['', '/theme', '/hooks', '/i18n']) {
+        const entry = new URL(import.meta.resolve('${webkit}' + suffix));
+        assert.match(readFileSync(entry, 'utf8'), /^\s*(['"])use client\1[ \t]*(?:;|\r?\n|$)/, entry.href);
+      }
+      const styles = import.meta.resolve('${webkit}/styles.css');
+      const product = createRequire(styles).resolve('${tokens}/product.css');
+      assert.ok(readFileSync(product).length, product);
+    `);
+    run('node', ['entries.mjs']);
+    verify(cwd, run);
+  } finally {
+    rmSync(cwd,{recursive:true,force:true});
   }
-  writeFileSync(join(cwd, 'package.json'), JSON.stringify({private:true, type:'module', dependencies}));
-  run('npm', ['install', '--ignore-scripts', '--no-fund', '--no-audit', '--registry=https://registry.npmjs.org']);
+}
+
+checkConsumer(dependencies, (cwd, run) => {
   writeFileSync(join(cwd,'consumer.ts'), `
     import { Button, type ButtonProps } from '@closedwhu/luotopia-webkit';
     import { useTheme } from '@closedwhu/luotopia-webkit/theme';
@@ -34,6 +60,11 @@ try {
     console.log('Consumer verified CSS, declarations and React SSR:', html);
   `);
   run('node',['render.mjs']);
-} finally {
-  rmSync(cwd,{recursive:true,force:true});
+});
+
+// Only after publication can npm resolve the unmodified dependency range on its own.
+if (registry) {
+  checkConsumer({...peers, [webkit]: dependencies[webkit]}, (cwd, run) => {
+    run('npm', ['ls', '--all', tokens]);
+  });
 }
