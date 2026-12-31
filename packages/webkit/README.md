@@ -1,0 +1,66 @@
+# Luotopia WebKit
+
+Use React 19 and React DOM 19. Import the stylesheet once in your application entry. It loads the product and brand tokens through CSS imports. Use a bundler that resolves package CSS imports.
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+import '@closedwhu/luotopia-webkit/styles.css';
+import { Button, Card, ConfirmDialog, Feedback } from '@closedwhu/luotopia-webkit';
+import { ThemeProvider, ThemeSelector } from '@closedwhu/luotopia-webkit/theme';
+import { LocaleProvider, LanguageSelector } from '@closedwhu/luotopia-webkit/i18n';
+
+const locales = [
+  { value: 'en', label: 'English' },
+  { value: 'zh-CN', label: '简体中文' },
+];
+
+export function Preferences() {
+  const [open, setOpen] = useState(false);
+  const [message, setMessage] = useState('');
+  return <ThemeProvider storageKey="demo.theme">
+    <LocaleProvider locales={locales} storageKey="demo.language">
+      <Card>
+        <ThemeSelector /> <LanguageSelector />
+        <Feedback message={message} />
+        <Button onClick={() => setOpen(true)}>Discard draft</Button>
+        <ConfirmDialog open={open} title="Discard draft?" label="Discard draft"
+          prompt="Your unsaved changes will be lost." cancel={() => setOpen(false)}
+          action={() => { setOpen(false); setMessage('Draft discarded.'); }} />
+      </Card>
+    </LocaleProvider>
+  </ThemeProvider>;
+}
+```
+
+## Controls
+
+All components and their prop types are named exports from the package root.
+
+| Component | Contract |
+| --- | --- |
+| `Button` | Native button props and ref. Defaults to `type="button"`. Set `type="submit"` for forms. `variant` accepts `primary`, `soft`, `subtle` or `danger`. `busy` disables activation. |
+| `Card` | Surface with native div props and ref. The caller supplies headings and layout. |
+| `Avatar` | `name`, optional `src` and numeric `size` in pixels, default 40. Shows the first character while loading and on image failure. The caller validates image URLs and owns the images. |
+| `TextField` | `label`, optional `hint` and `error`, plus native input props and ref. The field links visible help and errors to the input. |
+| `Dialog` | `title`, `children`, `cancel`, optional `description`, `open`, `busy` and `closeLabel`. Mount conditionally or control `open`, which defaults to true. |
+| `ConfirmDialog` | `label`, `prompt`, `action`, `cancel`, optional `title`, `open`, `busy`, `error`, `cancelLabel`, `closeLabel` and `variant` (`danger` or `primary`). The caller closes the dialog upon success. |
+| `Feedback` | Keep mounted and update `message`. The default `success` and `info` tones announce status. `error` announces an alert. An empty string clears the message. |
+| `RetryNotice` | `message`, `retry`, optional `retryLabel` and `busy`. The application owns the operation. |
+
+## Preferences and hooks
+
+Use one provider of each kind per document. Both accept an optional `storageKey` for persistence and cross-tab updates. Pass an existing application key to retain preferences. Without a key, selections live in memory. Blocked storage leaves controls usable.
+
+- `/theme` exports `ThemeProvider`, `ThemeSelector` and `useTheme()`. The hook returns `theme`, `resolvedTheme` and `setTheme`. The default `auto` follows system changes. `defaultTheme` also accepts `light` and `dark`. The provider sets the resolved `data-theme` on `<html>`. Translate the selector with `label` and a `labels` map keyed by mode.
+- `/i18n` exports `LocaleProvider`, `LanguageSelector` and `useLocale()`. Supply a nonempty `locales` list of unique language tags as `{ value, label, dir? }` and optionally `defaultLocale`. The hook returns `locale`, `locales` and `setLocale`. The provider updates the document language and optional direction. Use `locale` to select application translations, including the selector `label` and dialog button text. No catalogs are bundled.
+- `/hooks` exports `usePreference(storageKey, initial, options)` returning `[value, select]` and `useDialog(open)` returning a native dialog ref. All subpath exports are available at the root.
+
+## Keyboard and small screens
+
+Tab to each native selector and use the platform's arrow keys to change options. Activate buttons with Enter or Space. In a dialog, Tab and Shift+Tab cycle through controls. Mark a focus target with `data-autofocus`. Confirmation starts on Cancel. Escape and the close button request cancellation unless busy. Closing restores focus to the opener when it remains mounted. Use ordinary forms inside `Dialog` and handle submission in the application.
+
+Check at 320 CSS pixels with long translated labels. Actions should wrap and tall dialogs should scroll while the page stays still. Check both system appearances and reduced motion. Native dialogs use `showModal()` where available. The fallback uses a fixed overlay and keyboard handling, so mount dialogs outside clipped or transformed containers.
+
+Applications supply copy, network operations, fonts and artwork. The MIT license covers the code and grants no trademark rights.
