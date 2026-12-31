@@ -20,7 +20,7 @@ function Landscape() {
 
 export default function Page() {
   return <>
-    <a className="skip" href="#overview">Skip to guide</a>
+    <a className="skip" href="#overview">Skip to demo</a>
     <header className="mast"><div className="wrap">
       <a href="#overview">Luotopia <strong>WebKit</strong></a>
       <ThemeSelector />
@@ -31,8 +31,8 @@ export default function Page() {
         <section id="overview" tabIndex={-1}>
           <div className="cover">
             <Landscape />
-            <span className="eyebrow">React 19 · Field guide</span>
-            <h1>Luotopia WebKit</h1>
+            <span className="eyebrow">Luotopia · React 19</span>
+            <h1>WebKit Demo</h1>
           </div>
           <p className="lead">Ten React components for forms, feedback and preferences. Try them here and take the examples into your project.</p>
           <div className="links"><a href="#setup">Set up WebKit ↓</a><a href="#button">Explore components ↓</a></div>

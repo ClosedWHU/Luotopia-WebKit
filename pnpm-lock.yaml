@@ -30,7 +30,7 @@ importers:
         specifier: ~5.9.3
         version: 5.9.3
 
-  apps/docs:
+  apps/demo:
     dependencies:
       '@closedwhu/luotopia-tokens':
         specifier: workspace:*

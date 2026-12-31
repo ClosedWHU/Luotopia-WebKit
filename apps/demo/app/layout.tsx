@@ -5,7 +5,7 @@ import '@closedwhu/luotopia-webkit/styles.css';
 import './guide.css';
 
 export const metadata: Metadata = {
-  title: 'Luotopia WebKit · React component guide',
+  title: 'Luotopia WebKit Demo',
   description: 'Try React controls, explore design tokens and copy examples for themes, dialogs and language preferences.',
 };
 

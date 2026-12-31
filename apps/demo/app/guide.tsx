@@ -28,7 +28,7 @@ export function Index() {
       window.removeEventListener('resize', update);
     };
   }, []);
-  return <nav aria-label="Guide sections" onKeyDown={event => {
+  return <nav aria-label="Demo sections" onKeyDown={event => {
     if (event.key === 'Escape' && expanded) {
       setExpanded(false);
       toggle.current?.focus();

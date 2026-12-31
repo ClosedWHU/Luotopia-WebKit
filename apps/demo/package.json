@@ -1,5 +1,5 @@
 {
-  "name": "@closedwhu/luotopia-webkit-docs",
+  "name": "@closedwhu/luotopia-webkit-demo",
   "private": true,
   "scripts": {
     "dev": "next dev",
