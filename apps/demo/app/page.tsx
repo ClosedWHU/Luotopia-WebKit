@@ -1,5 +1,5 @@
 import { Code, Index } from './guide';
-import { Buttons, DemoLocale, Density, Dialogs, Field, Language, Preferences, Profile, Retry, ThemeSample } from './examples';
+import { Buttons, DemoLocale, Density, Dialogs, Field, FormControls, Language, Preferences, Profile, Retry, ThemeSample } from './examples';
 
 function Landscape() {
   return <svg aria-hidden="true" className="landscape" viewBox="0 0 880 235" preserveAspectRatio="xMidYMax slice">
@@ -90,6 +90,15 @@ export function PrintGuide() {
   hint="Use up to 24 characters."
   error={!name.trim() ? 'Enter a name.' : name.length > 24
     ? 'Shorten the name to 24 characters.' : undefined} />`}</Code>
+        </section>
+        <section id="controls" tabIndex={-1}>
+          <h2>Form controls</h2>
+          <p>Choose a route and switch units. The password field uses sample text so you can try the visibility toggle without entering a password.</p>
+          <FormControls />
+          <p>Use a link for navigation. Links and buttons hide the browser tap highlight by default. Set <code>data-lt-tap-highlight="native"</code> on a control or container to restore it, or choose a color with <code>--lt-tap-highlight</code>. Keyboard focus stays visible.</p>
+          <div className="row"><a className="lt-link-button" href="#button">Buttons</a><a className="lt-link-button" data-variant="soft" data-lt-tap-highlight="native" href="#field">Text fields</a></div>
+          <Code>{`<a className="lt-link-button" data-variant="soft"
+  data-lt-tap-highlight="native" href="#field">Text fields</a>`}</Code>
         </section>
         <section id="dialog" tabIndex={-1}>
           <h2>Dialog &amp; ConfirmDialog</h2>

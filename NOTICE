@@ -5,6 +5,9 @@ code under the MIT License for distribution in WebKit. The original projects
 retain their existing licenses. No trademark rights are granted. Applications
 can supply their own names and visual identities.
 
+The product form controls and link styles include original Luotopia Auth
+interface code separately licensed by its contributors under the MIT License.
+
 The marketing styles, effects and Astro components originated in Luotopia
 Homepage (https://github.com/ClosedWHU/Luotopia). Their copyright holders
 separately licensed these portions under the MIT License for WebKit. The

@@ -44,7 +44,7 @@
  * outside every page containing block, so `::backdrop` is truly viewport-wide
  * and samples the whole page.
  */
-.lt-dialog {
+dialog.lt-dialog {
   position: fixed;
   /* Four sides, not the `inset` shorthand (Chrome 87+): legacy-WebView floor. */
   top: 0;
@@ -63,22 +63,22 @@
   overflow: hidden;
 }
 
-.lt-dialog[open] {
+dialog.lt-dialog[open] {
   display: grid;
   place-items: center;
 }
 
-.lt-dialog:not([open]) {
+dialog.lt-dialog:not([open]) {
   display: none;
 }
 
-.lt-dialog::backdrop {
+dialog.lt-dialog::backdrop {
   background-color: var(--lt-modal-scrim);
   backdrop-filter: blur(var(--lt-modal-blur)) saturate(140%);
   -webkit-backdrop-filter: blur(var(--lt-modal-blur)) saturate(140%);
 }
 
-.lt-dialog-card {
+dialog.lt-dialog .lt-dialog-card {
   display: flex;
   flex-direction: column;
   max-height: 100%;
@@ -88,13 +88,13 @@
   color: var(--lt-color-on-surface);
 }
 
-.lt-dialog-title {
+dialog.lt-dialog .lt-dialog-title {
   flex: 0 0 auto;
   margin: 0;
   padding: 1.5rem 1.5rem 0;
 }
 
-.lt-dialog-body {
+dialog.lt-dialog .lt-dialog-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -102,19 +102,19 @@
   padding: 0 1.5rem;
 }
 
-.lt-dialog-image-wrap {
+dialog.lt-dialog .lt-dialog-image-wrap {
   margin-top: 1.25rem;
 }
 
-.lt-dialog-text {
+dialog.lt-dialog .lt-dialog-text {
   margin: 1rem 0 0;
 }
 
-.lt-dialog-body > :last-child {
+dialog.lt-dialog .lt-dialog-body > :last-child {
   margin-bottom: 1.25rem;
 }
 
-.lt-dialog-actions {
+dialog.lt-dialog .lt-dialog-actions {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column-reverse;
@@ -122,35 +122,35 @@
   padding: 1.5rem;
 }
 
-.lt-dialog-actions > * {
+dialog.lt-dialog .lt-dialog-actions > * {
   width: 100%;
   justify-content: center;
 }
 
 @media (min-width: 40rem) {
-  .lt-dialog-actions {
+  dialog.lt-dialog .lt-dialog-actions {
     flex-direction: row;
     justify-content: flex-end;
   }
 
-  .lt-dialog-actions > * {
+  dialog.lt-dialog .lt-dialog-actions > * {
     width: auto;
   }
 }
 
-.lt-dialog[open]::backdrop {
+dialog.lt-dialog[open]::backdrop {
   animation: lt-modal-backdrop-in 240ms ease backwards;
 }
 
-.lt-dialog[open] .lt-dialog-card {
+dialog.lt-dialog[open] .lt-dialog-card {
   animation: lt-modal-card-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-.lt-dialog[open][data-closing="true"]::backdrop {
+dialog.lt-dialog[open][data-closing="true"]::backdrop {
   animation: lt-modal-backdrop-out 180ms ease both;
 }
 
-.lt-dialog[open][data-closing="true"] .lt-dialog-card {
+dialog.lt-dialog[open][data-closing="true"] .lt-dialog-card {
   animation: lt-modal-card-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
@@ -193,14 +193,14 @@
  * flat pale pill. Only the hover lift is local, and it is smaller than the
  * hero's because this one sits inside an already-raised panel.
  */
-.lt-dialog-cta {
+dialog.lt-dialog .lt-dialog-cta {
   transition:
     transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) {
-  .lt-dialog-cta:hover {
+  dialog.lt-dialog .lt-dialog-cta:hover {
     transform: translateY(-1px);
     box-shadow: var(--lt-btn-filled-shadow-hover);
   }
@@ -217,15 +217,15 @@
     transform: none;
   }
 
-  .lt-dialog[open]::backdrop,
-  .lt-dialog[open] .lt-dialog-card,
-  .lt-dialog[open][data-closing="true"]::backdrop,
-  .lt-dialog[open][data-closing="true"] .lt-dialog-card {
+  dialog.lt-dialog[open]::backdrop,
+  dialog.lt-dialog[open] .lt-dialog-card,
+  dialog.lt-dialog[open][data-closing="true"]::backdrop,
+  dialog.lt-dialog[open][data-closing="true"] .lt-dialog-card {
     animation: none;
   }
 
-  .lt-dialog-cta,
-  .lt-dialog-cta:hover {
+  dialog.lt-dialog .lt-dialog-cta,
+  dialog.lt-dialog .lt-dialog-cta:hover {
     transition: none;
     transform: none;
   }

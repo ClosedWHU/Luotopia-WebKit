@@ -26,6 +26,7 @@
  *   absent. The blur, sheen and animated backdrop remain independent.
  */
 export function setupGlassLight(signal: AbortSignal) {
+  if (signal.aborted) return () => {};
   const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -169,12 +170,15 @@ export function setupGlassLight(signal: AbortSignal) {
     });
   }
   scan();
-  document.addEventListener("pointermove", onMove, { signal, passive: true });
-  document.addEventListener("pointerout", onOut, { signal, passive: true });
-  window.addEventListener("resize", schedule, { signal, passive: true });
-  window.addEventListener("blur", rest, { signal });
-  motion.addEventListener("change", rest, { signal });
-  fine.addEventListener("change", rest, { signal });
+  // Chrome 66 supports AbortSignal, but ignores it in listener options.
+  document.addEventListener("pointermove", onMove, { passive: true });
+  document.addEventListener("pointerout", onOut, { passive: true });
+  window.addEventListener("resize", schedule, { passive: true });
+  window.addEventListener("blur", rest);
+  for (const query of [motion, fine]) {
+    if (typeof query.addEventListener === 'function') query.addEventListener('change', rest);
+    else query.addListener(rest);
+  }
 
   /* The changelog's release cards are built at runtime, and a NodeList taken
    * at setup never sees them. Re-scan when the tree changes, coalesced to one
@@ -192,7 +196,16 @@ export function setupGlassLight(signal: AbortSignal) {
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
-  return () => {
+  function dispose() {
+    signal.removeEventListener('abort', dispose);
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerout', onOut);
+    window.removeEventListener('resize', schedule);
+    window.removeEventListener('blur', rest);
+    for (const query of [motion, fine]) {
+      if (typeof query.removeEventListener === 'function') query.removeEventListener('change', rest);
+      else query.removeListener(rest);
+    }
     cancelAnimationFrame(frame);
     cancelAnimationFrame(scanFrame);
     frame = 0;
@@ -204,7 +217,9 @@ export function setupGlassLight(signal: AbortSignal) {
     surfaces.forEach(unlight);
     lit.clear();
     surfaces = [];
-  };
+  }
+  signal.addEventListener('abort', dispose);
+  return dispose;
 }
 
 export function setupReveals(reduceMotion: boolean) {

@@ -70,6 +70,20 @@ checkConsumer(dependencies, (cwd, run) => {
   run('node',['render.mjs']);
 });
 
+// Marketing-only projects must be able to install and load effects without React.
+checkConsumer({[webkit]:dependencies[webkit], [tokens]:dependencies[tokens]}, (cwd, run) => {
+  writeFileSync(join(cwd, 'marketing.mjs'), `
+    import assert from 'node:assert/strict';
+    import {setupGlassLight, setupReveals} from '@closedwhu/luotopia-webkit/marketing';
+    for (const name of ['react', 'react-dom']) {
+      assert.throws(() => import.meta.resolve(name), {code:'ERR_MODULE_NOT_FOUND'});
+    }
+    assert.equal(typeof setupGlassLight, 'function');
+    assert.equal(typeof setupReveals, 'function');
+  `);
+  run('node', ['marketing.mjs']);
+});
+
 // Only after publication can npm resolve the unmodified dependency range on its own.
 if (registry) {
   checkConsumer({...peers, [webkit]: dependencies[webkit]}, (cwd, run) => {
