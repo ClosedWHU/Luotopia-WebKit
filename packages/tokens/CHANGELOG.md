@@ -1,5 +1,9 @@
 # @closedwhu/luotopia-tokens
 
+## 0.2.2
+
+Honor reduced motion in active navigation, carousel, download and showcase states. Allow long carousel controls to wrap, show screenshots without JavaScript and animate spinners only while loading. Suppress hover tint on touchscreens without hiding press feedback.
+
 ## 0.2.1
 
 ### Patch Changes

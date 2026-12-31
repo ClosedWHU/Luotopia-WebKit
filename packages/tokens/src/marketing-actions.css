@@ -28,7 +28,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lt-download-action,
-  .lt-download-action:hover {
+  .lt-download-action:not([aria-busy]):hover {
     transition: none;
     transform: none;
   }
@@ -58,6 +58,10 @@
 
 .lt-dl-caret {
   transition: transform 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-dl-caret { transition: none; }
 }
 
 .lt-dl-drawer:not([open]) .lt-dl-caret {
