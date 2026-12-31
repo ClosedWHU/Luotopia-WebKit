@@ -6,6 +6,40 @@ import { usePreference } from '@closedwhu/luotopia-webkit/hooks';
 import { ThemeSelector, useTheme, type Theme } from '@closedwhu/luotopia-webkit/theme';
 import { LanguageSelector, LocaleProvider, useLocale } from '@closedwhu/luotopia-webkit/i18n';
 import { Code } from './guide';
+import { Checkbox, PasswordField, SegmentedControl, SelectField } from '@closedwhu/luotopia-webkit';
+
+export function FormControls() {
+  const [unit, setUnit] = useState('km');
+  const [visible, setVisible] = useState(false);
+  const [distance, setDistance] = useState('5');
+  const [roundTrip, setRoundTrip] = useState(false);
+  const total = Number(distance) * (roundTrip ? 2 : 1);
+  return <>
+    <div className="stage">
+      <div className="routes form-controls">
+        <SegmentedControl options={[{value:'km', label:'Kilometers'}, {value:'mi', label:'Miles'}]} value={unit} onSelect={setUnit} />
+        <SelectField label="Route" value={distance} onChange={e => setDistance(e.target.value)}>
+          <option value="5">Lake trail</option><option value="12">North shore</option>
+        </SelectField>
+        <Checkbox label="Round trip" checked={roundTrip} onChange={e => setRoundTrip(e.target.checked)} />
+        <output>{unit === 'km' ? total : (total / 1.609344).toFixed(1)} {unit}</output>
+        <PasswordField label="Sample password" readOnly value="lake-trail" visible={visible} onVisibleChange={setVisible}
+          showLabel="Show sample password" hideLabel="Hide sample password" showIcon="Show" hideIcon="Hide" />
+      </div>
+    </div>
+    <Code>{`import { Checkbox, SegmentedControl, SelectField, PasswordField } from '@closedwhu/luotopia-webkit';
+
+<SegmentedControl value={unit} onSelect={setUnit}
+  options={[{value:'km', label:'Kilometers'}, {value:'mi', label:'Miles'}]} />
+<SelectField label="Route" value={distance} onChange={e => setDistance(e.target.value)}>
+  <option value="5">Lake trail</option><option value="12">North shore</option>
+</SelectField>
+<Checkbox label="Round trip" checked={roundTrip} onChange={e => setRoundTrip(e.target.checked)} />
+<PasswordField label="Sample password" readOnly value="lake-trail"
+  visible={visible} onVisibleChange={setVisible} showIcon="Show" hideIcon="Hide"
+  showLabel="Show sample password" hideLabel="Hide sample password" />`}</Code>
+  </>;
+}
 
 export function Buttons() {
   const [variant, choose] = useState<'primary' | 'soft' | 'subtle' | 'danger'>('primary');

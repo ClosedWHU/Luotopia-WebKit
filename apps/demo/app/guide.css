@@ -106,6 +106,7 @@ pre { margin: 0; overflow: auto; font-size: .89rem; line-height: 1.7; padding: 2
 }
 .stage > *, .row > * { max-width: 100%; min-width: 0; }
 .stage > .lt-field, .routes { width: min(100%, 360px); }
+.form-controls { display: grid; gap: 22px; background: var(--lt-surface); padding: 16px; border-radius: var(--lt-card); }
 .stage > .lt-field input { background: var(--lt-surface); }
 .stage > .row, fieldset.row { justify-content: center; }
 .stage > [role='status']:empty { display: none; }

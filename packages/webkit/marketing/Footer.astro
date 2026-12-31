@@ -1,0 +1,79 @@
+---
+interface FooterLink {
+  href: string;
+  label: string;
+  external?: boolean;
+}
+
+export interface Props {
+  nav: readonly FooterLink[];
+  resources: readonly FooterLink[];
+}
+
+const { nav, resources } = Astro.props;
+---
+
+<footer class="relative z-10 mt-auto border-t border-glass-divider">
+  <div class="max-w-content mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="lt-reveal">
+        <div class="flex items-center gap-2 text-title-large text-on-surface mb-3">
+          <slot name="brand" />
+        </div>
+        <p class="text-body-medium text-on-surface-variant"><slot name="tagline" /></p>
+      </div>
+
+      <div class="lt-reveal" style="--lt-reveal-delay: 80ms">
+        <!--
+          h2, not h4. The footer follows whatever the page ended on — h2 on the
+          homepage, deeper on the docs pages — and a heading may only step *down*
+          one level at a time. h2 is the one level that is never a skip
+          regardless of the preceding page, and it is also the honest outline
+          position: these are site-wide navigation groups, peers of the main
+          content sections rather than children of them.
+        -->
+        <h2 class="text-title-small text-on-surface mb-3"><slot name="nav-heading" /></h2>
+        <ul class="space-y-2 text-body-medium">
+          {
+            nav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="text-on-surface-variant hover:text-primary no-underline transition-colors"
+                  target={item.external ? "_blank" : undefined}
+                  rel={item.external ? "noopener noreferrer" : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="lt-reveal" style="--lt-reveal-delay: 160ms">
+        <h2 class="text-title-small text-on-surface mb-3"><slot name="resources-heading" /></h2>
+        <ul class="space-y-2 text-body-medium">
+          {
+            resources.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="text-on-surface-variant hover:text-primary no-underline transition-colors"
+                  target={item.external ? "_blank" : undefined}
+                  rel={item.external ? "noopener noreferrer" : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-8 pt-6 border-t border-glass-divider text-center text-body-small text-outline">
+      <slot name="metadata" />
+    </div>
+  </div>
+</footer>

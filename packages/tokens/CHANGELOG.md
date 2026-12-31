@@ -1,5 +1,11 @@
 # @closedwhu/luotopia-tokens
 
+## 0.2.1
+
+### Patch Changes
+
+- Scope the marketing carousel and dialog styles to their containers.
+
 ## 0.2.0
 
 ### Minor Changes

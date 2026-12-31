@@ -215,7 +215,7 @@
   border-radius: var(--lt-radius-card);
 }
 
-.lt-arrow {
+.lt-carousel .lt-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -237,7 +237,7 @@
 @media (hover: hover) {
   /* `-translate-y-1/2` owns the resting transform, so hover scales via the
    * individual `scale` property rather than a competing `transform`. */
-  .lt-arrow:hover {
+  .lt-carousel .lt-arrow:hover {
     color: var(--lt-color-primary);
     box-shadow:
       inset 0 1px 0 0 var(--lt-glass-rim),
@@ -247,7 +247,7 @@
   }
 }
 
-.lt-arrow:active {
+.lt-carousel .lt-arrow:active {
   scale: 0.95;
 }
 
@@ -268,7 +268,7 @@
  * would have been composited too, but it stretches the end caps into ellipses
  * and the resting dot reads as a rounded square rather than a circle.
  */
-.lt-dot {
+.lt-carousel .lt-dot {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -283,7 +283,7 @@
   touch-action: manipulation;
 }
 
-.lt-dot::after {
+.lt-carousel .lt-dot::after {
   content: "";
   width: 1.15rem;
   height: 0.4rem;
@@ -297,7 +297,7 @@
     opacity 0.35s ease;
 }
 
-.lt-dot[data-active="true"]::after {
+.lt-carousel .lt-dot[data-active="true"]::after {
   background-color: var(--lt-color-primary);
   opacity: 1;
   clip-path: inset(0 0 0 0 round 999px);
@@ -344,8 +344,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lt-shot,
-  .lt-arrow,
-  .lt-dot::after {
+  .lt-carousel .lt-arrow,
+  .lt-carousel .lt-dot::after {
     transition: none;
   }
 
@@ -360,7 +360,7 @@
 
   /* `transition: none` alone would leave the hover/press scale as an instant
    * jump; FriendLinks makes the same point for its dialog buttons. */
-  .lt-arrow {
+  .lt-carousel .lt-arrow {
     scale: none;
   }
 

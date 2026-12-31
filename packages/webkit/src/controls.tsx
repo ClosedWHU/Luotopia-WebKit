@@ -43,20 +43,70 @@ export function Avatar({ name, src, size = 40 }: AvatarProps) {
 
 export interface TextFieldProps extends ComponentPropsWithRef<'input'> {
   label: ReactNode;
+  floating?: boolean;
   hint?: string;
   error?: string;
 }
-export function TextField({ label, hint, error, id, ...input }: TextFieldProps) {
+export function TextField({ label, floating, hint, error, id, ...input }: TextFieldProps) {
   const generated = useId();
   const field = id ?? generated;
   const describedBy = [input['aria-describedby'], hint && `${generated}-hint`, error && `${generated}-error`]
     .filter(Boolean).join(' ');
-  return <div className="lt-field">
+  return <div className="lt-field" data-floating={floating}>
     <label htmlFor={field}>{label}</label>
     <input {...input} id={field} aria-invalid={error ? true : input['aria-invalid']}
       aria-describedby={describedBy || undefined} />
     {hint && <span id={`${generated}-hint`}>{hint}</span>}
     {error && <span role="alert" id={`${generated}-error`}>{error}</span>}
+  </div>;
+}
+
+export interface CheckboxProps extends Omit<ComponentPropsWithRef<'input'>, 'type'> {
+  label: ReactNode;
+  compact?: boolean;
+}
+export function Checkbox({ label, compact, ...input }: CheckboxProps) {
+  return <label className="lt-checkbox" data-compact={compact}>
+    <input {...input} type="checkbox" />
+    {compact ? label : <span>{label}</span>}
+  </label>;
+}
+
+export interface SegmentedControlProps<T extends string> {
+  value: T;
+  options: readonly { value: T; label: ReactNode }[];
+  onSelect: (value: T) => void;
+  disabled?: boolean;
+  className?: string;
+}
+export function SegmentedControl<T extends string>({ value, options, onSelect, disabled, className = '' }: SegmentedControlProps<T>) {
+  return <div className={`lt-segmented ${className}`}>
+    {options.map(option => <button key={option.value} type="button" disabled={disabled}
+      aria-pressed={option.value === value} onClick={() => onSelect(option.value)}>{option.label}</button>)}
+  </div>;
+}
+
+export interface SelectFieldProps extends ComponentPropsWithRef<'select'> {
+  label: ReactNode;
+}
+export function SelectField({ label, ...select }: SelectFieldProps) {
+  return <label className="lt-select-field"><span>{label}</span><select {...select} /></label>;
+}
+
+export interface PasswordFieldProps extends Omit<TextFieldProps, 'type' | 'floating'> {
+  visible: boolean;
+  onVisibleChange: (visible: boolean) => void;
+  showLabel: string;
+  hideLabel: string;
+  showIcon: ReactNode;
+  hideIcon: ReactNode;
+}
+export function PasswordField({ visible, onVisibleChange, showLabel, hideLabel, showIcon, hideIcon,
+  ...input }: PasswordFieldProps) {
+  return <div className="lt-password-field">
+    <TextField {...input} floating type={visible ? 'text' : 'password'} />
+    <button type="button" disabled={input.disabled} aria-label={visible ? hideLabel : showLabel}
+      onClick={() => onVisibleChange(!visible)}>{visible ? hideIcon : showIcon}</button>
   </div>;
 }
 
