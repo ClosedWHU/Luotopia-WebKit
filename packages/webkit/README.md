@@ -2,9 +2,12 @@
 
 ## Marketing with Astro
 
+Marketing imports work without React or React DOM. Install both React 19 peers when using the product components.
+
 | Entry under `@closedwhu/luotopia-webkit/marketing/` | Host supplies |
 | --- | --- |
 | `AuroraBackground.astro` | Optional WebGL enhancement |
+| `Footer.astro` | `nav` and `resources` link arrays plus `brand`, `tagline`, `nav-heading`, `resources-heading` and `metadata` slots |
 | `IconPlate.astro` | Light and dark image sources, alternative text and optional glass plate |
 | `Hero.astro` | Heading words, text, link, mark, subtitle, arrow and action slots |
 | `PageHeader.astro` | Title, subtitle and optional narrow layout |
@@ -19,6 +22,8 @@ For marketing pages, import `tailwindcss` and then `@closedwhu/luotopia-tokens/m
 Import `setupGlassLight` and `setupReveals` from `@closedwhu/luotopia-webkit/marketing`. Pass an AbortSignal to the former and the reduced motion preference to the latter. Abort the signal and run both returned cleanup functions before navigation. Set `data-revealed="true"` on reveal elements when scripting is disabled or unavailable. The marketing entry has no React runtime imports.
 
 ## React products
+
+Use `<TextField floating label="Name" />` for a label on the border, matching `PasswordField` and `SelectField`. Keep the label short enough to fit on one line.
 
 The stylesheet suppresses browser tap highlights on links and buttons. Set `data-lt-tap-highlight="native"` on a control or parent to restore them, or set `--lt-tap-highlight` to a color.
 
@@ -66,10 +71,37 @@ All components and their prop types are named exports from the package root.
 | `Card` | Surface with native div props and ref. The caller supplies headings and layout. |
 | `Avatar` | `name`, optional `src` and numeric `size` in pixels, default 40. Shows the first character while loading and on image failure. The caller validates image URLs and owns the images. |
 | `TextField` | `label`, optional `hint` and `error`, plus native input props and ref. The field links visible help and errors to the input. |
+| `Checkbox` | Native checkbox props and ref plus a `label` node. The 22px checkbox has zero margin. Set `compact` for a 20px checkbox with native margins in a row at least 40px high. |
+| `SegmentedControl<T extends string>` | Controlled `value`, `options` with unique string `value` and `label` node, and `onSelect(value)`. Optional `disabled` and wrapper `className`. Buttons occupy two equal columns and expose selection through `aria-pressed`. |
+| `SelectField` | Floating `label` node plus native select props and ref. Pass `option` or `optgroup` children. |
+| `PasswordField` | Floating `TextField` with `visible` and `onVisibleChange(next)` controlling the input type. Supply action names `showLabel` and `hideLabel` and decorative `showIcon` and `hideIcon` nodes. The 44px toggle shows the action available now. |
 | `Dialog` | `title`, `children`, `cancel`, optional `description`, `open`, `busy` and `closeLabel`. Mount conditionally or control `open`, which defaults to true. |
 | `ConfirmDialog` | `label`, `prompt`, `action`, `cancel`, optional `title`, `open`, `busy`, `error`, `cancelLabel`, `closeLabel` and `variant` (`danger` or `primary`). The caller closes the dialog upon success. |
 | `Feedback` | Keep mounted and update `message`. The default `success` and `info` tones announce status. `error` announces an alert. An empty string clears the message. |
 | `RetryNotice` | `message`, `retry`, optional `retryLabel` and `busy`. The application owns the operation. |
+
+Tab moves between the individual segment buttons and to the password toggle. Enter or Space activates a focused button. Space toggles a focused checkbox. `SelectField` uses the platform's native keyboard controls.
+
+### Navigation links
+
+Use `<a className="lt-link-button" data-variant="primary" href="/">Home</a>` or pass the same props to a Next.js `Link`. Variants are `primary`, `soft` and `subtle`. Enter follows the focused link. `aria-disabled="true"` dims the link and suppresses hover and press feedback. The host must also prevent navigation, for example by rendering an anchor without `href` while disabled.
+
+Override `--lt-link-fill`, `--lt-link-label`, `--lt-link-edge`, `--lt-link-hover` and `--lt-link-focus` on the link or its container. Soft links also accept `--lt-link-active` for the pressed background. A retry link can use these overrides alongside its layout rules.
+
+```css
+.retry .lt-link-button {
+  margin-inline-start: auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: .875rem;
+  --lt-link-label: var(--lt-error);
+  --lt-link-focus: var(--lt-error);
+  --lt-link-edge: color-mix(in srgb, currentColor 72%, var(--lt-surface));
+  --lt-link-hover: color-mix(in srgb, currentColor 12%, var(--lt-surface));
+  --lt-link-active: color-mix(in srgb, currentColor 16%, var(--lt-surface));
+}
+```
 
 ## Preferences and hooks
 

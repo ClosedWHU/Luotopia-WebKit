@@ -1,5 +1,16 @@
 # @closedwhu/luotopia-webkit
 
+## 0.4.0
+
+### Minor Changes
+
+- Add Checkbox, SegmentedControl, SelectField, PasswordField and link button styles. Add an Astro footer. React 19 and React DOM 19 are required only for the product components. Marketing-only installs can omit both.
+
+### Patch Changes
+
+- Updated dependencies
+  - @closedwhu/luotopia-tokens@0.2.1
+
 ## 0.3.0
 
 ### Minor Changes

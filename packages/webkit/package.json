@@ -1,6 +1,6 @@
 {
   "name": "@closedwhu/luotopia-webkit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "React product controls and independent Astro marketing components for Luotopia",
   "license": "MIT",
   "repository": {
@@ -31,6 +31,14 @@
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@closedwhu/luotopia-tokens": "workspace:^"
@@ -63,6 +71,7 @@
     "./marketing/ImageLightbox.astro": "./marketing/ImageLightbox.astro",
     "./marketing/DownloadDrawer.astro": "./marketing/DownloadDrawer.astro",
     "./marketing/Hero.astro": "./marketing/Hero.astro",
+    "./marketing/Footer.astro": "./marketing/Footer.astro",
     "./marketing/Actions.astro": "./marketing/Actions.astro",
     "./marketing/Tabs.astro": "./marketing/Tabs.astro",
     "./marketing/IconPlate.astro": "./marketing/IconPlate.astro"
