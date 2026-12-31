@@ -1,4 +1,6 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { setTimeout as delay } from 'node:timers/promises';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -13,12 +15,35 @@ for (const part of ['tokens','webkit']) {
   dependencies[name] = registry ? version : `file:${resolve('artifacts', `closedwhu-luotopia-${part}-${version}.tgz`)}`;
 }
 
-function checkConsumer(dependencies, verify) {
+// The npm CLI can read a different registry replica from the publish job's
+// metadata request. Only retry missing versions of the two exact releases.
+const runAsync = promisify(execFile);
+const pending = [tokens, webkit].map(name => `No matching version found for ${name}@${dependencies[name]}.`);
+const deadline = Date.now() + 8 * 60_000;
+async function install(cwd) {
+  const args = ['install', '--ignore-scripts', '--no-fund', '--no-audit', '--registry=https://registry.npmjs.org'];
+  if (registry) args.push('--prefer-online');
+  for (;;) {
+    try {
+      const {stdout, stderr} = await runAsync('npm', args, {cwd, shell: process.platform === 'win32'});
+      process.stdout.write(stdout);
+      process.stderr.write(stderr);
+      return;
+    } catch (error) {
+      const missingRelease = error.stderr?.includes('ETARGET') && pending.some(message => error.stderr.includes(message));
+      if (!registry || !missingRelease || Date.now() >= deadline) throw error;
+      console.log('Waiting for npm install to resolve the published version.');
+      await delay(15_000);
+    }
+  }
+}
+
+async function checkConsumer(dependencies, verify) {
   const cwd = mkdtempSync(join(tmpdir(), 'luotopia-consumer-'));
   const run = (cmd, args) => execFileSync(cmd, args, {cwd, stdio: 'inherit', shell: process.platform === 'win32'});
   try {
     writeFileSync(join(cwd, 'package.json'), JSON.stringify({private:true, type:'module', dependencies}));
-    run('npm', ['install', '--ignore-scripts', '--no-fund', '--no-audit', '--registry=https://registry.npmjs.org']);
+    await install(cwd);
     writeFileSync(join(cwd, 'entries.mjs'), String.raw`
       import assert from 'node:assert/strict';
       import {readFileSync} from 'node:fs';
@@ -38,7 +63,7 @@ function checkConsumer(dependencies, verify) {
   }
 }
 
-checkConsumer(dependencies, (cwd, run) => {
+await checkConsumer(dependencies, (cwd, run) => {
   writeFileSync(join(cwd,'consumer.ts'), `
     import { Button, type ButtonProps, type ChoiceMenuProps } from '@closedwhu/luotopia-webkit';
     const choice: ChoiceMenuProps<'en'> = { label:'Language', title:'Choose language', closeLabel:'Close',
@@ -71,7 +96,7 @@ checkConsumer(dependencies, (cwd, run) => {
 });
 
 // Marketing-only projects must be able to install and load effects without React.
-checkConsumer({[webkit]:dependencies[webkit], [tokens]:dependencies[tokens]}, (cwd, run) => {
+await checkConsumer({[webkit]:dependencies[webkit], [tokens]:dependencies[tokens]}, (cwd, run) => {
   writeFileSync(join(cwd, 'marketing.mjs'), `
     import assert from 'node:assert/strict';
     import {setupGlassLight, setupReveals} from '@closedwhu/luotopia-webkit/marketing';
@@ -86,7 +111,7 @@ checkConsumer({[webkit]:dependencies[webkit], [tokens]:dependencies[tokens]}, (c
 
 // Only after publication can npm resolve the unmodified dependency range on its own.
 if (registry) {
-  checkConsumer({...peers, [webkit]: dependencies[webkit]}, (cwd, run) => {
+  await checkConsumer({...peers, [webkit]: dependencies[webkit]}, (cwd, run) => {
     run('npm', ['ls', '--all', tokens]);
   });
 }
