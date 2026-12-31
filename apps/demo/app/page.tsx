@@ -1,6 +1,5 @@
-import { ThemeSelector } from '@closedwhu/luotopia-webkit/theme';
 import { Code, Index } from './guide';
-import { Buttons, Density, Dialogs, Field, Language, Profile, Retry, ThemeSample } from './examples';
+import { Buttons, DemoLocale, Density, Dialogs, Field, Language, Preferences, Profile, Retry, ThemeSample } from './examples';
 
 function Landscape() {
   return <svg aria-hidden="true" className="landscape" viewBox="0 0 880 235" preserveAspectRatio="xMidYMax slice">
@@ -19,11 +18,11 @@ function Landscape() {
 }
 
 export default function Page() {
-  return <>
+  return <DemoLocale>
     <a className="skip" href="#overview">Skip to demo</a>
     <header className="mast"><div className="wrap">
       <a href="#overview">Luotopia <strong>WebKit</strong></a>
-      <ThemeSelector />
+      <Preferences />
     </div></header>
     <div className="wrap layout">
       <Index />
@@ -34,7 +33,7 @@ export default function Page() {
             <span className="eyebrow">Luotopia · React 19</span>
             <h1>WebKit Demo</h1>
           </div>
-          <p className="lead">Ten React components for forms, feedback and preferences. Try them here and take the examples into your project.</p>
+          <p className="lead">Try React components for forms, feedback and preferences. Copy the examples into your project.</p>
           <div className="links"><a href="#setup">Set up WebKit ↓</a><a href="#button">Explore components ↓</a></div>
         </section>
         <section id="setup" tabIndex={-1}>
@@ -124,6 +123,22 @@ export function PrintGuide() {
   <Feedback message={loaded ? 'Trail map loaded.' : ''} />
 </>`}</Code>
         </section>
+        <section id="choices" tabIndex={-1}>
+          <h2>ChoiceMenu</h2>
+          <p>Try the theme and language controls here or in the header. At 760px and below, each menu opens in a centered dialog. Use the arrow keys to move, Enter to select and Escape to close.</p>
+          <div className="stage"><Preferences /></div>
+          <Code>{`import { ChoiceMenu } from '@closedwhu/luotopia-webkit';
+import { useLocale } from '@closedwhu/luotopia-webkit/i18n';
+
+function LanguageMenu() {
+  const { locale, locales, setLocale } = useLocale();
+  return <ChoiceMenu title="Choose language" closeLabel="Close"
+    label={\`Language: \${locale}\`} value={locale} onSelect={setLocale}
+    options={locales.map(item => ({ ...item, lang: item.value }))}>
+    Language
+  </ChoiceMenu>;
+}`}</Code>
+        </section>
         <section id="theme" tabIndex={-1}>
           <h2>ThemeSelector</h2>
           <p>Both theme selectors share one provider. <code>theme</code> stores the choice and <code>resolvedTheme</code> gives the active light or dark palette. System mode tracks device changes.</p>
@@ -148,7 +163,7 @@ export function Settings() {
         </section>
         <section id="language" tabIndex={-1}>
           <h2>LanguageSelector</h2>
-          <p>Use the arrow keys to choose a language. The greeting uses the selected locale. Your app supplies the translations. LocaleProvider sets the document language and accepts an optional <code>dir</code> per language.</p>
+          <p>Choose a language to see its tag and update the header menu. The examples share a locale. The guide stays in English. LocaleProvider sets the document language and accepts an optional <code>dir</code> per language.</p>
           <Language />
           <Code>{`import { LocaleProvider, LanguageSelector, useLocale }
   from '@closedwhu/luotopia-webkit/i18n';
@@ -159,15 +174,13 @@ const locales = [
   { value: 'fr', label: 'Français' },
 ];
 
-function Greeting() {
+function LanguageTag() {
   const { locale } = useLocale();
-  return <><LanguageSelector />
-    {locale === 'fr' ? 'Bonjour' : locale === 'zh-CN' ? '你好' : 'Hello'}
-  </>;
+  return <><LanguageSelector /><output>{locale}</output></>;
 }
 
 export function Languages() {
-  return <LocaleProvider locales={locales}><Greeting /></LocaleProvider>;
+  return <LocaleProvider locales={locales}><LanguageTag /></LocaleProvider>;
 }`}</Code>
         </section>
         <section id="hooks" tabIndex={-1}>
@@ -196,5 +209,5 @@ function Help({ close }: { close: () => void }) {
         <footer>Luotopia WebKit · MIT <a href="#overview">Back to top ↑</a></footer>
       </main>
     </div>
-  </>;
+  </DemoLocale>;
 }
