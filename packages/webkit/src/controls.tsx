@@ -24,7 +24,13 @@ export interface AvatarProps {
 }
 function PortraitImage({ src }: { src: string }) {
   const [loaded, setLoaded] = useState(false);
-  return <img src={src} alt="" referrerPolicy="no-referrer" style={{ opacity: loaded ? 1 : 0 }}
+  const image = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    // Cached images can finish loading before React hydrates the page.
+    const node = image.current;
+    if (node?.complete) setLoaded(node.naturalWidth > 0);
+  }, []);
+  return <img ref={image} src={src} alt="" referrerPolicy="no-referrer" style={{ opacity: loaded ? 1 : 0 }}
     onLoad={() => setLoaded(true)} onError={() => setLoaded(false)} />;
 }
 export function Avatar({ name, src, size = 40 }: AvatarProps) {
