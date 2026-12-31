@@ -51,6 +51,10 @@ All components and their prop types are named exports from the package root.
 
 ## Preferences and hooks
 
+`ChoiceMenu` from the root entry accepts `value`, `onSelect`, `options` and trigger content as children. Provide an accessible `label`, a dialog `title` and a translated `closeLabel`. Each option has a unique string `value`, a `label` and optional `icon`, `lang` and `dir`. Set `align="start"` to align the desktop menu with the start of the trigger. The default is `end`.
+
+Enter, Space or Down opens the menu at the current selection. Use Up and Down to cycle, Home and End to jump, Enter or Space to select and Escape to dismiss. At widths up to 760px the same choices appear in a centered modal with a close button. The native `ThemeSelector` and `LanguageSelector` remain available for forms.
+
 Use one provider of each kind per document. Both accept an optional `storageKey` for persistence and cross-tab updates. Pass an existing application key to retain preferences. Without a key, selections live in memory. Blocked storage leaves controls usable.
 
 - `/theme` exports `ThemeProvider`, `ThemeSelector` and `useTheme()`. The hook returns `theme`, `resolvedTheme` and `setTheme`. The default `auto` follows system changes. `defaultTheme` also accepts `light` and `dark`. The provider sets the resolved `data-theme` on `<html>`. Translate the selector with `label` and a `labels` map keyed by mode.

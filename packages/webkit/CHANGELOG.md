@@ -1,5 +1,11 @@
 # @closedwhu/luotopia-webkit
 
+## 0.2.0
+
+### Minor Changes
+
+- d20f969: Add ChoiceMenu for desktop menus and centered mobile dialogs. Give native language and theme selectors a consistent inset chevron.
+
 ## 0.1.1
 
 ### Patch Changes

@@ -40,7 +40,9 @@ function checkConsumer(dependencies, verify) {
 
 checkConsumer(dependencies, (cwd, run) => {
   writeFileSync(join(cwd,'consumer.ts'), `
-    import { Button, type ButtonProps } from '@closedwhu/luotopia-webkit';
+    import { Button, type ButtonProps, type ChoiceMenuProps } from '@closedwhu/luotopia-webkit';
+    const choice: ChoiceMenuProps<'en'> = { label:'Language', title:'Choose language', closeLabel:'Close',
+      children:'English', options:[{value:'en', label:'English', lang:'en'}], value:'en', onSelect(){} };
     import { useTheme } from '@closedwhu/luotopia-webkit/theme';
     import { useDialog } from '@closedwhu/luotopia-webkit/hooks';
     import { useLocale } from '@closedwhu/luotopia-webkit/i18n';
@@ -50,7 +52,10 @@ checkConsumer(dependencies, (cwd, run) => {
   writeFileSync(join(cwd,'render.mjs'), `
     import {createElement as h} from 'react';
     import {renderToStaticMarkup} from 'react-dom/server';
-    import {Button} from '@closedwhu/luotopia-webkit';
+    import {Button, ChoiceMenu} from '@closedwhu/luotopia-webkit';
+    const menu = renderToStaticMarkup(h(ChoiceMenu, {label:'Language', title:'Choose language', closeLabel:'Close',
+      options:[{value:'en', label:'English', lang:'en'}], value:'en', onSelect(){}}, 'English'));
+    if (!menu.includes('aria-checked="true"') || !menu.includes('lang="en"')) throw new Error(menu);
     import {readFileSync} from 'node:fs';
     for (const file of ['tokens/product.css','tokens/brand.css','webkit/styles.css']) {
       if (!readFileSync(new URL(import.meta.resolve('@closedwhu/luotopia-' + file))).length) throw new Error(file);
