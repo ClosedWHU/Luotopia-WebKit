@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Avatar, Button, Card, ConfirmDialog, Dialog, Feedback, RetryNotice, TextField } from '@closedwhu/luotopia-webkit';
+import { Avatar, Button, Card, ChoiceMenu, ConfirmDialog, Dialog, Feedback, RetryNotice, TextField } from '@closedwhu/luotopia-webkit';
 import { usePreference } from '@closedwhu/luotopia-webkit/hooks';
-import { ThemeSelector, useTheme } from '@closedwhu/luotopia-webkit/theme';
+import { ThemeSelector, useTheme, type Theme } from '@closedwhu/luotopia-webkit/theme';
 import { LanguageSelector, LocaleProvider, useLocale } from '@closedwhu/luotopia-webkit/i18n';
 import { Code } from './guide';
 
@@ -104,14 +104,41 @@ export function ThemeSample() {
 }
 
 const locales = [{ value: 'en', label: 'English' }, { value: 'zh-CN', label: '简体中文' }, { value: 'fr', label: 'Français' }];
-function Greeting() {
-  const { locale } = useLocale();
-  return <div className="row"><LanguageSelector />
-    <output lang={locale}>{locale === 'fr' ? 'Bonjour, Mira' : locale === 'zh-CN' ? '你好，Mira' : 'Hello, Mira'}</output>
+export function DemoLocale({ children }: { children: React.ReactNode }) {
+  return <LocaleProvider locales={locales}>{children}</LocaleProvider>;
+}
+
+const modes = [
+  { value: 'auto', label: 'System', path: 'M3 4h18v13H3z M12 17v3 M8 20h8' },
+  { value: 'light', label: 'Light', path: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5' },
+  { value: 'dark', label: 'Dark', path: 'M10 3a9 9 0 1 0 11 11A8 8 0 0 1 10 3Z' },
+] as const;
+
+function icon(path: string, size = 18) {
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>;
+}
+
+export function Preferences() {
+  const { theme, setTheme } = useTheme();
+  const { locale, locales, setLocale } = useLocale();
+  const mode = modes.find(option => option.value === theme)!;
+  const language = locales.find(option => option.value === locale)!;
+  return <div className="preferences">
+    <ChoiceMenu<Theme> title="Change theme" closeLabel="Close" label={`Theme: ${mode.label}`}
+      options={modes.map(({ value, label, path }) => ({ value, label, icon: icon(path) }))}
+      value={theme} onSelect={setTheme}>{icon(mode.path)}</ChoiceMenu>
+    <ChoiceMenu title="Choose language" closeLabel="Close" label={`Language: ${language.label}`}
+      options={locales.map(item => ({ ...item, lang: item.value }))} value={locale} onSelect={setLocale}>
+      {icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2Q4 12 12 22Q20 12 12 2')}
+      <span className="language-name" lang={locale}>{language.label}</span>{icon('M5 9l7 7 7-7', 14)}
+    </ChoiceMenu>
   </div>;
 }
+
 export function Language() {
-  return <div className="stage"><LocaleProvider locales={locales}><Greeting /></LocaleProvider></div>;
+  const { locale } = useLocale();
+  return <div className="stage"><div className="row"><LanguageSelector /><output>{locale}</output></div></div>;
 }
 
 export function Density() {
