@@ -67,7 +67,9 @@ All components and their prop types are named exports from the package root.
 
 | Component | Contract |
 | --- | --- |
-| `Button` | Native button props and ref. Defaults to `type="button"`. Set `type="submit"` for forms. `variant` accepts `primary`, `soft`, `subtle` or `danger`. `busy` disables activation. |
+| `Button` | Native button props and ref. Defaults to `type="button"`. Set `type="submit"` for forms. `variant` accepts `primary`, `soft`, `subtle` or `danger`. `busy` disables activation, sets `aria-busy` and shows a ring alongside the original label. |
+| `LoadingIndicator` | Inline ring with a visible `label` string. |
+| `Skeleton` | Requires a `label` string for screen readers. `variant` accepts `list` (default), `detail` or `form`. |
 | `Card` | Surface with native div props and ref. The caller supplies headings and layout. |
 | `Avatar` | `name`, optional `src` and numeric `size` in pixels, default 40. Shows the first character while loading and on image failure. The caller validates image URLs and owns the images. |
 | `TextField` | `label`, optional `hint` and `error`, plus native input props and ref. The field links visible help and errors to the input. |
@@ -81,6 +83,20 @@ All components and their prop types are named exports from the package root.
 | `RetryNotice` | `message`, `retry`, optional `retryLabel` and `busy`. The application owns the operation. |
 
 Tab moves between the individual segment buttons and to the password toggle. Enter or Space activates a focused button. Space toggles a focused checkbox. `SelectField` uses the platform's native keyboard controls.
+
+### Loading states
+
+```tsx
+import { LoadingIndicator, Skeleton } from '@closedwhu/luotopia-webkit';
+
+export function TrailPreview({ compact }: { compact: boolean }) {
+  return compact
+    ? <LoadingIndicator label="Loading trail details" />
+    : <Skeleton label="Loading trail details" variant="detail" />;
+}
+```
+
+Use one status per operation. Both components expose the supplied text through `role="status"` and stay out of the tab order. Replace the placeholder when content arrives. For a pending button action, use `busy` alone. The CSS rings respect reduced motion and the skeleton layouts stay still. No image assets are required.
 
 ### Navigation links
 

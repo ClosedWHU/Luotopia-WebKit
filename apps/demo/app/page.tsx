@@ -1,5 +1,5 @@
 import { Code, Index } from './guide';
-import { Buttons, DemoLocale, Density, Dialogs, Field, FormControls, Language, Preferences, Profile, Retry, ThemeSample } from './examples';
+import { Buttons, DemoLocale, Density, Dialogs, Field, FormControls, Language, Loading, Preferences, Profile, Retry, ThemeSample } from './examples';
 
 function Landscape() {
   return <svg aria-hidden="true" className="landscape" viewBox="0 0 880 235" preserveAspectRatio="xMidYMax slice">
@@ -123,6 +123,11 @@ export function PrintGuide() {
     label="Clear name" prompt="The marker will appear as Untitled."
     cancel={close} action={clearName} />
 </>`}</Code>
+        </section>
+        <section id="loading" tabIndex={-1}>
+          <h2>LoadingIndicator &amp; Skeleton</h2>
+          <p>Use the inline ring for a short wait or choose a skeleton that matches the incoming content. Each component exposes one status message. For a button action, set <code>busy</code> on the button.</p>
+          <Loading />
         </section>
         <section id="feedback" tabIndex={-1}>
           <h2>Feedback &amp; RetryNotice</h2>

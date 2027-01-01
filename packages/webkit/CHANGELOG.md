@@ -1,5 +1,9 @@
 # @closedwhu/luotopia-webkit
 
+## 0.6.0
+
+Add `LoadingIndicator` for short waits and `Skeleton` for lists, details and forms. Both accept a localized status label and respect reduced motion.
+
 ## 0.5.0
 
 Add optional DOM controllers for marketing tabs, grouped drawers and image previews. Keep keyboard handling, focus restoration and gesture cleanup independent of React. Respect reduced motion on secondary actions. Update tokens to 0.2.2.

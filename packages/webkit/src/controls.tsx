@@ -12,6 +12,33 @@ export function Button({ variant = 'primary', busy, disabled, type = 'button', c
     disabled={busy || disabled} aria-busy={busy ?? props['aria-busy']} />;
 }
 
+export interface LoadingIndicatorProps {
+  label: string;
+}
+export function LoadingIndicator({ label }: LoadingIndicatorProps) {
+  return <span className="lt-loading" role="status">{label}</span>;
+}
+
+export interface SkeletonProps {
+  label: string;
+  variant?: 'list' | 'detail' | 'form';
+}
+export function Skeleton({ label, variant = 'list' }: SkeletonProps) {
+  return <div className="lt-skeleton" role="status" data-variant={variant}>
+    <span className="lt-skeleton-label">{label}</span>
+    <div className="lt-skeleton-layout" aria-hidden="true">
+      {variant === 'list' && [0, 1, 2].map(row =>
+        <div className="lt-skeleton-row" key={row}><span /><span /><span /></div>)}
+      {variant === 'detail' && <><span /><span /><span /><span /></>}
+      {variant === 'form' && <>
+        <div className="lt-skeleton-field"><span /><span /></div>
+        <div className="lt-skeleton-field"><span /><span /></div>
+        <span />
+      </>}
+    </div>
+  </div>;
+}
+
 export interface CardProps extends ComponentPropsWithRef<'div'> {}
 export function Card({ className = '', ...props }: CardProps) {
   return <div {...props} className={`lt-card ${className}`} />;
