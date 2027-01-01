@@ -16,7 +16,7 @@ import FeatureCard from '@closedwhu/luotopia-webkit/marketing/FeatureCard.astro'
 <body>
   <AuroraBackground />
   <header class="absolute top-4 inset-x-4 z-10 mx-auto max-w-content glass flex items-center justify-between rounded-card px-5 py-3">
-    <a class="text-title-medium" href="/">← WebKit Demo</a>
+    <a class="text-title-medium text-primary hover:underline underline-offset-4" href="/">WebKit Demo</a>
     <button type="button" class="state-layer lt-inset-raised rounded-full px-4 py-2 text-label-large" aria-pressed="false">Dark mode</button>
   </header>
   <main class="relative">
@@ -26,9 +26,8 @@ import FeatureCard from '@closedwhu/luotopia-webkit/marketing/FeatureCard.astro'
         <Fragment slot="primary">Explore surfaces</Fragment>
         <Fragment slot="secondary">Product demo</Fragment>
       </Actions>
-      <span slot="arrow" aria-hidden="true">↓</span>
     </Hero>
-    <section id="surfaces" class="mx-auto max-w-content px-4 py-24 grid gap-5 sm:grid-cols-2">
+    <section id="surfaces" tabindex="-1" aria-label="Surfaces" class="mx-auto max-w-content px-4 py-24 grid gap-5 sm:grid-cols-2">
       <FeatureCard title="Glass" description="Move a pointer across the cards to see the highlights follow the light."><span slot="icon" aria-hidden="true">◇</span></FeatureCard>
       <FeatureCard title="Aurora" description="Switch between light and dark mode to compare the background and the text contrast."><span slot="icon" aria-hidden="true">◐</span></FeatureCard>
     </section>
