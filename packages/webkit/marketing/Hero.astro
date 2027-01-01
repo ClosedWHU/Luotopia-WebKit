@@ -40,9 +40,13 @@ const { heroWords, heroSrPrefix, tail, scrollHint, href } = Astro.props;
     </div>
   </div>
 
-  <a href={href} class="lt-scroll-hint" aria-label={scrollHint} style="--lt-reveal-delay: 420ms">
-    <slot name="arrow" />
-  </a>
+  {
+    Astro.slots.has('arrow') && (
+      <a href={href} class="lt-scroll-hint" aria-label={scrollHint} style="--lt-reveal-delay: 420ms">
+        <slot name="arrow" />
+      </a>
+    )
+  }
 </section>
 
 <style>
@@ -60,14 +64,14 @@ const { heroWords, heroSrPrefix, tail, scrollHint, href } = Astro.props;
       radial-gradient(48rem 27rem at 50% 13%, var(--lt-hero-wash-from), var(--lt-hero-wash-to) 74%),
       radial-gradient(34rem 22rem at 12% 34%, var(--lt-hero-glow-cyan), transparent 70%),
       radial-gradient(34rem 22rem at 88% 26%, var(--lt-hero-glow-blue), transparent 70%);
-    mask-image: linear-gradient(
-      currentColor 0%,
-      color-mix(in srgb, currentColor 92%, transparent) 9%,
+    -webkit-mask-image: linear-gradient(
+      var(--lt-mask-solid) 0%,
+      var(--lt-mask-fade-92) 9%,
       transparent 100%
     );
-    -webkit-mask-image: linear-gradient(
-      currentColor 0%,
-      color-mix(in srgb, currentColor 92%, transparent) 9%,
+    mask-image: linear-gradient(
+      var(--lt-mask-solid) 0%,
+      var(--lt-mask-fade-92) 9%,
       transparent 100%
     );
   }

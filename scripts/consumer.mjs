@@ -70,17 +70,30 @@ async function checkConsumer(deps, verify) {
       import {readFileSync} from 'node:fs';
       import {createRequire} from 'node:module';
       const clientDirective = /^\s*(['"])use client\1[ \t]*(?:;|\r?\n|$)/;
-      for (const suffix of ['/controls', '/choice', '/theme', '/hooks', '/i18n']) {
+      const checkClient = (suffix) => {
         const entry = new URL(import.meta.resolve('${webkit}' + suffix));
         assert.match(readFileSync(entry, 'utf8'), clientDirective, entry.href);
-      }
-      for (const suffix of ['', '/primitives']) {
+      };
+      const checkServer = (suffix) => {
         const entry = new URL(import.meta.resolve('${webkit}' + suffix));
         assert.doesNotMatch(readFileSync(entry, 'utf8'), clientDirective, entry.href);
-      }
+      };
+      checkClient('/controls');
+      checkClient('/choice');
+      checkClient('/theme');
+      checkClient('/hooks');
+      checkClient('/i18n');
+      checkClient('/select');
+      checkClient('/navigation');
+      checkClient('/overlays');
+      checkServer('');
+      checkServer('/primitives');
+      checkServer('/data-viz');
       const styles = import.meta.resolve('${webkit}/styles.css');
       const product = createRequire(styles).resolve('${tokens}/product.css');
-      assert.ok(readFileSync(product).length, product);
+      const productCss = readFileSync(product, 'utf8');
+      assert.ok(productCss.includes("[data-theme='light']"), 'product.css must bind scoped light theme');
+      assert.ok(!productCss.includes('.lt-glass-chrome'), 'product.css must remain pure custom properties');
     `,
     );
     run('node', ['entries.mjs']);
@@ -95,24 +108,88 @@ await checkConsumer(dependencies, (cwd, run) => {
     join(cwd, 'consumer.ts'),
     `
     import {
-      AlertDialog, Badge, Button, Card, CardContent, CardHeader, CardTitle,
-      ConfirmDialog, DataTable, DataTableBody, DataTableCell, DataTableHead,
-      DataTableHeaderCell, DataTableRow, EmptyState, IconButton, Kbd, LinkButton,
-      ThemeScript, Toaster, Verbatim, toast,
-      type ButtonProps, type ChoiceMenuProps, type IconButtonProps,
+      Accordion, AccordionContent, AccordionItem, AccordionTrigger,
+      AlertDialog, Avatar, AvatarGroup, Badge, BrandMark, BreadcrumbItem, Breadcrumbs,
+      Button, Card, CardContent, CardHeader, CardTitle, Checkbox, Collapsible,
+      Combobox, ComboboxField, ConfirmDialog, DataTable, DataTableBody, DataTableCell,
+      DataTableHead, DataTableHeaderCell, DataTableRow, Dialog, DimensionBar,
+      DistributionBars, Drawer, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+      DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, EmptyState,
+      Feedback, Field, FilterChips, FormRow, IconButton, ImageLightbox, Kbd, LinkButton,
+      LoadingIndicator, MediaGrid, Pagination, PasswordField, Popover, PopoverContent,
+      PopoverTrigger, RadarChart, RadioGroup, RadioGroupItem, RatingInput, RatingStars,
+      RetryNotice, ScoreHero, SegmentedControl, Select, SelectField, SelectGroup,
+      SelectOption, Skeleton, SkeletonAvatar, SkeletonBlock, SkeletonText, StatCard,
+      StatusBanner, Surface, Switch, SwitchField, Tabs, TabsContent, TabsList,
+      TabsTrigger, TagGroup, TagInput, TextField, TextareaField, ThemeScript,
+      Timeline, TimelineItem, Toast, Toaster, Tooltip, Verbatim, toast,
+      type BrandMarkProps, type ButtonProps, type ChoiceMenuProps, type IconButtonProps,
+      type RadarChartProps, type SelectFieldProps, type SkeletonProps, type TabsProps,
     } from '@closedwhu/luotopia-webkit';
-    import { Button as PrimitiveButton } from '@closedwhu/luotopia-webkit/primitives';
-    import { useTheme, ThemeScript as SubpathThemeScript } from '@closedwhu/luotopia-webkit/theme';
-    import { useDialog } from '@closedwhu/luotopia-webkit/hooks';
-    import { useLocale } from '@closedwhu/luotopia-webkit/i18n';
+    import {
+      BrandMark as PrimitiveBrandMark,
+      Button as PrimitiveButton,
+      SkeletonBlock as PrimitiveSkeletonBlock,
+    } from '@closedwhu/luotopia-webkit/primitives';
+    import {
+      RadarChart as SubpathRadarChart,
+      ScoreHero as SubpathScoreHero,
+    } from '@closedwhu/luotopia-webkit/data-viz';
+    import {
+      Button as CompatControlsButton,
+      Card as CompatControlsCard,
+      IconButton as CompatControlsIconButton,
+      LinkButton as CompatControlsLinkButton,
+      LoadingIndicator as CompatControlsLoading,
+      Skeleton as CompatControlsSkeleton,
+    } from '@closedwhu/luotopia-webkit/controls';
+    import { Select as SubpathSelect, Combobox as SubpathCombobox } from '@closedwhu/luotopia-webkit/select';
+    import { Tabs as SubpathTabs, Pagination as SubpathPagination } from '@closedwhu/luotopia-webkit/navigation';
+    import { Drawer as SubpathDrawer, Tooltip as SubpathTooltip } from '@closedwhu/luotopia-webkit/overlays';
+    import { ThemeProvider, ThemeSelector, useTheme, ThemeScript as SubpathThemeScript } from '@closedwhu/luotopia-webkit/theme';
+    import { useDialog, usePreference } from '@closedwhu/luotopia-webkit/hooks';
+    import { LanguageSelector, LocaleProvider, useLocale } from '@closedwhu/luotopia-webkit/i18n';
+
     const choice: ChoiceMenuProps<'en'> = { label:'Language', title:'Choose language', closeLabel:'Close',
       children:'English', options:[{value:'en', label:'English', lang:'en'}], value:'en', onSelect(){} };
     const props: ButtonProps = {busy:true, variant:'soft', size:'sm'};
     const iconProps: IconButtonProps = {'aria-label':'Copy API path', variant:'subtle'};
-    void [AlertDialog, Badge, Button, PrimitiveButton, Card, CardContent, CardHeader, CardTitle,
-      ConfirmDialog, DataTable, DataTableBody, DataTableCell, DataTableHead, DataTableHeaderCell,
-      DataTableRow, EmptyState, IconButton, Kbd, LinkButton, ThemeScript, SubpathThemeScript,
-      Toaster, Verbatim, toast, useTheme, useDialog, useLocale, choice, props, iconProps];
+    const brandProps: BrandMarkProps = {size: 28, variant: 'squircle'};
+    const selectProps: SelectFieldProps<'a' | 'b'> = {
+      label: 'Sector',
+      value: 'a',
+      options: [{value: 'a', label: 'Arts'}],
+      onValueChange() {},
+      onChange(e) { const v: 'a' | 'b' = e.target.value; void v; },
+    };
+    const skeletonProps: SkeletonProps = {variant: 'card', rows: 2, columns: 2, media: 'none'};
+    const tabsProps: TabsProps = {defaultValue: 'one', variant: 'pill'};
+    const radarProps: RadarChartProps = {axes: [{label: 'Gain', value: 4.8}, {label: 'Load', value: 4.5}, {label: 'Fun', value: 4.6}, {label: 'Teach', value: 4.7}]};
+
+    void [
+      Accordion, AccordionContent, AccordionItem, AccordionTrigger,
+      AlertDialog, Avatar, AvatarGroup, Badge, BrandMark, BreadcrumbItem, Breadcrumbs,
+      Button, PrimitiveButton, CompatControlsButton, CompatControlsCard, CompatControlsIconButton,
+      CompatControlsLinkButton, CompatControlsLoading, CompatControlsSkeleton,
+      Card, CardContent, CardHeader, CardTitle, Checkbox, Collapsible,
+      Combobox, SubpathCombobox, ComboboxField, ConfirmDialog, DataTable, DataTableBody,
+      DataTableCell, DataTableHead, DataTableHeaderCell, DataTableRow, Dialog,
+      DimensionBar, DistributionBars, Drawer, SubpathDrawer, DropdownMenu,
+      DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
+      DropdownMenuTrigger, EmptyState, Feedback, Field, FilterChips, FormRow,
+      IconButton, ImageLightbox, Kbd, LinkButton, LoadingIndicator, MediaGrid,
+      Pagination, SubpathPagination, PasswordField, Popover, PopoverContent, PopoverTrigger,
+      PrimitiveBrandMark, PrimitiveSkeletonBlock, RadarChart, SubpathRadarChart,
+      RadioGroup, RadioGroupItem, RatingInput, RatingStars, RetryNotice, ScoreHero,
+      SubpathScoreHero, SegmentedControl, Select, SubpathSelect, SelectField, SelectGroup,
+      SelectOption, Skeleton, SkeletonAvatar, SkeletonBlock, SkeletonText, StatCard,
+      StatusBanner, Surface, Switch, SwitchField, Tabs, SubpathTabs, TabsContent,
+      TabsList, TabsTrigger, TagGroup, TagInput, TextField, TextareaField, ThemeProvider,
+      ThemeScript, SubpathThemeScript, ThemeSelector, Timeline, TimelineItem, Toast,
+      Toaster, Tooltip, SubpathTooltip, Verbatim, LanguageSelector, LocaleProvider,
+      toast, useTheme, useDialog, usePreference, useLocale, choice, props, iconProps,
+      brandProps, selectProps, skeletonProps, tabsProps, radarProps,
+    ];
   `,
   );
   run('node', [
@@ -133,21 +210,139 @@ await checkConsumer(dependencies, (cwd, run) => {
     import {createElement as h} from 'react';
     import {renderToStaticMarkup} from 'react-dom/server';
     import {
-      Badge, Button, Card, CardHeader, CardTitle, ChoiceMenu, ConfirmDialog,
-      DataTable, DataTableBody, DataTableCell, DataTableRow, EmptyState,
-      IconButton, Kbd, LinkButton, LoadingIndicator, Skeleton, ThemeScript, Verbatim,
+      Accordion, AccordionContent, AccordionItem, AccordionTrigger,
+      AvatarGroup, Badge, BrandMark, BreadcrumbItem, Breadcrumbs, Button,
+      Card, CardHeader, CardTitle, Checkbox, ChoiceMenu, Collapsible,
+      ComboboxField, ConfirmDialog, DataTable, DataTableBody, DataTableCell,
+      DataTableRow, DimensionBar, DistributionBars, Drawer, DropdownMenu,
+      DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, EmptyState,
+      Field, FilterChips, FormRow, IconButton, Kbd, LinkButton, LoadingIndicator,
+      MediaGrid, Pagination, Popover, PopoverContent, PopoverTrigger, RadarChart,
+      RadioGroup, RadioGroupItem, RatingInput, RatingStars, ScoreHero,
+      SegmentedControl, SelectField, Skeleton, SkeletonAvatar, SkeletonBlock,
+      SkeletonText, StatCard, StatusBanner, Surface, SwitchField, Tabs,
+      TabsContent, TabsList, TabsTrigger, TagInput, ThemeScript, Timeline,
+      TimelineItem, Toaster, Tooltip, Verbatim,
     } from '@closedwhu/luotopia-webkit';
+    import { ThemeProvider, ThemeSelector } from '@closedwhu/luotopia-webkit/theme';
+    import { LocaleProvider, LanguageSelector } from '@closedwhu/luotopia-webkit/i18n';
+    import {
+      Button as ControlsButton,
+      Card as ControlsCard,
+      Skeleton as ControlsSkeleton,
+    } from '@closedwhu/luotopia-webkit/controls';
 
-    for (const component of [LoadingIndicator, Skeleton]) {
-      const status = renderToStaticMarkup(h(component, {label:'Loading trail data'}));
-      assert.ok(status.includes('role="status"') && status.includes('Loading trail data'), status);
-    }
-    const skeletonHtml = renderToStaticMarkup(h(Skeleton, {label:'Loading courses', variant:'table'}));
-    assert.ok(skeletonHtml.includes('lt-skeleton') && skeletonHtml.includes('data-slot="lt-skeleton"'), skeletonHtml);
+    assert.equal(ControlsButton, Button);
+    assert.equal(ControlsCard, Card);
+    assert.equal(ControlsSkeleton, Skeleton);
+
+    const brandHtml = renderToStaticMarkup(h(BrandMark, {size: 28, label: 'Luotopia'}));
+    assert.ok(brandHtml.includes('viewBox="151 120 720 720"') && brandHtml.includes('data-slot="lt-brand-mark"'), brandHtml);
+
+    const loadingStatus = renderToStaticMarkup(h(LoadingIndicator, {label:'Loading trail data'}));
+    assert.ok(loadingStatus.includes('role="status"') && loadingStatus.includes('Loading trail data'), loadingStatus);
+
+    const listSkeleton = renderToStaticMarkup(h(Skeleton, {label:'Loading list', variant:'list', rows: 4}));
+    assert.ok(!listSkeleton.includes('lt-skeleton-avatar'), 'Default list skeleton must not render circular avatars');
+
+    const cardSkeleton = renderToStaticMarkup(h(Skeleton, {label:'Loading cards', variant:'card', rows: 2, columns: 2}));
+    assert.ok(cardSkeleton.includes('data-variant="card"') && cardSkeleton.includes('data-grid="true"'), cardSkeleton);
+
+    const atomicSkeleton = renderToStaticMarkup(h('div', null,
+      h(SkeletonBlock, {width: 120, height: 16}),
+      h(SkeletonText, {lines: 2}),
+      h(SkeletonAvatar, {size: 32})));
+    assert.ok(atomicSkeleton.includes('data-slot="lt-skeleton-block"') && atomicSkeleton.includes('data-slot="lt-skeleton-text"'), atomicSkeleton);
+
+    const selectHtml = renderToStaticMarkup(h(SelectField, {
+      label: 'Campus',
+      value: 'info',
+      options: [{value: 'info', label: 'Information Campus'}, {value: 'eng', label: 'Engineering'}],
+    }));
+    assert.ok(selectHtml.includes('role="combobox"') && !selectHtml.includes('<select'), selectHtml);
+
+    const comboHtml = renderToStaticMarkup(h(ComboboxField, {
+      label: 'Course',
+      value: 'cs3021',
+      options: [{value: 'cs3021', label: 'Operating Systems'}],
+    }));
+    assert.ok(comboHtml.includes('role="combobox"') && !comboHtml.includes('<select'), comboHtml);
+
+    const prefsHtml = renderToStaticMarkup(
+      h(ThemeProvider, {storageKey: 'lt-theme', cookieName: 'lt-theme'},
+        h(LocaleProvider, {locales: [{value: 'zh-CN', label: '简体中文'}, {value: 'en', label: 'English'}], storageKey: 'lt-locale', cookieName: 'lt-locale'},
+          h(ThemeSelector, {variant: 'field'}),
+          h(ThemeSelector, {variant: 'pill'}),
+          h(LanguageSelector, {variant: 'field'}),
+          h(LanguageSelector, {variant: 'icon'}))));
+    assert.ok(!prefsHtml.includes('<select'), 'ThemeSelector and LanguageSelector must render zero native <select>');
+
+    const tabsHtml = renderToStaticMarkup(
+      h(Tabs, {defaultValue: 'a', variant: 'line'},
+        h(TabsList, {'aria-label': 'Sections'},
+          h(TabsTrigger, {value: 'a', badge: 3}, 'Overview'),
+          h(TabsTrigger, {value: 'b', href: '/reviews'}, 'Reviews')),
+        h(TabsContent, {value: 'a'}, 'Panel A')));
+    assert.ok(tabsHtml.includes('role="tablist"') && tabsHtml.includes('href="/reviews"'), tabsHtml);
+
+    const segHtml = renderToStaticMarkup(h(SegmentedControl, {
+      value: 'week',
+      onSelect(){},
+      options: [{value: 'week', label: 'Week'}, {value: 'month', label: 'Month'}],
+    }));
+    assert.ok(segHtml.includes('role="radiogroup"') && segHtml.includes('role="radio"'), segHtml);
+
+    const controlsHtml = renderToStaticMarkup(h('div', null,
+      h(Surface, {elevation: 'subtle'},
+        h(StatusBanner, {variant: 'warning', title: 'Pending', description: 'Under review'}),
+        h(FormRow, {columns: 2},
+          h(Field, {label: 'Tag'}, h(TagInput, {defaultValue: ['os']})),
+          h(SwitchField, {label: 'Notify', defaultChecked: true})),
+        h(Checkbox, {label: 'Verified', defaultChecked: true}),
+        h(RadioGroup, {label: 'Sort', defaultValue: 'hot'},
+          h(RadioGroupItem, {value: 'hot', label: 'Top'})),
+        h(FilterChips, {options: [{value: 'all', label: 'All', count: 12}], defaultValue: 'all'}),
+        h(RatingInput, {label: 'Score', defaultValue: 5}),
+        h(Pagination, {page: 2, totalPages: 8, totalItems: 160, onPageChange(){}}),
+        h(Breadcrumbs, null,
+          h(BreadcrumbItem, {href: '/'}, 'Home'),
+          h(BreadcrumbItem, {current: true}, 'CS3021')),
+        h(Collapsible, {title: 'Details', defaultOpen: true}, 'Body'),
+        h(Accordion, {defaultValue: 'q1'},
+          h(AccordionItem, {value: 'q1'},
+            h(AccordionTrigger, null, 'Question'),
+            h(AccordionContent, null, 'Answer'))),
+        h(AvatarGroup, {items: [{name: 'Alice'}, {name: 'Bob'}, {name: 'Carol'}], max: 2}),
+        h(Tooltip, {content: 'Copy'}, h(Button, null, 'Hover')),
+        h(Popover, null, h(PopoverTrigger, null, 'Open'), h(PopoverContent, null, 'Info')),
+        h(DropdownMenu, null,
+          h(DropdownMenuTrigger, null, 'Actions'),
+          h(DropdownMenuContent, null,
+            h(DropdownMenuItem, null, 'Edit'))),
+        h(Drawer, {open: false, onClose(){}, title: 'Inspector'}, 'Body'),
+        h(Toaster, {dismissLabel: '关闭通知'}))));
+    assert.ok(!controlsHtml.includes('<select') && !controlsHtml.includes('<details'), controlsHtml);
+
+    const vizHtml = renderToStaticMarkup(h('div', null,
+      h(ScoreHero, {score: 4.7, count: 186, label: 'Overall'}),
+      h(RatingStars, {value: 4.5}),
+      h(DimensionBar, {label: 'Gain', value: 4.8}),
+      h(DistributionBars, {items: [{key: '5', label: '5 ★', count: 120}]}),
+      h(RadarChart, {axes: [
+        {label: 'Gain', value: 4.8},
+        {label: 'Teach', value: 4.7},
+        {label: 'Fun', value: 4.6},
+        {label: 'Load', value: 4.5},
+      ]}),
+      h(StatCard, {label: 'Pass rate', value: '98.6%', delta: '+1.2%', deltaTone: 'success'}),
+      h(MediaGrid, {items: [{src: '/icon.svg', alt: 'Icon'}]}),
+      h(Timeline, null,
+        h(TimelineItem, {status: 'active', time: '14:05', title: 'Next Lab'}))));
+    assert.ok(vizHtml.includes('data-slot="lt-radar-chart"') && vizHtml.includes('data-status="active"'), vizHtml);
 
     const menu = renderToStaticMarkup(h(ChoiceMenu, {label:'Language', title:'Choose language', closeLabel:'Close',
       options:[{value:'en', label:'English', lang:'en'}], value:'en', onSelect(){}}, 'English'));
-    assert.ok(menu.includes('aria-checked="true"') && menu.includes('lang="en"'), menu);
+    assert.ok(menu.includes('aria-checked="true"') && menu.includes('lang="en"') && !menu.includes('title="Language"'), menu);
 
     const kbd = renderToStaticMarkup(h(Kbd, {keys:['⌘', 'K']}));
     assert.ok(kbd.includes('translate="no"') && kbd.includes('\u00A0'), kbd);
@@ -184,18 +379,33 @@ await checkConsumer(dependencies, (cwd, run) => {
     }));
     assert.ok(alertHtml.includes('role="alertdialog"'), alertHtml);
 
-    const scriptHtml = renderToStaticMarkup(h(ThemeScript, {storageKey:'lt-theme'}));
-    assert.ok(scriptHtml.includes('lt-theme') && scriptHtml.includes('prefers-color-scheme'), scriptHtml);
+    const scriptHtml = renderToStaticMarkup(h(ThemeScript, {storageKey:'lt-theme', cookieName:'lt-theme', defaultTheme:'dark'}));
+    assert.ok(
+      scriptHtml.includes('lt-theme') &&
+      scriptHtml.includes("v==='system'") &&
+      scriptHtml.includes("(v==='auto'||v==='light'||v==='dark')?v"),
+      scriptHtml,
+    );
 
-    for (const file of ['tokens/product.css','tokens/brand.css','tokens/marketing.css','tokens/marketing-tailwind.css',
-      'webkit/styles.css', 'webkit/marketing/PageHeader.astro', 'webkit/marketing/AuroraBackground.astro', 'webkit/marketing/FeatureCard.astro']) {
-      if (!readFileSync(new URL(import.meta.resolve('@closedwhu/luotopia-' + file))).length) throw new Error(file);
-    }
+    const checkAsset = (file) => {
+      assert.ok(readFileSync(new URL(import.meta.resolve('@closedwhu/luotopia-' + file))).length > 0, file);
+    };
+    checkAsset('tokens/product.css');
+    checkAsset('tokens/product-tailwind.css');
+    checkAsset('tokens/brand.css');
+    checkAsset('tokens/marketing.css');
+    checkAsset('tokens/marketing-tailwind.css');
+    checkAsset('webkit/styles.css');
+    checkAsset('webkit/marketing/PageHeader.astro');
+    checkAsset('webkit/marketing/AuroraBackground.astro');
+    checkAsset('webkit/marketing/FeatureCard.astro');
+
     const html = renderToStaticMarkup(h(Button, {busy:true}, 'Confirm'));
     const marketing = await import('@closedwhu/luotopia-webkit/marketing');
-    if (!marketing.setupGlassLight || !marketing.setupReveals) throw new Error('Missing marketing effects');
-    if (!html.includes('disabled') || !html.includes('Confirm') || !html.includes('data-slot="lt-button"')) throw new Error(html);
-    console.log('Consumer verified RSC boundaries, CSS, declarations and React SSR:', html);
+    assert.equal(typeof marketing.setupGlassLight, 'function');
+    assert.equal(typeof marketing.setupReveals, 'function');
+    assert.ok(html.includes('disabled') && html.includes('Confirm') && html.includes('lt-button-spinner'), html);
+    console.log('Consumer verified RSC boundaries, CSS, declarations, zero-native controls, data-viz and React SSR:', html);
   `,
   );
   run('node', ['render.mjs']);
@@ -210,14 +420,14 @@ await checkConsumer(
       `
     import assert from 'node:assert/strict';
     import {setupGlassLight, setupReveals, setupTabs, setupImageLightbox, setupDrawerGroup, createHeightAnimator} from '@closedwhu/luotopia-webkit/marketing';
-    for (const name of ['react', 'react-dom']) {
-      assert.throws(() => import.meta.resolve(name), {code:'ERR_MODULE_NOT_FOUND'});
-    }
+    assert.throws(() => import.meta.resolve('react'), {code:'ERR_MODULE_NOT_FOUND'});
+    assert.throws(() => import.meta.resolve('react-dom'), {code:'ERR_MODULE_NOT_FOUND'});
     assert.equal(typeof setupGlassLight, 'function');
     assert.equal(typeof setupReveals, 'function');
-    for (const controller of [setupTabs, setupImageLightbox, setupDrawerGroup, createHeightAnimator]) {
-      assert.equal(typeof controller, 'function');
-    }
+    assert.equal(typeof setupTabs, 'function');
+    assert.equal(typeof setupImageLightbox, 'function');
+    assert.equal(typeof setupDrawerGroup, 'function');
+    assert.equal(typeof createHeightAnimator, 'function');
   `,
     );
     run('node', ['marketing.mjs']);

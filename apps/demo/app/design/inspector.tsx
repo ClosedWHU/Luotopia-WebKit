@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import {
   AlertDialog,
   Badge,
+  BrandMark,
   Button,
   Card,
   CardAction,
@@ -39,16 +40,16 @@ import { useLocale } from '@closedwhu/luotopia-webkit/i18n';
 const SLATE_ROLES = [
   '1 · App canvas',
   '2 · Subtle / Dark card',
-  '3 · UI fill / Inset',
-  '4 · Hover fill',
+  '3 · Inset / Dark subtle',
+  '4 · Hover / Dark raised',
   '5 · Active / Selected',
-  '6 · Hairline --lt-border',
-  '7 · Strong border',
-  '8 · Hover border',
-  '9 · >=3:1 AA --lt-input',
-  '10 · Subtle ink (>=5.9:1)',
-  '11 · Muted ink (>=8.2:1)',
-  '12 · Primary ink (>=17:1)',
+  '6 · Slate rung 6',
+  '7 · Slate rung 7',
+  '8 · Slate rung 8',
+  '9 · 3.1–3.35:1 --lt-input',
+  '10 · Subtle ink (>=5.0:1)',
+  '11 · Muted ink (>=7.5:1)',
+  '12 · Primary ink (>=16:1)',
 ] as const;
 
 interface ContrastSpec {
@@ -102,10 +103,10 @@ const CONTRAST_SPECS: readonly ContrastSpec[] = [
     kind: 'text',
   },
   {
-    id: 'secondary-btn',
-    label: 'Soft / Secondary Control',
-    fgVar: '--lt-secondary-foreground',
-    bgVar: '--lt-secondary',
+    id: 'warning-fill',
+    label: 'Vivid Amber Fill (--lt-warning)',
+    fgVar: '--lt-warning-foreground',
+    bgVar: '--lt-warning',
     minRatio: 4.5,
     kind: 'text',
   },
@@ -143,7 +144,7 @@ const CONTRAST_SPECS: readonly ContrastSpec[] = [
   },
   {
     id: 'input-border',
-    label: 'Form Input Border (--lt-input vs Card)',
+    label: 'Refined Input Border (--lt-input vs Card)',
     fgVar: '--lt-input',
     bgVar: '--lt-surface',
     minRatio: 3.0,
@@ -170,6 +171,13 @@ const CATEGORICAL_COURSES = [
   { step: 8, code: 'BI1020', name: 'Ecology & East Lake · 生态导论', gpa: '3.91', share: '53.9%' },
 ] as const;
 
+const CAMPUS_OPTIONS = [
+  { value: 'liberal-arts', label: '文理学部 · Arts & Sciences' },
+  { value: 'engineering', label: '工学部 · Engineering' },
+  { value: 'information', label: '信息学部 · Information Sciences' },
+  { value: 'medicine', label: '医学部 · Medical Sciences' },
+] as const;
+
 interface CopyBundle {
   heading: string;
   subtitle: string;
@@ -188,11 +196,12 @@ interface CopyBundle {
 const COPY: Record<string, CopyBundle> = {
   'zh-CN': {
     heading: 'Luotopia 活体样式指南与对比度验收台',
-    subtitle: '实时读取浏览器计算的 OKLCH 语义令牌，在浅色与深色双模式下核验 WCAG 2.2 AA/AAA 对比度、高密度数据表与 11 语种弹性排版。',
+    subtitle:
+      '实时读取浏览器计算的 OKLCH 语义令牌，在浅色与深色双模式下核验官方「武」字品牌标、四级表面海拔、WCAG 2.2 对比度与 11 语种弹性排版。',
     apiTitle: '珞珈开放数据平台 · 端点配额与可用率',
-    apiDesc: '紧凑密度（36px 行高）、单次绘边、tabular-nums 数值对齐与免翻译标识符保护。',
+    apiDesc: '紧凑密度、单次光学绘边、tabular-nums 数值对齐与免翻译标识符保护。',
     formTitle: '餐饮众包提交与武大身份核验',
-    formDesc: '常驻标签、>= 3:1 输入框描边与“原因 + 修复出口”多通道报错。',
+    formDesc: '常驻标签、3.1–3.35:1 清爽冷灰描边、零原生下拉框与多通道报错。',
     stallLabel: '食堂档口名称',
     campusLabel: '所属学部',
     casError: '尚未绑定武汉大学统一身份认证，无法提交 dining:write 餐饮编辑。',
@@ -202,11 +211,12 @@ const COPY: Record<string, CopyBundle> = {
   },
   ru: {
     heading: 'Живое руководство по стилю и проверка контрастности Luotopia',
-    subtitle: 'Проверка семантических токенов OKLCH, таблиц высокой плотности и устойчивости интерфейса на 11 языках без переполнения контейнеров.',
+    subtitle:
+      'Проверка семантических токенов OKLCH, таблиц высокой плотности и устойчивости интерфейса на 11 языках без переполнения контейнеров.',
     apiTitle: 'Открытые данные · Квоты и доступность API',
-    apiDesc: 'Компактная плотность (36 пикселей), моноширинные пути и выравнивание цифр tabular-nums.',
+    apiDesc: 'Компактная плотность, моноширинные пути и выравнивание цифр tabular-nums.',
     formTitle: 'Проверка учётной записи WHU CAS и отправка данных',
-    formDesc: 'Постоянные подписи полей, граница >= 3:1 и понятные инструкции по устранению ошибок.',
+    formDesc: 'Постоянные подписи полей, аккуратная граница и понятные инструкции по устранению ошибок.',
     stallLabel: 'Название окна столовой',
     campusLabel: 'Кампус факультета',
     casError: 'Учётная запись WHU CAS ещё не привязана для разрешения dining:write.',
@@ -216,11 +226,12 @@ const COPY: Record<string, CopyBundle> = {
   },
   es: {
     heading: 'Guía de estilo viva y verificación WCAG de Luotopia',
-    subtitle: 'Inspección en tiempo real de tokens semánticos OKLCH, tablas compactas y resiliencia multilingüe en modos claro y oscuro.',
+    subtitle:
+      'Inspección en tiempo real de tokens semánticos OKLCH, tablas compactas y resiliencia multilingüe en modos claro y oscuro.',
     apiTitle: 'Plataforma de Datos Abiertos · Cuotas y disponibilidad',
-    apiDesc: 'Densidad compacta de 36px, rutas en fuente monoespaciada y cifras tabulares alineadas.',
+    apiDesc: 'Densidad compacta, rutas en fuente monoespaciada y cifras tabulares alineadas.',
     formTitle: 'Vinculación de identidad WHU CAS y envío gastronómico',
-    formDesc: 'Etiquetas persistentes, bordes >= 3:1 y mensajes de error con salida de recuperación.',
+    formDesc: 'Etiquetas persistentes, selector personalizado y mensajes de error con recuperación.',
     stallLabel: 'Nombre del puesto del comedor',
     campusLabel: 'Sector del campus',
     casError: 'Identidad WHU CAS sin vincular; se requiere permiso dining:write.',
@@ -230,11 +241,12 @@ const COPY: Record<string, CopyBundle> = {
   },
   ar: {
     heading: 'دليل الأنماط الحي وفحص التباين لنظام Luotopia',
-    subtitle: 'قياس مباشر لتباين ألوان OKLCH وفق معيار WCAG 2.2 مع دعم كامل لتخطيط RTL من اليمين إلى اليسار.',
+    subtitle:
+      'قياس مباشر لتباين ألوان OKLCH وفق معيار WCAG 2.2 مع دعم كامل لتخطيط RTL من اليمين إلى اليسار.',
     apiTitle: 'منصة البيانات المفتوحة · حصص الواجهات البرمجية',
     apiDesc: 'جدول عالي الكثافة مع محاذاة رقمية tabular-nums وحماية المعرفات التقنية.',
     formTitle: 'توثيق هوية الجامعة وإرسال بيانات المطاعم',
-    formDesc: 'تسميات دائمة وحدود حقول بتباين لا يقل عن 3:1 مع مسار إصلاح واضح للأخطاء.',
+    formDesc: 'تسميات دائمة وقوائم مخصصة مع مسار إصلاح واضح للأخطاء.',
     stallLabel: 'اسم نافذة المطعم',
     campusLabel: 'قطاع الحرم الجامعي',
     casError: 'لم يتم ربط هوية الجامعة الموحدة CAS المطلوبة لصلاحية dining:write.',
@@ -247,11 +259,13 @@ const COPY: Record<string, CopyBundle> = {
 const DEFAULT_COPY: CopyBundle = {
   heading: 'Luotopia Living Style Guide & WCAG Contrast Inspector',
   subtitle:
-    'Live browser-computed WCAG 2.2 AA/AAA contrast telemetry across the 12-step OKLCH Luojia Slate scale, paired semantic surfaces, compact workspace tables, and 11-locale stress scenarios.',
+    'Live browser-computed WCAG 2.2 AA/AAA contrast telemetry across official brand marks, four-tier OKLCH surface elevations, natural-lightness categorical hues, and 11-locale stress scenarios.',
   apiTitle: 'Open Data Platform · Endpoint Quotas & 90d Uptime',
-  apiDesc: 'Compact 36px row density, single hairline border, tabular-nums counters, and translate="no" identifiers.',
+  apiDesc:
+    'Compact row density, optical hairline border, tabular-nums counters, and translate="no" identifiers.',
   formTitle: 'WHU CAS Identity Binding & Dining Submission',
-  formDesc: 'Persistent labels, >= 3:1 --lt-input boundaries, and actionable error recovery paths.',
+  formDesc:
+    'Persistent labels, calibrated 3.1:1–3.35:1 --lt-input strokes, zero native <select>, and actionable error recovery.',
   stallLabel: 'Canteen stall name',
   campusLabel: 'Campus sector',
   casError: 'WHU CAS academic identity is not bound yet; dining:write submissions are blocked.',
@@ -273,36 +287,39 @@ function measureContrastMap(specs: readonly ContrastSpec[], catSteps: readonly n
   if (!ctx) return { pairs: {} as Record<string, number>, cats: {} as Record<number, number> };
 
   const styles = getComputedStyle(document.documentElement);
-  const sampleLuminance = (cssVar: string): number => {
-    const raw = styles.getPropertyValue(cssVar).trim();
-    if (!raw) return 0;
-    ctx.clearRect(0, 0, 1, 1);
-    ctx.fillStyle = raw;
-    ctx.fillRect(0, 0, 1, 1);
-    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-    return (
-      0.2126 * srgbChannelToLinear(r) +
-      0.7152 * srgbChannelToLinear(g) +
-      0.0722 * srgbChannelToLinear(b)
-    );
-  };
+  const samplePair = (fgVar: string, bgVar: string): number => {
+    const fgRaw = styles.getPropertyValue(fgVar).trim();
+    const bgRaw = styles.getPropertyValue(bgVar).trim();
+    if (!fgRaw || !bgRaw) return 0;
 
-  const ratio = (l1: number, l2: number) => {
-    const lighter = Math.max(l1, l2);
-    const darker = Math.min(l1, l2);
-    return (lighter + 0.05) / (darker + 0.05);
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = bgRaw;
+    ctx.fillRect(0, 0, 1, 1);
+    const [br, bg, bb] = ctx.getImageData(0, 0, 1, 1).data;
+    const bgLum =
+      0.2126 * srgbChannelToLinear(br) +
+      0.7152 * srgbChannelToLinear(bg) +
+      0.0722 * srgbChannelToLinear(bb);
+
+    // Composite fg over bg so semi-transparent tokens measure accurately
+    ctx.fillStyle = fgRaw;
+    ctx.fillRect(0, 0, 1, 1);
+    const [fr, fg, fb] = ctx.getImageData(0, 0, 1, 1).data;
+    const fgLum =
+      0.2126 * srgbChannelToLinear(fr) +
+      0.7152 * srgbChannelToLinear(fg) +
+      0.0722 * srgbChannelToLinear(fb);
+
+    return (Math.max(fgLum, bgLum) + 0.05) / (Math.min(fgLum, bgLum) + 0.05);
   };
 
   const pairs: Record<string, number> = {};
   for (const spec of specs) {
-    pairs[spec.id] = ratio(sampleLuminance(spec.fgVar), sampleLuminance(spec.bgVar));
+    pairs[spec.id] = samplePair(spec.fgVar, spec.bgVar);
   }
   const cats: Record<number, number> = {};
   for (const step of catSteps) {
-    cats[step] = ratio(
-      sampleLuminance(`--lt-cat-${step}`),
-      sampleLuminance(`--lt-cat-${step}-subtle`),
-    );
+    cats[step] = samplePair(`--lt-cat-${step}`, `--lt-cat-${step}-subtle`);
   }
   return { pairs, cats };
 }
@@ -338,10 +355,10 @@ export function LivingStyleGuide() {
     <main id="design-main" className="wrap design-shell" tabIndex={-1}>
       <div className="design-hero">
         <div>
-          <span className="eyebrow">
+          <div className="workbench-meta" style={{ marginBottom: 6 }}>
             <Verbatim>Luotopia DESIGN.md</Verbatim> · Active Palette: {resolvedTheme.toUpperCase()} ·
             Locale: {locale}
-          </span>
+          </div>
           <h1>{copy.heading}</h1>
           <p>{copy.subtitle}</p>
         </div>
@@ -362,15 +379,48 @@ export function LivingStyleGuide() {
         </div>
       </div>
 
-      {/* 1. 12-Step Cool Luojia Slate Scale & Live WCAG 2.2 Telemetry */}
+      {/* 1. Official BrandMark Specimens & Scoped Light/Dark Theme Verification */}
       <section id="brand-tokens" className="design-section" aria-labelledby="heading-tokens">
         <div className="design-section-head">
-          <h2 id="heading-tokens">1. OKLCH 12-Step Cool Luojia Slate &amp; Live WCAG Contrast</h2>
+          <h2 id="heading-tokens">
+            1. Official &ldquo;武&rdquo; BrandMark &amp; OKLCH 12-Step Luojia Slate Scale
+          </h2>
           <p>
-            Hue 253.6° anchored on <Verbatim mono>Luotopia Blue</Verbatim>; independently redrawn in
-            dark mode.
+            Official vector mark (<Verbatim mono>viewBox=&quot;151 120 720 720&quot;</Verbatim>, minimum{' '}
+            <Verbatim mono>24px</Verbatim>) across scoped light and dark containers.
           </p>
         </div>
+
+        <div className="brand-specimen-grid">
+          <div className="brand-specimen-box" data-theme="light">
+            <div>
+              <strong>Scoped Light Surface</strong>
+              <div className="slate-role">
+                <Verbatim mono>data-theme=&quot;light&quot;</Verbatim> · Mountain Blue glyph
+              </div>
+            </div>
+            <div className="brand-specimen-marks">
+              <BrandMark size={24} variant="squircle" label="Luotopia 24px squircle" />
+              <BrandMark size={36} variant="squircle" label="Luotopia 36px squircle" />
+              <BrandMark size={36} variant="glyph" label="Luotopia 36px glyph" />
+            </div>
+          </div>
+
+          <div className="brand-specimen-box" data-theme="dark">
+            <div>
+              <strong>Scoped Dark Surface</strong>
+              <div className="slate-role">
+                <Verbatim mono>data-theme=&quot;dark&quot;</Verbatim> · Pure white glyph
+              </div>
+            </div>
+            <div className="brand-specimen-marks">
+              <BrandMark size={24} variant="squircle" label="Luotopia 24px dark squircle" />
+              <BrandMark size={36} variant="squircle" label="Luotopia 36px dark squircle" />
+              <BrandMark size={36} variant="glyph" label="Luotopia 36px dark glyph" />
+            </div>
+          </div>
+        </div>
+
         <div className="slate-grid">
           {SLATE_ROLES.map((role, index) => {
             const step = index + 1;
@@ -427,14 +477,15 @@ export function LivingStyleGuide() {
         </div>
       </section>
 
-      {/* 2. Equal-Perceptual-Weight 8-Hue Timetable & Course Distribution */}
+      {/* 2. Natural-Lightness 8-Hue Timetable & Course Distribution */}
       <section className="design-section" aria-labelledby="heading-categorical">
         <div className="design-section-head">
           <h2 id="heading-categorical">
-            2. Equal-Perceptual-Weight Timetable &amp; Grade Categories (8 OKLCH Hues)
+            2. Natural-Lightness Timetable &amp; Grade Categories (8 Calibrated OKLCH Hues)
           </h2>
           <p>
-            Consistent lightness prevents yellow/cyan blocks from overpowering blue/purple courses.
+            Each hue follows its natural chroma-lightness curve to eliminate muddy browns while
+            clearing 4.5:1 WCAG AA contrast.
           </p>
         </div>
         <div className="cat-grid">
@@ -465,11 +516,11 @@ export function LivingStyleGuide() {
         </div>
       </section>
 
-      {/* 3. High-Density Workspace Composition: DataTable + CAS Form + States + AlertDialog */}
+      {/* 3. High-Density Workspace Composition */}
       <section className="design-section" aria-labelledby="heading-workspace">
         <div className="design-section-head">
           <h2 id="heading-workspace">
-            3. High-Density Workspace Composition (DataTable + Form Recovery + Zero-CLS States)
+            3. High-Density Workspace Composition (DataTable + Zero-Native Form + Zero-CLS States)
           </h2>
           <p>Maximum two bordered container levels; calm neutral surfaces; single brand voltage.</p>
         </div>
@@ -519,7 +570,7 @@ export function LivingStyleGuide() {
               </div>
 
               {viewState === 'loading' && (
-                <Skeleton label="Loading Open Data endpoints…" variant="table" rows={4} />
+                <Skeleton label="Loading Open Data endpoints…" variant="table" rows={4} columns={5} />
               )}
               {viewState === 'empty' && (
                 <EmptyState
@@ -671,7 +722,14 @@ export function LivingStyleGuide() {
                     })
                   }
                 >
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  >
                     <rect x="5" y="5" width="9" height="9" rx="2" />
                     <path d="M3 11H2V3Q2 2 3 2H11V3" />
                   </svg>
@@ -714,13 +772,9 @@ export function LivingStyleGuide() {
                 <SelectField
                   label={copy.campusLabel}
                   value={sector}
-                  onChange={(event) => setSector(event.target.value)}
-                >
-                  <option value="liberal-arts">文理学部 · Arts &amp; Sciences</option>
-                  <option value="engineering">工学部 · Engineering</option>
-                  <option value="information">信息学部 · Information Sciences</option>
-                  <option value="medicine">医学部 · Medical Sciences</option>
-                </SelectField>
+                  onValueChange={setSector}
+                  options={CAMPUS_OPTIONS}
+                />
                 <PasswordField
                   label="X-Api-Secret"
                   readOnly

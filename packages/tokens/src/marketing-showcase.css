@@ -48,10 +48,19 @@
   border-radius: 999px;
   padding: 3px 10px;
   pointer-events: none;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   opacity: 0;
   transition: opacity 0.5s ease;
 }
 .brand3d.is-live .tag { opacity: 1; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .brand3d .tag {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 
 .brand3d .lt-btn {
   border: none;

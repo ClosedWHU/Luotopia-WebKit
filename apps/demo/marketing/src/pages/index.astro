@@ -10,6 +10,7 @@ import FeatureCard from '@closedwhu/luotopia-webkit/marketing/FeatureCard.astro'
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <title>Marketing · Luotopia WebKit Demo</title>
   <script is:inline>
     (() => {
@@ -33,7 +34,7 @@ import FeatureCard from '@closedwhu/luotopia-webkit/marketing/FeatureCard.astro'
   <main class="relative">
     <Hero heroWords={['WebKit']} tail="Marketing" href="#surfaces" scrollHint="Explore surfaces">
       <Fragment slot="subtitle">Aurora backgrounds and refractive glass surfaces for Astro, isolated from product workspaces.</Fragment>
-      <Actions primaryHref="#surfaces" secondaryHref="/design/" variant="hero" surface="panel">
+      <Actions primaryHref="#surfaces" secondaryHref="/design/" variant="hero">
         <Fragment slot="primary">Explore surfaces</Fragment>
         <Fragment slot="secondary">Living Style Guide</Fragment>
       </Actions>

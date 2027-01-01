@@ -2,9 +2,16 @@
 
 import { useState, type ReactNode } from 'react';
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
   AlertDialog,
   Avatar,
+  AvatarGroup,
   Badge,
+  BreadcrumbItem,
+  Breadcrumbs,
   Button,
   Card,
   CardAction,
@@ -15,6 +22,8 @@ import {
   CardTitle,
   Checkbox,
   ChoiceMenu,
+  Collapsible,
+  ComboboxField,
   DataTable,
   DataTableBody,
   DataTableCell,
@@ -22,23 +31,58 @@ import {
   DataTableHeaderCell,
   DataTableRow,
   Dialog,
+  DimensionBar,
+  DistributionBars,
+  Drawer,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
   EmptyState,
   Feedback,
+  FilterChips,
+  FormRow,
   IconButton,
   Kbd,
   LinkButton,
   LoadingIndicator,
+  MediaGrid,
+  Pagination,
   PasswordField,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  RadarChart,
+  RadioGroup,
+  RadioGroupItem,
+  RatingInput,
   RetryNotice,
+  ScoreHero,
   SegmentedControl,
   SelectField,
   Skeleton,
+  StatCard,
+  StatusBanner,
+  Surface,
+  SwitchField,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  TagInput,
   TextField,
   TextareaField,
+  Timeline,
+  TimelineItem,
+  Tooltip,
   Verbatim,
   toast,
   type ButtonVariant,
   type ControlSize,
+  type SelectItemOrGroup,
+  type SkeletonMedia,
   type SkeletonVariant,
 } from '@closedwhu/luotopia-webkit';
 import { usePreference } from '@closedwhu/luotopia-webkit/hooks';
@@ -73,6 +117,666 @@ export function DemoLocale({ children }: { children: ReactNode }) {
   );
 }
 
+const COURSE_AXES = [
+  { label: 'Gain · 收获', value: 4.8 },
+  { label: 'Teaching · 教学', value: 4.7 },
+  { label: 'Interest · 趣味', value: 4.6 },
+  { label: 'Workload · 负载', value: 4.5 },
+] as const;
+
+const STAR_DISTRIBUTION = [
+  { key: '5', label: '5 ★', count: 128, tone: 'success' as const },
+  { key: '4', label: '4 ★', count: 43, tone: 'primary' as const },
+  { key: '3', label: '3 ★', count: 11, tone: 'cat-3' as const },
+  { key: '2', label: '2 ★', count: 3, tone: 'warning' as const },
+  { key: '1', label: '1 ★', count: 1, tone: 'danger' as const },
+];
+
+const CAMPUS_SECTORS: readonly SelectItemOrGroup<string>[] = [
+  {
+    label: 'Main Campus Sectors',
+    options: [
+      {
+        value: 'liberal-arts',
+        label: '文理学部 · Arts & Sciences',
+        description: '桂园 / 枫园 / 梅园 / 湖滨餐厅',
+      },
+      {
+        value: 'engineering',
+        label: '工学部 · Engineering',
+        description: '田园 / 雅园 / 明珠园餐厅',
+      },
+      {
+        value: 'information',
+        label: '信息学部 · Information Sciences',
+        description: '星湖园 / 国软餐厅',
+      },
+    ],
+  },
+  {
+    label: 'Medical Campus',
+    options: [
+      {
+        value: 'medicine',
+        label: '医学部 · Medical Sciences',
+        description: '杏园 / 白宫餐厅',
+      },
+    ],
+  },
+];
+
+const COURSE_CATALOG_OPTIONS: readonly SelectItemOrGroup<string>[] = [
+  {
+    label: '2026–2027 Autumn · School of CS',
+    options: [
+      {
+        value: 'cs3021',
+        label: 'CS3021 · Operating Systems (操作系统)',
+        description: 'Prof. Peng · 3.5 credits',
+        keywords: ['os', 'kernel', '操作系统'],
+      },
+      {
+        value: 'cs3054',
+        label: 'CS3054 · Computer Networks (计算机网络)',
+        description: 'Prof. Wang · 3.0 credits',
+        keywords: ['tcp', 'network', '计网'],
+      },
+      {
+        value: 'se3109',
+        label: 'SE3109 · Distributed Systems (分布式系统)',
+        description: 'Prof. Lin · 2.5 credits',
+        keywords: ['raft', 'consensus', '分布式'],
+      },
+    ],
+  },
+  {
+    label: 'University Core Mathematics',
+    options: [
+      {
+        value: 'ma2104',
+        label: 'MA2104 · Linear Algebra (线性代数)',
+        description: 'Prof. Zhou · 3.0 credits',
+        keywords: ['matrix', 'math', '线代'],
+      },
+    ],
+  },
+];
+
+/* ── Hero Workbench Bento (Zero Landscape Copy, Real Live Primitives) ── */
+
+export function WorkbenchBento() {
+  const [chartTab, setChartTab] = useState('radar');
+  const [controlTab, setControlTab] = useState('course');
+  const [selectedCourse, setSelectedCourse] = useState('cs3021');
+  const [campus, setCampus] = useState('information');
+  const [rating, setRating] = useState(5);
+  const [tags, setTags] = useState<string[]>(['kernel-lab', 'clear-rubric']);
+  const [autoSync, setAutoSync] = useState(true);
+  const [chipFilter, setChipFilter] = useState('verified');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  return (
+    <div className="bento-grid">
+      {/* Card 1: Multi-Dimensional Course Evaluation Data-Viz */}
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>
+              <Verbatim mono>CS3021</Verbatim> · Operating Systems (操作系统)
+            </CardTitle>
+            <CardDescription>
+              School of Computer Science · 3.5 credits · Verified enrollment metrics
+            </CardDescription>
+          </div>
+          <CardAction>
+            <Tabs value={chartTab} onValueChange={setChartTab} variant="pill">
+              <TabsList aria-label="Evaluation visualization">
+                <TabsTrigger value="radar">Radar</TabsTrigger>
+                <TabsTrigger value="bars">Dimensions</TabsTrigger>
+                <TabsTrigger value="dist">Histogram</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </CardAction>
+        </CardHeader>
+        <CardContent className="bento-stack">
+          <ScoreHero
+            score={4.7}
+            count={186}
+            label="Overall recommendation"
+            badge={<Badge variant="success">CAS Verified</Badge>}
+          />
+          {chartTab === 'radar' && (
+            <RadarChart axes={COURSE_AXES} size={220} aria-label="CS3021 four-axis score radar" />
+          )}
+          {chartTab === 'bars' && (
+            <div className="bento-stack">
+              {COURSE_AXES.map((axis) => (
+                <DimensionBar key={axis.label} label={axis.label} value={axis.value} tone="auto" />
+              ))}
+            </div>
+          )}
+          {chartTab === 'dist' && (
+            <DistributionBars items={STAR_DISTRIBUTION} showPercentage showCount />
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Card 2: Zero-Native Controls & Interactive Workbench */}
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Zero-Native Interactive Controls</CardTitle>
+            <CardDescription>
+              Top-layer portaled listbox, searchable combobox, line tabs, and keyboard rating.
+            </CardDescription>
+          </div>
+          <CardAction>
+            <Tooltip content="Inspect full field specifications">
+              <IconButton
+                size="sm"
+                variant="soft"
+                aria-label="Open drawer inspector"
+                onClick={() => setDrawerOpen(true)}
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                >
+                  <rect x="2" y="2.5" width="12" height="11" rx="2" />
+                  <path d="M9.5 2.5v11" />
+                </svg>
+              </IconButton>
+            </Tooltip>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          <Tabs value={controlTab} onValueChange={setControlTab} variant="line">
+            <TabsList aria-label="Control categories">
+              <TabsTrigger value="course" badge={4}>
+                Evaluation Form
+              </TabsTrigger>
+              <TabsTrigger value="filters">Filters &amp; Prefs</TabsTrigger>
+            </TabsList>
+            <TabsContent value="course">
+              <div className="bento-stack">
+                <ComboboxField
+                  label="Enrolled course"
+                  value={selectedCourse}
+                  onValueChange={setSelectedCourse}
+                  options={COURSE_CATALOG_OPTIONS}
+                  searchPlaceholder="Search by course code or Chinese title…"
+                />
+                <SelectField
+                  label="Campus sector"
+                  value={campus}
+                  onValueChange={setCampus}
+                  options={CAMPUS_SECTORS}
+                />
+                <RatingInput
+                  label="Overall seminar rating"
+                  value={rating}
+                  onValueChange={setRating}
+                  labels={['Avoid', 'Weak', 'Fair', 'Recommended', 'Outstanding']}
+                />
+              </div>
+            </TabsContent>
+            <TabsContent value="filters">
+              <div className="bento-stack">
+                <FilterChips
+                  aria-label="Review source filter"
+                  value={chipFilter}
+                  onValueChange={setChipFilter}
+                  options={[
+                    { value: 'all', label: 'All reviews', count: 186 },
+                    { value: 'verified', label: 'CAS Verified', count: 152 },
+                    { value: 'archived', label: 'Historical', count: 34 },
+                  ]}
+                />
+                <TagInput
+                  label="Course highlight tags"
+                  value={tags}
+                  onChange={setTags}
+                  maxTags={5}
+                />
+                <SwitchField
+                  label="Sync iCal timetable reminders"
+                  description="Push 15-minute alerts before active teaching sessions."
+                  checked={autoSync}
+                  onCheckedChange={setAutoSync}
+                />
+              </div>
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
+
+      {/* Card 3: Academic Timeline + StatusBanner + Teaching Team */}
+      <Card className="bento-wide">
+        <CardHeader>
+          <div>
+            <CardTitle>Week 7 Teaching Schedule &amp; Space Telemetry</CardTitle>
+            <CardDescription>
+              Structured <Verbatim mono>Timeline</Verbatim> highlights the active upcoming session
+              without raw ISO timestamp clutter.
+            </CardDescription>
+          </div>
+          <CardAction>
+            <div className="row">
+              <AvatarGroup
+                size={28}
+                max={3}
+                items={[
+                  { name: '彭教授' },
+                  { name: '林助教' },
+                  { name: '陈明远' },
+                  { name: '周同学' },
+                  { name: '王同学' },
+                ]}
+              />
+              <Button size="sm" variant="soft" onClick={() => setDrawerOpen(true)}>
+                Session details
+              </Button>
+            </div>
+          </CardAction>
+        </CardHeader>
+        <CardContent className="bento-split">
+          <Timeline>
+            <TimelineItem
+              status="completed"
+              time="Wed 08:00–09:35"
+              title="Lecture 13 · Virtual Memory & Page Tables"
+              meta="文理学部 教五-203 · Slides archived"
+              badge={<Badge variant="neutral">Completed</Badge>}
+            />
+            <TimelineItem
+              status="active"
+              time="Fri 14:05–15:40"
+              title="Lab 04 · xv6 Copy-on-Write Fork Implementation"
+              description="Bring your SSH key; test harness runs on Ubuntu 24.04 RISC-V QEMU."
+              meta="信息学部 B302 · Teaching Assistant: 林助教"
+              badge={
+                <Badge variant="primary" dot>
+                  Next session
+                </Badge>
+              }
+            />
+            <TimelineItem
+              status="upcoming"
+              time="Next Wed 08:00–09:35"
+              title="Lecture 14 · Journaling File Systems & Crash Recovery"
+              meta="文理学部 教五-203"
+            />
+          </Timeline>
+
+          <div className="bento-stack">
+            <div className="stat-row">
+              <StatCard
+                density="compact"
+                label="Grade distribution median"
+                value="91.5"
+                delta="+2.4 pts"
+                deltaTone="success"
+                hint="2025–2026 Autumn cohort (n = 148)"
+              />
+              <StatCard
+                density="compact"
+                label="Lab submission pass rate"
+                value="98.6%"
+                delta="On schedule"
+                deltaTone="neutral"
+                hint="Automated grading pipeline"
+              />
+            </div>
+            <StatusBanner
+              variant="info"
+              title="iCal subscription active"
+              description={
+                <>
+                  Calendar feed synced via <Verbatim mono>calendar.whu.sb</Verbatim> with 15-minute
+                  classroom change notifications.
+                </>
+              }
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Drawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title="Lab 04 · xv6 Copy-on-Write Fork"
+        description="信息学部 B302 · Friday 14:05–15:40"
+        footer={
+          <>
+            <Button variant="soft" onClick={() => setDrawerOpen(false)}>
+              Close
+            </Button>
+            <Button
+              onClick={() => {
+                setDrawerOpen(false);
+                toast({ message: 'Copied iCal session link.', tone: 'success' });
+              }}
+            >
+              Copy iCal link
+            </Button>
+          </>
+        }
+      >
+        <div className="bento-stack">
+          <StatusBanner
+            variant="warning"
+            title="Lab environment check"
+            description="Verify qemu-system-riscv64 >= 8.2 before attending the Friday lab."
+          />
+          <Surface elevation="subtle">
+            <strong>Grading breakdown</strong>
+            <p style={{ margin: '6px 0 0', color: 'var(--lt-muted)' }}>
+              Page-fault handler (50%), reference counting lock discipline (35%), usertests stress
+              run (15%).
+            </p>
+          </Surface>
+        </div>
+      </Drawer>
+    </div>
+  );
+}
+
+/* ── Dedicated Section Demos ── */
+
+const SVG_PLACEHOLDER_1 =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    // design-gate: brand-artwork -- Standalone <img> SVG data-URI specimen requires self-contained brand fills across isolated document boundary
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320"><rect width="480" height="320" fill="#e6f0fd"/><rect x="40" y="48" width="400" height="224" rx="16" fill="#ffffff" stroke="#005bac" stroke-opacity="0.2"/><text x="240" y="166" font-family="sans-serif" font-size="20" fill="#0e4675" text-anchor="middle">Star Lake Canteen 2F · Claypot</text></svg>',
+  );
+const SVG_PLACEHOLDER_2 =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    // design-gate: brand-artwork -- Standalone <img> SVG data-URI specimen requires self-contained brand fills across isolated document boundary
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320"><rect width="480" height="320" fill="#e6f6f0"/><rect x="40" y="48" width="400" height="224" rx="16" fill="#ffffff" stroke="#0b674e" stroke-opacity="0.2"/><text x="240" y="166" font-family="sans-serif" font-size="20" fill="#0b674e" text-anchor="middle">Guiyuan Canteen · Roast Duck Noodle</text></svg>',
+  );
+const SVG_PLACEHOLDER_3 =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    // design-gate: brand-artwork -- Standalone <img> SVG data-URI specimen requires self-contained brand fills across isolated document boundary
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320"><rect width="480" height="320" fill="#f1effd"/><rect x="40" y="48" width="400" height="224" rx="16" fill="#ffffff" stroke="#5c46b8" stroke-opacity="0.2"/><text x="240" y="166" font-family="sans-serif" font-size="20" fill="#5c46b8" text-anchor="middle">CS Building Lab B302 · Workstation</text></svg>',
+  );
+
+export function DataVizShowcase() {
+  const [gradeMode, setGradeMode] = useState<'grades' | 'stars'>('grades');
+  return (
+    <div className="stage">
+      <div className="bento-split">
+        <Surface className="bento-stack">
+          <div className="workspace-toolbar" style={{ marginBottom: 0 }}>
+            <strong>Grade &amp; Star Distribution</strong>
+            <SegmentedControl
+              size="sm"
+              aria-label="Histogram dataset"
+              value={gradeMode}
+              onSelect={setGradeMode}
+              options={[
+                { value: 'grades', label: 'Grade brackets' },
+                { value: 'stars', label: '5-star breakdown' },
+              ]}
+            />
+          </div>
+          <DistributionBars
+            showCount
+            showPercentage
+            items={
+              gradeMode === 'grades'
+                ? [
+                    { key: '90', label: '90–100 (4.0)', count: 54, tone: 'success' },
+                    { key: '85', label: '85–89 (3.7)', count: 48, tone: 'primary' },
+                    { key: '80', label: '80–84 (3.3)', count: 29, tone: 'cat-3' },
+                    { key: '75', label: '75–79 (2.7)', count: 12, tone: 'warning' },
+                    { key: '60', label: '< 75', count: 5, tone: 'danger' },
+                  ]
+                : STAR_DISTRIBUTION
+            }
+          />
+        </Surface>
+
+        <Surface className="bento-stack">
+          <strong>MediaGrid + Keyboard ImageLightbox</strong>
+          <MediaGrid
+            items={[
+              {
+                src: SVG_PLACEHOLDER_1,
+                alt: 'Star Lake Canteen 2F Claypot',
+                caption: '星湖园二楼砂锅窗口实拍',
+              },
+              {
+                src: SVG_PLACEHOLDER_2,
+                alt: 'Guiyuan Canteen Noodle',
+                caption: '桂园餐厅招牌烧鸭粉',
+              },
+              {
+                src: SVG_PLACEHOLDER_3,
+                alt: 'Information Campus Lab B302',
+                caption: '信息学部实验楼 B302 机位',
+              },
+            ]}
+          />
+        </Surface>
+      </div>
+    </div>
+  );
+}
+
+export function SelectAndComboboxDemo() {
+  const [sector, setSector] = useState('liberal-arts');
+  const [course, setCourse] = useState('cs3054');
+
+  return (
+    <>
+      <div className="stage">
+        <FormRow columns={2}>
+          <SelectField
+            label="Campus dining sector"
+            value={sector}
+            onValueChange={setSector}
+            options={CAMPUS_SECTORS}
+            hint="12px inset end-padding around a rotating 16px vector chevron."
+          />
+          <ComboboxField
+            label="Course lookup (typeahead filter)"
+            value={course}
+            onValueChange={setCourse}
+            options={COURSE_CATALOG_OPTIONS}
+            clearable
+            hint="Filters by course code, English title, or CJK keywords."
+          />
+        </FormRow>
+      </div>
+      <Code>{`import { ComboboxField, SelectField } from '@closedwhu/luotopia-webkit';
+
+<SelectField label="Campus sector" value={sector} onValueChange={setSector} options={CAMPUS_SECTORS} />
+<ComboboxField label="Course lookup" value={course} onValueChange={setCourse} options={COURSES} clearable />`}</Code>
+    </>
+  );
+}
+
+export function TabsAndNavigationDemo() {
+  const [page, setPage] = useState(4);
+  const [activeTab, setActiveTab] = useState('posts');
+
+  return (
+    <div className="stage">
+      <Breadcrumbs>
+        <BreadcrumbItem href="#overview">Luotopia Web</BreadcrumbItem>
+        <BreadcrumbItem href="#tabs-nav">Course Spaces</BreadcrumbItem>
+        <BreadcrumbItem current>CS3021 · 2026 Autumn</BreadcrumbItem>
+      </Breadcrumbs>
+
+      <Surface className="bento-stack">
+        <Tabs value={activeTab} onValueChange={setActiveTab} variant="line">
+          <TabsList aria-label="Space sections">
+            <TabsTrigger value="posts" badge={18}>
+              Class Discussions
+            </TabsTrigger>
+            <TabsTrigger value="sessions" badge={2}>
+              Weekly Sessions
+            </TabsTrigger>
+            <TabsTrigger value="ical">iCal Subscription</TabsTrigger>
+          </TabsList>
+          <TabsContent value="posts">
+            <p style={{ margin: 0, color: 'var(--lt-muted)' }}>
+              Line tabs render crisp ink typography with a 2px bottom indicator bar — never bare
+              underlined terminal links.
+            </p>
+          </TabsContent>
+          <TabsContent value="sessions">
+            <p style={{ margin: 0, color: 'var(--lt-muted)' }}>
+              16 scheduled lectures across Weeks 1–16 in 文理学部 教五-203.
+            </p>
+          </TabsContent>
+          <TabsContent value="ical">
+            <p style={{ margin: 0, color: 'var(--lt-muted)' }}>
+              Read-only token URL ready for Apple Calendar, Outlook, and Google Calendar.
+            </p>
+          </TabsContent>
+        </Tabs>
+
+        <Pagination
+          page={page}
+          totalPages={12}
+          totalItems={234}
+          pageSize={20}
+          onPageChange={setPage}
+        />
+      </Surface>
+
+      <Accordion type="single" defaultValue="faq-1" collapsible>
+        <AccordionItem value="faq-1">
+          <AccordionTrigger>
+            Why are native &lt;select&gt; and &lt;details&gt; banned in product UI?
+          </AccordionTrigger>
+          <AccordionContent>
+            Native OS select popups ignore OKLCH design tokens, misalign right-edge arrows under
+            custom borders, and cannot support search filtering, prefix icons, or descriptions.
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="faq-2">
+          <AccordionTrigger>
+            How do portaled overlays behave inside modal &lt;dialog&gt; layers?
+          </AccordionTrigger>
+          <AccordionContent>
+            Overlays mount inside the enclosing open modal dialog and promote via the browser Top
+            Layer Popover API, avoiding modal inertness traps and overflow clipping simultaneously.
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </div>
+  );
+}
+
+export function OverlaysDemo() {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [pinned, setPinned] = useState(true);
+
+  return (
+    <div className="stage">
+      <div className="row">
+        <DropdownMenu>
+          <DropdownMenuTrigger className="lt-button" data-variant="soft">
+            Thread actions
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            <DropdownMenuLabel>Moderation &amp; sharing</DropdownMenuLabel>
+            <DropdownMenuItem
+              checked={pinned}
+              onSelect={() => {
+                setPinned(!pinned);
+                toast({
+                  message: !pinned ? 'Pinned thread to board top.' : 'Unpinned thread.',
+                  tone: 'info',
+                });
+              }}
+            >
+              Pin to board top
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              shortcut="⌘ C"
+              onSelect={() => toast({ message: 'Copied canonical thread URL.', tone: 'success' })}
+            >
+              Copy canonical link
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="danger"
+              onSelect={() => toast({ message: 'Opened report dialog.', tone: 'warning' })}
+            >
+              Report violation
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Popover>
+          <PopoverTrigger className="lt-button" data-variant="soft">
+            iCal feed settings
+          </PopoverTrigger>
+          <PopoverContent>
+            <div className="bento-stack">
+              <strong>Calendar Reminder Offset</strong>
+              <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--lt-muted)' }}>
+                Includes exam rooms, makeup lectures, and TA office hours.
+              </p>
+              <Badge variant="primary" mono>
+                VALARM: -PT15M
+              </Badge>
+            </div>
+          </PopoverContent>
+        </Popover>
+
+        <Tooltip content="Slide-out dish review & error report drawer">
+          <Button onClick={() => setDrawerOpen(true)}>Open right Drawer</Button>
+        </Tooltip>
+      </div>
+
+      <Collapsible title="View keyboard shortcut matrix" meta="WAI-ARIA APG">
+        <div className="row">
+          <span>
+            Open / select: <Kbd keys={['Enter']} /> or <Kbd keys={['Space']} />
+          </span>
+          <span>
+            Navigate: <Kbd keys={['↑']} /> <Kbd keys={['↓']} /> <Kbd keys={['Home']} />{' '}
+            <Kbd keys={['End']} />
+          </span>
+          <span>
+            Dismiss popup only: <Kbd keys={['Esc']} />
+          </span>
+        </div>
+      </Collapsible>
+
+      <Drawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title="桂园餐厅 · 招牌烧鸭粉"
+        description="¥13.0 · Daily supply · 94% positive (142 votes)"
+        footer={
+          <Button variant="soft" onClick={() => setDrawerOpen(false)}>
+            Done
+          </Button>
+        }
+      >
+        <div className="bento-stack">
+          <ScoreHero score={4.6} count={64} size="sm" label="Dish taste score" />
+          <DimensionBar label="Portion · 分量" value={4.7} />
+          <DimensionBar label="Value · 性价比" value={4.8} />
+          <DimensionBar label="Speed · 出餐" value={4.4} />
+        </div>
+      </Drawer>
+    </div>
+  );
+}
+
 export function Buttons() {
   const [variant, chooseVariant] = useState<ButtonVariant>('primary');
   const [size, chooseSize] = useState<ControlSize>('md');
@@ -86,58 +790,73 @@ export function Buttons() {
       <div className="stage">
         <div className="row">
           <Button variant={variant} size={size} busy={busy} onClick={() => setCount(count + 1)}>
-            {busy ? 'Saving…' : 'Sync timetable'}
+            Sync timetable
           </Button>
           <LinkButton variant="soft" size={size} href="/design/">
             Open <Verbatim mono>/design</Verbatim>
           </LinkButton>
-          <IconButton
-            variant="soft"
-            aria-label="Reset counter"
-            onClick={() => setCount(0)}
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-              <path d="M2.5 8a5.5 5.5 0 1 0 1.4-3.7M2.5 2.5v3h3" />
-            </svg>
-          </IconButton>
+          <Tooltip content="Reset synced counter">
+            <IconButton
+              variant="soft"
+              size={size}
+              busy={busy}
+              aria-label="Reset counter"
+              onClick={() => setCount(0)}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              >
+                <path d="M2.5 8a5.5 5.5 0 1 0 1.4-3.7M2.5 2.5v3h3" />
+              </svg>
+            </IconButton>
+          </Tooltip>
           <output>
             {formatted}
             {'\u00A0'}courses synced
           </output>
         </div>
-        <fieldset className="row">
-          <legend>Variant &amp; Size</legend>
-          {(['primary', 'soft', 'subtle', 'danger'] as const).map((value) => (
-            <label key={value}>
-              <input
-                type="radio"
-                name="btn-variant"
-                checked={variant === value}
-                onChange={() => chooseVariant(value)}
-              />
-              {value}
-            </label>
-          ))}
-          {(['sm', 'md', 'lg'] as const).map((s) => (
-            <label key={s}>
-              <input
-                type="radio"
-                name="btn-size"
-                checked={size === s}
-                onChange={() => chooseSize(s)}
-              />
-              {s}
-            </label>
-          ))}
-          <label>
-            <input type="checkbox" checked={busy} onChange={() => setBusy(!busy)} /> busy
-          </label>
-        </fieldset>
+        <FormRow columns={3}>
+          <SegmentedControl
+            size="sm"
+            aria-label="Button variant"
+            value={variant}
+            onSelect={chooseVariant}
+            options={[
+              { value: 'primary', label: 'primary' },
+              { value: 'soft', label: 'soft' },
+              { value: 'subtle', label: 'subtle' },
+              { value: 'danger', label: 'danger' },
+            ]}
+          />
+          <SegmentedControl
+            size="sm"
+            aria-label="Control size"
+            value={size}
+            onSelect={chooseSize}
+            options={[
+              { value: 'sm', label: 'sm (32px)' },
+              { value: 'md', label: 'md (36px)' },
+              { value: 'lg', label: 'lg (44px)' },
+            ]}
+          />
+          <Checkbox
+            compact
+            label="Busy overlay (0px width shift)"
+            checked={busy}
+            onChange={(event) => setBusy(event.target.checked)}
+          />
+        </FormRow>
       </div>
       <Code>{`import { Button, IconButton, LinkButton } from '@closedwhu/luotopia-webkit';
 
 <Button variant="${variant}" size="${size}"${busy ? ' busy' : ''} onClick={sync}>
-  ${busy ? 'Saving…' : 'Sync timetable'}
+  Sync timetable
 </Button>
 <IconButton aria-label="Reset counter" onClick={reset}><RefreshIcon /></IconButton>
 <LinkButton variant="soft" href="/design/">Open /design</LinkButton>`}</Code>
@@ -146,14 +865,15 @@ export function Buttons() {
 }
 
 export function Profile() {
-  const [size, setSize] = useState(44);
+  const [size, setSize] = useState<'36' | '44' | '56'>('44');
+  const numericSize = Number(size);
   return (
     <>
       <div className="stage">
         <Card className="sample-card">
           <CardHeader>
             <div className="sample-person">
-              <Avatar name="珞珈学子" size={size} />
+              <Avatar name="珞珈学子" size={numericSize} />
               <div>
                 <CardTitle>陈明远 · Mira Chen</CardTitle>
                 <CardDescription>School of Computer Science · Class of 2027</CardDescription>
@@ -176,27 +896,25 @@ export function Profile() {
             <Kbd keys={['⌘', 'K']} />
           </CardFooter>
         </Card>
-        <label className="row">
-          Avatar size
-          <input
-            type="range"
-            min="28"
-            max="72"
-            step="4"
+        <div className="row">
+          <SegmentedControl
+            size="sm"
+            aria-label="Avatar size"
             value={size}
-            onChange={(event) => setSize(Number(event.target.value))}
+            onSelect={setSize}
+            options={[
+              { value: '36', label: '36 px' },
+              { value: '44', label: '44 px' },
+              { value: '56', label: '56 px' },
+            ]}
           />
-          <output>
-            {size}
-            {'\u00A0'}px
-          </output>
-        </label>
+        </div>
       </div>
       <Code>{`import { Avatar, Badge, Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@closedwhu/luotopia-webkit';
 
 <Card>
   <CardHeader>
-    <Avatar name="珞珈学子" size={${size}} />
+    <Avatar name="珞珈学子" size={${numericSize}} />
     <div>
       <CardTitle>陈明远 · Mira Chen</CardTitle>
       <CardDescription>School of Computer Science</CardDescription>
@@ -209,7 +927,7 @@ export function Profile() {
   );
 }
 
-export function Field() {
+export function FieldDemo() {
   const [keyName, setKeyName] = useState('dining-collector-prod');
   const trimmed = keyName.trim();
   const error = !trimmed
@@ -235,10 +953,12 @@ export function Field() {
 
 export function FormControls() {
   const [scope, setScope] = useState<'read' | 'write' | 'admin'>('read');
+  const [visibility, setVisibility] = useState('campus');
   const [visible, setVisible] = useState(false);
-  const [campus, setCampus] = useState('information');
   const [note, setNote] = useState('Updated window hours for Star Lake Canteen 2F.');
   const [confirmed, setConfirmed] = useState(true);
+  const [digest, setDigest] = useState(true);
+  const [tags, setTags] = useState<string[]>(['star-lake', 'hours-update']);
 
   return (
     <>
@@ -254,17 +974,16 @@ export function FormControls() {
             value={scope}
             onSelect={setScope}
           />
-          <SelectField
-            label="Campus sector"
-            value={campus}
-            onChange={(event) => setCampus(event.target.value)}
-            hint="Used to route dining moderation queues."
+          <RadioGroup
+            label="Profile visibility"
+            orientation="horizontal"
+            value={visibility}
+            onValueChange={setVisibility}
           >
-            <option value="liberal-arts">Faculty of Arts &amp; Sciences (文理学部)</option>
-            <option value="engineering">Faculty of Engineering (工学部)</option>
-            <option value="information">Faculty of Information Sciences (信息学部)</option>
-            <option value="medicine">Faculty of Medical Sciences (医学部)</option>
-          </SelectField>
+            <RadioGroupItem value="campus" label="WHU Verified Only" />
+            <RadioGroupItem value="public" label="Public Directory" />
+          </RadioGroup>
+          <TagInput label="Submission tags" value={tags} onChange={setTags} maxTags={5} />
           <PasswordField
             label="Signing secret preview"
             readOnly
@@ -281,6 +1000,11 @@ export function FormControls() {
             onChange={(event) => setNote(event.target.value)}
             rows={2}
           />
+          <SwitchField
+            label="Receive moderation status updates"
+            checked={digest}
+            onCheckedChange={setDigest}
+          />
           <Checkbox
             label={
               <>
@@ -292,24 +1016,41 @@ export function FormControls() {
           />
         </div>
       </div>
-      <Code>{`import { Checkbox, PasswordField, SegmentedControl, SelectField, TextareaField } from '@closedwhu/luotopia-webkit';
+      <Code>{`import { Checkbox, PasswordField, RadioGroup, RadioGroupItem, SegmentedControl, SwitchField, TagInput } from '@closedwhu/luotopia-webkit';
 
 <SegmentedControl aria-label="Permission tier" value={scope} onSelect={setScope}
-  options={[{ value: 'read', label: 'Read-only' }, { value: 'write', label: 'Contributor' }, { value: 'admin', label: 'Maintainer' }]} />
-<SelectField label="Campus sector" value={campus} onChange={e => setCampus(e.target.value)}>
-  <option value="information">Faculty of Information Sciences</option>
-</SelectField>
-<PasswordField label="Signing secret" value={secret} visible={visible}
-  onVisibleChange={setVisible} showLabel="Reveal secret" hideLabel="Conceal secret" />`}</Code>
+  options={[{ value: 'read', label: 'Read-only' }, { value: 'write', label: 'Contributor' }]} />
+<RadioGroup label="Profile visibility" value={visibility} onValueChange={setVisibility}>
+  <RadioGroupItem value="campus" label="WHU Verified Only" />
+</RadioGroup>
+<SwitchField label="Moderation notifications" checked={digest} onCheckedChange={setDigest} />`}</Code>
     </>
   );
 }
 
 const API_ROWS = [
   { method: 'GET', path: '/api/v1/dining/spots', scope: 'dining:read', rpm: 120, uptime: '99.98%' },
-  { method: 'POST', path: '/api/v1/dining/contributions', scope: 'dining:write', rpm: 30, uptime: '99.95%' },
-  { method: 'GET', path: '/api/v1/courses/reviews', scope: 'reviews:read', rpm: 90, uptime: '99.99%' },
-  { method: 'DELETE', path: '/api/v1/keys/{key_id}', scope: 'account:keys', rpm: 15, uptime: '100.00%' },
+  {
+    method: 'POST',
+    path: '/api/v1/dining/contributions',
+    scope: 'dining:write',
+    rpm: 30,
+    uptime: '99.95%',
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/courses/reviews',
+    scope: 'reviews:read',
+    rpm: 90,
+    uptime: '99.99%',
+  },
+  {
+    method: 'DELETE',
+    path: '/api/v1/keys/{key_id}',
+    scope: 'account:keys',
+    rpm: 15,
+    uptime: '100.00%',
+  },
 ] as const;
 
 export function DataTableDemo() {
@@ -330,7 +1071,7 @@ export function DataTableDemo() {
             value={density}
             onSelect={setDensity}
             options={[
-              { value: 'compact', label: 'Compact (36px)' },
+              { value: 'compact', label: 'Compact (38px)' },
               { value: 'comfortable', label: 'Comfortable (48px)' },
             ]}
           />
@@ -375,22 +1116,6 @@ export function DataTableDemo() {
           </DataTableBody>
         </DataTable>
       </div>
-      <Code>{`import { Badge, DataTable, DataTableBody, DataTableCell, DataTableHead, DataTableHeaderCell, DataTableRow, Verbatim } from '@closedwhu/luotopia-webkit';
-
-<DataTable density="${density}">
-  <DataTableHead>
-    <DataTableRow>
-      <DataTableHeaderCell>Endpoint</DataTableHeaderCell>
-      <DataTableHeaderCell numeric>Quota / min</DataTableHeaderCell>
-    </DataTableRow>
-  </DataTableHead>
-  <DataTableBody>
-    <DataTableRow>
-      <DataTableCell mono><Verbatim mono>/api/v1/dining/spots</Verbatim></DataTableCell>
-      <DataTableCell numeric>120</DataTableCell>
-    </DataTableRow>
-  </DataTableBody>
-</DataTable>`}</Code>
     </>
   );
 }
@@ -501,69 +1226,67 @@ const loadingLabels: Record<'inline' | SkeletonVariant | 'empty', string> = {
 };
 
 export function Loading() {
-  const [layout, choose] = useState<keyof typeof loadingLabels>('table');
+  const [layout, choose] = useState<keyof typeof loadingLabels>('list');
+  const [media, setMedia] = useState<SkeletonMedia>('none');
   const label = loadingLabels[layout];
   return (
     <>
       <div className="stage">
-        <fieldset className="row">
-          <legend>State preview</legend>
-          {(['table', 'list', 'detail', 'form', 'card', 'inline', 'empty'] as const).map(
-            (value) => (
-              <label key={value}>
-                <input
-                  type="radio"
-                  name="loading-layout"
-                  checked={layout === value}
-                  onChange={() => choose(value)}
-                />
-                {value}
-              </label>
-            ),
+        <div className="row">
+          <SegmentedControl
+            size="sm"
+            aria-label="Skeleton state preview"
+            value={layout}
+            onSelect={choose}
+            options={[
+              { value: 'list', label: 'list' },
+              { value: 'card', label: 'card' },
+              { value: 'detail', label: 'detail' },
+              { value: 'table', label: 'table' },
+              { value: 'form', label: 'form' },
+              { value: 'inline', label: 'inline' },
+              { value: 'empty', label: 'empty' },
+            ]}
+          />
+          {layout === 'list' && (
+            <SegmentedControl
+              size="sm"
+              aria-label="List skeleton media"
+              value={media}
+              onSelect={setMedia}
+              options={[
+                { value: 'none', label: 'media: none' },
+                { value: 'avatar', label: 'avatar' },
+                { value: 'thumbnail', label: 'thumbnail' },
+              ]}
+            />
           )}
-        </fieldset>
+        </div>
         {layout === 'inline' ? (
           <LoadingIndicator label={label} />
         ) : layout === 'empty' ? (
           <EmptyState
             title="No timetable courses imported yet"
             description="Import your current semester schedule from WHU Academic Affairs or subscribe to calendar.whu.sb."
-            icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-                <rect x="3" y="4" width="18" height="17" rx="3" />
-                <path d="M8 2v4M16 2v4M3 10h18" />
-              </svg>
-            }
             action={
               <Button
                 size="sm"
-                onClick={() =>
-                  toast({ message: 'Opened timetable import wizard.', tone: 'info' })
-                }
+                onClick={() => toast({ message: 'Opened timetable import wizard.', tone: 'info' })}
               >
                 Import WHU timetable
               </Button>
             }
           />
         ) : (
-          <Skeleton label={label} variant={layout} />
+          <Skeleton
+            label={label}
+            variant={layout}
+            rows={3}
+            columns={layout === 'card' || layout === 'detail' ? 2 : undefined}
+            media={media}
+          />
         )}
       </div>
-      <Code>
-        {layout === 'empty'
-          ? `import { Button, EmptyState } from '@closedwhu/luotopia-webkit';
-
-<EmptyState title="No timetable courses imported yet"
-  description="Import your semester schedule from WHU Academic Affairs."
-  action={<Button size="sm">Import WHU timetable</Button>} />`
-          : layout === 'inline'
-            ? `import { LoadingIndicator } from '@closedwhu/luotopia-webkit';
-
-<LoadingIndicator label="${label}" />`
-            : `import { Skeleton } from '@closedwhu/luotopia-webkit';
-
-<Skeleton label="${label}" variant="${layout}" />`}
-      </Code>
     </>
   );
 }
@@ -572,6 +1295,11 @@ export function Retry() {
   const [loaded, setLoaded] = useState(false);
   return (
     <div className="stage">
+      <StatusBanner
+        variant="warning"
+        title="Moderation review pending"
+        description="Submitted course evaluation for CS3021 is queued for automated policy verification."
+      />
       {!loaded && (
         <RetryNotice
           message="WHU Library seat reservation upstream timed out (504). Check /status/ or retry."
@@ -597,14 +1325,19 @@ export function ThemeSample() {
   const { theme, resolvedTheme, setTheme } = useTheme();
   return (
     <div className="stage">
-      <div className="row">
-        <ThemeSelector />
-        <output>
-          Preference: <Verbatim mono>{theme}</Verbatim> · Active palette:{' '}
-          <Badge variant="primary">{resolvedTheme}</Badge>
-        </output>
+      <FormRow columns={2}>
+        <ThemeSelector variant="field" />
+        <div className="bento-stack">
+          <ThemeSelector variant="pill" />
+          <output>
+            Preference: <Verbatim mono>{theme}</Verbatim> · Active palette:{' '}
+            <Badge variant="primary">{resolvedTheme}</Badge>
+          </output>
+        </div>
+      </FormRow>
+      <div>
         <Button variant="subtle" size="sm" onClick={() => setTheme('auto')}>
-          Follow system
+          Reset to System (auto)
         </Button>
       </div>
     </div>
@@ -678,15 +1411,15 @@ export function Language() {
   const active = locales.find((item) => item.value === locale);
   return (
     <div className="stage">
-      <div className="row">
+      <div className=" stage-narrow">
         <LanguageSelector />
-        <output>
-          Tag: <Verbatim mono>{locale}</Verbatim> · Direction:{' '}
-          <Badge variant="outline" mono>
-            {active?.dir ?? 'ltr'}
-          </Badge>
-        </output>
       </div>
+      <output>
+        Tag: <Verbatim mono>{locale}</Verbatim> · Direction:{' '}
+        <Badge variant="outline" mono>
+          {active?.dir ?? 'ltr'}
+        </Badge>
+      </output>
     </div>
   );
 }
@@ -700,22 +1433,21 @@ export function Density() {
   return (
     <div className="stage">
       <div className="row">
-        {(['roomy', 'compact'] as const).map((value) => (
-          <Button
-            key={value}
-            size="sm"
-            aria-pressed={density === value}
-            variant={density === value ? 'primary' : 'soft'}
-            onClick={() => select(value)}
-          >
-            {value === 'roomy' ? 'Comfortable' : 'Compact'}
-          </Button>
-        ))}
+        <SegmentedControl
+          size="sm"
+          aria-label="List spacing density"
+          value={density}
+          onSelect={select}
+          options={[
+            { value: 'roomy', label: 'Comfortable' },
+            { value: 'compact', label: 'Compact' },
+          ]}
+        />
       </div>
       <ul className="routes" data-density={density}>
         <li>Computer Architecture · 3.0 credits</li>
         <li>Operating Systems · 3.5 credits</li>
-        <li>Distributed Systems · 2.0 credits</li>
+        <li>Distributed Systems · 2.5 credits</li>
       </ul>
     </div>
   );

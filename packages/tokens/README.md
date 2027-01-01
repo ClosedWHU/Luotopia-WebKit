@@ -26,11 +26,11 @@ The product theme follows `prefers-color-scheme` by default. Set `data-theme="li
 | Grounds & layered surfaces | `--lt-canvas` / `-foreground`, `--lt-surface` / `-foreground`, `--lt-surface-subtle` / `-foreground`, `--lt-surface-inset` / `-foreground`, `--lt-surface-raised` / `-foreground` |
 | Text hierarchy | `--lt-ink`, `--lt-muted`, `--lt-ink-subtle` |
 | Dual-track brand & fills | `--lt-primary`, `--lt-primary-hover`, `--lt-primary-foreground`, `--lt-accent-link` (`--lt-accent`), `--lt-secondary`, `--lt-secondary-hover`, `--lt-secondary-foreground`, `--lt-tint`, `--lt-tint-foreground` |
-| Status & destructive | `--lt-success` / `-foreground` / `-subtle` / `-subtle-foreground`, `--lt-warning` / `-foreground` / `-subtle` / `-subtle-foreground`, `--lt-error` / `-foreground` / `-subtle` / `-subtle-foreground`, `--lt-danger-fill`, `--lt-danger-hover`, `--lt-danger-foreground` |
+| Status & destructive | `--lt-success` / `-foreground` / `-subtle` / `-subtle-foreground`, `--lt-warning` / `-foreground` / `-ink` / `-subtle` / `-subtle-foreground`, `--lt-error` / `-foreground` / `-subtle` / `-subtle-foreground`, `--lt-danger-fill`, `--lt-danger-hover`, `--lt-danger-foreground` |
 | Categorical timetable | `--lt-cat-1`..`--lt-cat-8` paired with `--lt-cat-1-subtle`..`--lt-cat-8-subtle` |
-| Borders, focus & elevation | `--lt-border` (`--lt-line`), `--lt-border-strong`, `--lt-border-hover`, `--lt-input` (`--lt-stroke`, `>= 3:1` AA), `--lt-ring` (`--lt-focus`), `--lt-ring-offset`, `--lt-focus-ring`, `--lt-scrim`, `--lt-shadow-card` (`--lt-shade-sm`), `--lt-shadow-overlay` (`--lt-shade-lg`) |
+| Borders, focus & elevation | `--lt-border-subtle`, `--lt-border` (`--lt-line`), `--lt-border-strong`, `--lt-border-hover`, `--lt-input` (`--lt-stroke`, `3.1:1–3.35:1` AA on surface), `--lt-ring` (`--lt-focus`), `--lt-ring-offset`, `--lt-focus-ring`, `--lt-scrim`, `--lt-shadow-card` (`--lt-shade-sm`), `--lt-shadow-overlay` (`--lt-shade-lg`) |
 | Radii, type & motion | `--lt-radius-xs`..`--lt-radius-full` (`--lt-control`, `--lt-card`, `--lt-dialog-radius`), `--lt-font`, `--lt-font-mono`, `--lt-weight-regular`/`-medium`/`-semibold`, `--lt-text-xs`..`--lt-text-xl`, `--lt-duration-fast` (`--lt-quick`), `--lt-duration-normal` (`--lt-normal`), `--lt-duration-overlay` (`--lt-enter`), `--lt-ease` |
-| Chrome & scroll safety | `.lt-glass-chrome` (`--lt-glass-bg`, `--lt-glass-border`, navigation chrome only), `--lt-header-height`, `--lt-scroll-offset`, `--lt-safe-top`/`-right`/`-bottom`/`-left`, `--lt-gutter` |
+| Chrome & scroll safety | `--lt-glass-bg` (`0.84` alpha), `--lt-glass-border`, `--lt-header-height`, `--lt-scroll-offset`, `--lt-safe-top`/`-right`/`-bottom`/`-left`, `--lt-gutter` |
 
 `--lt-neutral-1`..`--lt-neutral-12` form the private Cool Luojia Slate primitive ladder (`253.6°`); components should consume Tier 2 semantic tokens above and always pair semantic fills with their matching `-foreground` token.
 

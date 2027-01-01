@@ -22,19 +22,20 @@
   --color-surface-raised-foreground: var(--lt-surface-raised-foreground);
 
   --color-ink: var(--lt-ink);
-  --color-muted: var(--lt-surface-subtle);
+  --color-muted: var(--lt-muted);
   --color-muted-foreground: var(--lt-muted);
+  --color-ink-subtle: var(--lt-ink-subtle);
   --color-subtle-foreground: var(--lt-ink-subtle);
 
   --color-primary: var(--lt-primary);
   --color-primary-hover: var(--lt-primary-hover);
   --color-primary-foreground: var(--lt-primary-foreground);
   --color-accent-link: var(--lt-accent-link);
+  --color-accent: var(--lt-accent);
+  --color-accent-foreground: var(--lt-contrast);
   --color-secondary: var(--lt-secondary);
   --color-secondary-hover: var(--lt-secondary-hover);
   --color-secondary-foreground: var(--lt-secondary-foreground);
-  --color-accent: var(--lt-secondary);
-  --color-accent-foreground: var(--lt-secondary-foreground);
   --color-tint: var(--lt-tint);
   --color-tint-foreground: var(--lt-tint-foreground);
 
@@ -44,6 +45,7 @@
   --color-success-subtle-foreground: var(--lt-success-subtle-foreground);
   --color-warning: var(--lt-warning);
   --color-warning-foreground: var(--lt-warning-foreground);
+  --color-warning-ink: var(--lt-warning-ink);
   --color-warning-subtle: var(--lt-warning-subtle);
   --color-warning-subtle-foreground: var(--lt-warning-subtle-foreground);
   --color-error: var(--lt-error);
@@ -71,6 +73,7 @@
   --color-cat-8: var(--lt-cat-8);
   --color-cat-8-subtle: var(--lt-cat-8-subtle);
 
+  --color-border-subtle: var(--lt-border-subtle);
   --color-border: var(--lt-border);
   --color-border-strong: var(--lt-border-strong);
   --color-border-hover: var(--lt-border-hover);

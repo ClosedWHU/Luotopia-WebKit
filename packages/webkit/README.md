@@ -1,6 +1,6 @@
 # Luotopia WebKit
 
-React 19 product workspace primitives and independent Astro marketing components for Luotopia.
+React 19 product workspace primitives, zero-native interactive controls, pure SVG/CSS data visualization components, and independent Astro marketing components for Luotopia.
 
 ## Marketing with Astro
 
@@ -8,10 +8,10 @@ Marketing imports work without React or React DOM. Install both React 19 peers w
 
 | Entry under `@closedwhu/luotopia-webkit/marketing/` | Host supplies |
 | --- | --- |
-| `AuroraBackground.astro` | Optional WebGL enhancement |
+| `AuroraBackground.astro` | Optional WebGL enhancement (Chrome 66-safe `rgba` mask stops) |
 | `Footer.astro` | `nav` and `resources` link arrays plus `brand`, `tagline`, `nav-heading`, `resources-heading` and `metadata` slots |
 | `IconPlate.astro` | Light and dark image sources, alternative text and optional glass plate |
-| `Hero.astro` | Heading words, text, link, mark, subtitle, arrow and action slots |
+| `Hero.astro` | Heading words, text, link, mark, subtitle, optional `arrow` slot (scroll hint renders only when provided) and action slots |
 | `PageHeader.astro` | Title, subtitle and optional narrow layout |
 | `FeatureCard.astro` | Title, description, icon slot and optional badge |
 | `Actions.astro` | Primary and secondary URLs, labels and icon slots |
@@ -19,13 +19,13 @@ Marketing imports work without React or React DOM. Install both React 19 peers w
 | `DownloadDrawer.astro` | Summary, icon, caret and content slots, plus `marketing-actions.css` |
 | `ImageLightbox.astro` | Labels, close icon, image source and dialog controls |
 
-For marketing pages, import `tailwindcss` and then `@closedwhu/luotopia-tokens/marketing-tailwind.css`. Include the `@closedwhu/luotopia-webkit/marketing` directory in Tailwind's `@source` paths relative to your stylesheet. Import `setupGlassLight`, `setupReveals`, `setupTabs`, `createHeightAnimator`, `setupDrawerGroup`, and `setupImageLightbox` from `@closedwhu/luotopia-webkit/marketing`.
+For marketing pages, import `tailwindcss` and then `@closedwhu/luotopia-tokens/marketing-tailwind.css`. Include `@closedwhu/luotopia-webkit/marketing` in Tailwind's `@source` paths relative to your stylesheet. Import `setupGlassLight`, `setupReveals`, `setupTabs`, `createHeightAnimator`, `setupDrawerGroup`, and `setupImageLightbox` from `@closedwhu/luotopia-webkit/marketing`.
 
 ## React 19 Product Workspace
 
-Use React 19 and React DOM 19. Import `@closedwhu/luotopia-webkit/styles.css` once in your application entry; it loads the calibrated OKLCH product tokens and tap-feedback contract automatically.
+Use React 19 and React DOM 19. Import `@closedwhu/luotopia-webkit/styles.css` once in your application entry; it loads `@closedwhu/luotopia-tokens/product.css` (`0.4.0` four-tier light/dark OKLCH surface hierarchy), `.lt-glass-chrome` (`blur(20px) saturate(160%)`), `scrollbar-gutter: stable`, and all component `:where(.lt-*)` rules.
 
-Add `<ThemeScript storageKey="app.theme" />` in `<head>` alongside `<html suppressHydrationWarning>` to eliminate dark-mode FOUC before hydration, and mount `<Toaster />` once at the root so transient feedback renders in the browser top layer above modal `<dialog>`s.
+Add `<ThemeScript storageKey="lt-theme" cookieName="lt-theme" />` in `<head>` alongside `<html suppressHydrationWarning>` to synchronize `data-theme`, `data-theme-preference`, `.dark`, and `color-scheme` before first paint, and mount `<Toaster />` once at the root.
 
 ```tsx
 import { ThemeScript, Toaster } from '@closedwhu/luotopia-webkit';
@@ -42,13 +42,18 @@ export function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
-        <ThemeScript storageKey="app.theme" />
+        <ThemeScript storageKey="lt-theme" cookieName="lt-theme" />
       </head>
       <body>
-        <ThemeProvider storageKey="app.theme">
-          <LocaleProvider locales={locales} storageKey="app.language">
+        <ThemeProvider storageKey="lt-theme" cookieName="lt-theme" cookieDomain=".whu.sb">
+          <LocaleProvider
+            locales={locales}
+            storageKey="lt-locale"
+            cookieName="lt-locale"
+            cookieDomain=".whu.sb"
+          >
             {children}
-            <Toaster />
+            <Toaster dismissLabel="关闭通知" />
           </LocaleProvider>
         </ThemeProvider>
       </body>
@@ -57,31 +62,26 @@ export function RootShell({ children }: { children: React.ReactNode }) {
 }
 ```
 
-### RSC-Safe Subpaths & Open `data-slot` Styling
+### Subpath Architecture & RSC Boundaries
 
-Pure presentational primitives live in `@closedwhu/luotopia-webkit/primitives` (and are re-exported from the RSC-safe root barrel `@closedwhu/luotopia-webkit`) without `'use client'`. Interactive stateful components live in `/controls`, `/choice`, `/theme`, `/i18n`, and `/hooks`. Every component accepts React 19 `ref` via `ComponentProps`, emits `data-slot="lt-*"` attributes, and merges caller `className` last over low-specificity `:where(.lt-*)` base rules.
+Pure presentational and data-viz components live in RSC-safe modules without `'use client'` (`.`, `/primitives`, `/data-viz`). Interactive stateful modules carry `'use client'` (`/controls`, `/select`, `/navigation`, `/overlays`, `/choice`, `/theme`, `/i18n`, `/hooks`). For backwards compatibility, `/controls` also re-exports the core primitives (`Button`, `IconButton`, `LinkButton`, `Card*`, `Badge`, `EmptyState`, `LoadingIndicator`, `Skeleton*`).
 
-| Component | Entry | Contract |
+| Subpath | `'use client'` | Exported Components & Hooks |
 | --- | --- | --- |
-| `Button` | `/primitives`, `.` | Native button props and ref. `variant`: `primary`, `soft`, `subtle`, `danger`. `size`: `sm`, `md`, `lg`. `busy` disables activation, sets `aria-busy`, and renders an inline ring. |
-| `LinkButton` | `/primitives`, `.` | Real `<a>` (or custom link element via `render={props => <Link {...props} />}`) with `variant`, `size`, and `disabled`. |
-| `IconButton` | `/primitives`, `.` | Requires `'aria-label': string` in TypeScript, hides decorative icon children with `aria-hidden="true"`, and expands touch hit area to `>= 44×44px`. |
-| `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter` | `/primitives`, `.` | 100% opaque `--lt-surface` container (`12px` radius) with optional `density="compact"` and composable sub-slots. |
-| `Badge` | `/primitives`, `.` | Semantic tag (`neutral`, `primary`, `success`, `warning`, `danger`, `outline`) with optional status `dot`, `mono`, and `numeric` (`tabular-nums`). |
-| `DataTable`, `DataTableHead`, `DataTableBody`, `DataTableRow`, `DataTableHeaderCell`, `DataTableCell` | `/primitives`, `.` | High-density table (`density="compact" \| "comfortable"`), single outer `--lt-border` + internal row dividers, `numeric` (`tabular-nums`), and `mono` (`--lt-font-mono`). |
-| `EmptyState` | `/primitives`, `.` | Structured empty view with optional `icon`, `title`, `description`, and recovery `action`. |
-| `Verbatim` & `Kbd` | `/primitives`, `.` | `Verbatim` sets `translate="no"` (optional `mono`) to protect brand/protocol tokens across 10+ locales. `Kbd` formats key chords with `\u00A0` (`keys={['⌘', 'K']}`). |
-| `LoadingIndicator` & `Skeleton` | `/primitives`, `.` | `role="status"` loading indicators. `Skeleton` variants: `list`, `detail`, `form`, `table`, `card`. |
-| `ThemeScript` | `/primitives`, `/theme`, `.` | Synchronous pre-paint script syncing `data-theme`, `.dark`, and `color-scheme` from `localStorage`, optional `cookieName`, or `prefers-color-scheme`. |
-| `Avatar` | `/controls`, `.` | `name`, optional `src`, and numeric `size` (default `40`), capped at `600` weight for crisp CJK initials. |
-| `TextField`, `TextareaField`, `SelectField`, `PasswordField`, `Checkbox`, `SegmentedControl` | `/controls`, `.` | Persistent `<label>`, `>= 3:1` `--lt-input` boundary, compound `:focus-within` double ring, `hint`, and multi-channel `error` (`role="alert"` + icon + message). `SegmentedControl` auto-sizes 2..N equal columns. |
-| `Feedback`, `RetryNotice`, `Toaster`, `toast` | `/controls`, `.` | Multi-channel inline notices and top-layer root transient notifications with optional undo actions. |
-| `Dialog`, `ConfirmDialog`, `AlertDialog` | `/controls`, `.` | Native `showModal()` + fallback modal dialogs (`size`: `sm`, `md`, `lg`). `ConfirmDialog` / `AlertDialog` uses `role="alertdialog"` and starts focus on Cancel. |
-| `ChoiceMenu` | `/choice`, `.` | Elastic multi-locale menu (`ArrowDown`/`ArrowUp` open, `Home`/`End` jump, `Escape` closes; modal sheet `<= 760px`). |
-| `ThemeProvider`, `ThemeSelector`, `useTheme` | `/theme`, `.` | Three-state appearance (`auto`, `light`, `dark`) with optional `storageKey` and `cookieName`. |
-| `LocaleProvider`, `LanguageSelector`, `useLocale` | `/i18n`, `.` | Updates `<html lang>` and cleans/sets `dir` (`ltr`/`rtl`) across 10+ locales. |
-| `usePreference`, `useDialog` | `/hooks`, `.` | Cross-tab preference persistence and accessible modal focus management. |
+| `@closedwhu/luotopia-webkit` | No (RSC-safe barrel) | All product primitives, data-viz components, interactive controls, overlays, navigation, selectors, and hooks |
+| `/primitives` | No | `BrandMark`, `Surface`, `Button`, `LinkButton`, `IconButton`, `LoadingIndicator`, `SkeletonBlock`, `SkeletonText`, `SkeletonAvatar`, `Skeleton`, `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`, `Badge`, `StatusBanner`, `DataTable`, `DataTableHead`, `DataTableBody`, `DataTableRow`, `DataTableHeaderCell`, `DataTableCell`, `EmptyState`, `Breadcrumbs`, `BreadcrumbItem`, `Field`, `FormRow`, `Verbatim`, `Kbd`, `ThemeScript` (+ `/data-viz` re-exports) |
+| `/data-viz` | No | `ScoreHero`, `RatingStars`, `DimensionBar`, `DistributionBars`, `RadarChart`, `StatCard`, `Timeline`, `TimelineItem` |
+| `/select` | Yes | `Select`, `SelectField`, `SelectOption`, `SelectGroup`, `Combobox`, `ComboboxField` (zero native `<select>`) |
+| `/navigation` | Yes | `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`, `Pagination`, `Collapsible`, `Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionContent` (zero native `<details>`) |
+| `/overlays` | Yes | `Tooltip`, `Popover`, `PopoverTrigger`, `PopoverContent`, `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuSeparator`, `DropdownMenuLabel`, `Drawer`, `MediaGrid`, `ImageLightbox` |
+| `/controls` | Yes | `Avatar`, `AvatarGroup`, `TextField`, `TextareaField`, `PasswordField`, `Checkbox`, `Switch`, `SwitchField`, `RadioGroup`, `RadioGroupItem`, `SegmentedControl`, `FilterChips`, `TagGroup`, `TagInput`, `RatingInput`, `Feedback`, `RetryNotice`, `Dialog`, `ConfirmDialog`, `AlertDialog`, `Toast`, `Toaster`, `toast`, `dismissToast`, `clearToasts`, `useToasts` (+ `/primitives`, `/select`, `/navigation`, `/overlays` re-exports) |
+| `/choice` | Yes | `ChoiceMenu` (viewport collision auto-flip + mobile modal sheet `<= 760px`) |
+| `/theme` | Yes | `ThemeProvider`, `ThemeSelector` (`variant="field" \| "icon" \| "pill"`), `ThemeScript`, `useTheme` |
+| `/i18n` | Yes | `LocaleProvider`, `LanguageSelector` (`variant="field" \| "icon" \| "pill"`), `useLocale` |
+| `/hooks` | Yes | `usePreference`, `useDialog`, `useFloatingPosition`, `getPortalContainer`, `syncManualPopover`, `readCookieValue`, `writeCookieValue` |
 
-## Keyboard and Small Screens
+## Accessibility, Keyboard & Motion Discipline
 
-All interactive controls expose a double-ring `:focus-visible` indicator (`--lt-focus-ring`) guaranteeing `>= 3:1` contrast across light, dark, and tinted surfaces. `Enter` or `Space` activates buttons; `ArrowDown` or `ArrowUp` opens `ChoiceMenu`; `Tab` and `Shift+Tab` cycle inside dialogs (including `details > summary` and roving radio lists), and `Escape` requests cancellation unless `busy` is set. Check views at `320px`, `375px`, and `1440px` across CJK, long-word European locales, and RTL (`dir="rtl"`).
+- **Zero native OS popups**: `<Select>`, `<Combobox>`, `<ThemeSelector>`, `<LanguageSelector>`, `<DropdownMenu>`, `<Popover>`, and `<Tooltip>` mount into Top-Layer `popover="manual"` containers (`anchor.closest('dialog[open]') ?? document.body`) with viewport vertical/horizontal collision auto-flip and rounded scrollbars.
+- **Keyboard & RTL**: Double-ring `:focus-visible` (`--lt-focus-ring`), RTL-aware `ArrowLeft`/`ArrowRight` roving focus on `<Tabs>`, `<SegmentedControl>`, `<RadioGroup>`, and `<RatingInput>`, `Escape` dismissal with trigger focus restoration, and `>= 44×44px` touch targets on coarse pointers.
+- **Reduced transparency & contrast**: `@media (prefers-reduced-transparency: reduce)` disables all `backdrop-filter` rules and switches `.lt-glass-chrome` and modal/drawer scrims to solid opaque fallbacks; `@media (prefers-contrast: more)` promotes `--lt-border` and `--lt-input` to high-contrast strokes.

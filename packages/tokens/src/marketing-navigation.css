@@ -9,14 +9,14 @@
   background-color: var(--lt-glass-control);
   background-image: var(--lt-glass-sheen);
   box-shadow: var(--lt-shadow-glass);
-  backdrop-filter: blur(var(--lt-glass-blur-navbar)) saturate(var(--lt-glass-saturate));
   -webkit-backdrop-filter: blur(var(--lt-glass-blur-navbar)) saturate(var(--lt-glass-saturate));
+  backdrop-filter: blur(var(--lt-glass-blur-navbar)) saturate(var(--lt-glass-saturate));
   transition:
     background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    backdrop-filter 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    -webkit-backdrop-filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    -webkit-backdrop-filter 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /*
@@ -38,8 +38,8 @@
 }
 
 #lt-navbar .lt-app-plate {
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .lt-navlink {
@@ -273,8 +273,8 @@
   clip-path: inset(0 0 100% 0);
   transform: translateY(-8px);
   background-color: var(--lt-glass-navbar);
-  backdrop-filter: blur(var(--lt-glass-blur-navbar)) saturate(var(--lt-glass-saturate));
   -webkit-backdrop-filter: blur(var(--lt-glass-blur-navbar)) saturate(var(--lt-glass-saturate));
+  backdrop-filter: blur(var(--lt-glass-blur-navbar)) saturate(var(--lt-glass-saturate));
   transition:
     clip-path 0.32s cubic-bezier(0.4, 0, 0.2, 1),
     transform 0.32s cubic-bezier(0.4, 0, 0.2, 1),
@@ -372,8 +372,8 @@
 @media (prefers-reduced-transparency: reduce) {
   .lt-navbar,
   .lt-mobile-menu {
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 

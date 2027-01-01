@@ -45,21 +45,21 @@
     left: 0;
     display: none;
     background-image:
-      radial-gradient(circle at center, var(--lt-aurora-grid-dot) 1.6px, transparent 1.7px),
-      linear-gradient(to right, var(--lt-aurora-grid-line) 0 1px, transparent 1px),
-      linear-gradient(to bottom, var(--lt-aurora-grid-line) 0 1px, transparent 1px);
+      radial-gradient(circle at center, var(--lt-grid-dot, var(--lt-aurora-grid-dot)) 1.6px, transparent 1.7px),
+      linear-gradient(to right, var(--lt-grid-line, var(--lt-aurora-grid-line)) 0 1px, transparent 1px),
+      linear-gradient(to bottom, var(--lt-grid-line, var(--lt-aurora-grid-line)) 0 1px, transparent 1px);
     background-size:
       90px 90px,
       90px 90px,
       90px 90px;
-    mask-image: linear-gradient(
-      currentColor 0%,
-      color-mix(in srgb, currentColor 55%, transparent) 26%,
+    -webkit-mask-image: linear-gradient(
+      var(--lt-mask-solid) 0%,
+      var(--lt-mask-fade-55) 26%,
       transparent 72%
     );
-    -webkit-mask-image: linear-gradient(
-      currentColor 0%,
-      color-mix(in srgb, currentColor 55%, transparent) 26%,
+    mask-image: linear-gradient(
+      var(--lt-mask-solid) 0%,
+      var(--lt-mask-fade-55) 26%,
       transparent 72%
     );
   }

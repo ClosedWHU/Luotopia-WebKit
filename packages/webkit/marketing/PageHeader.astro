@@ -33,14 +33,14 @@ const { title, subtitle, narrow = false } = Astro.props;
     background:
       radial-gradient(42rem 21rem at 24% 26%, var(--lt-hero-wash-from), var(--lt-hero-wash-to) 74%),
       radial-gradient(30rem 18rem at 84% 14%, var(--lt-header-wash), transparent 70%);
-    mask-image: linear-gradient(
-      currentColor 0%,
-      color-mix(in srgb, currentColor 90%, transparent) 12%,
+    -webkit-mask-image: linear-gradient(
+      var(--lt-mask-solid) 0%,
+      var(--lt-mask-fade-90) 12%,
       transparent 100%
     );
-    -webkit-mask-image: linear-gradient(
-      currentColor 0%,
-      color-mix(in srgb, currentColor 90%, transparent) 12%,
+    mask-image: linear-gradient(
+      var(--lt-mask-solid) 0%,
+      var(--lt-mask-fade-90) 12%,
       transparent 100%
     );
   }

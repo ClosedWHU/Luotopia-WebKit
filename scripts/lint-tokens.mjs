@@ -171,7 +171,7 @@ function parseColorLiteral(raw) {
   return null;
 }
 
-// ── Scoped CSS Custom-Property Block Parser ──
+// ── Scoped CSS Block Parser ──
 
 function stripComments(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -210,22 +210,43 @@ function parseCssBlocks(cssText) {
         }
         const body = clean.slice(bodyStart, index - 1);
         const props = new Map();
+        const nonCustomProps = [];
+        const declOrder = [];
         for (const decl of body.split(';')) {
           const colon = decl.indexOf(':');
           if (colon === -1) continue;
           const prop = decl.slice(0, colon).trim();
           const val = decl.slice(colon + 1).trim();
+          declOrder.push(prop);
           if (prop.startsWith('--')) props.set(prop, val);
+          else if (prop) nonCustomProps.push([prop, val]);
         }
-        if (props.size > 0) {
-          results.push({ ancestors, selector: header, props });
-        }
+        results.push({ ancestors, selector: header, props, nonCustomProps, declOrder });
       }
     }
   }
 
   walk([]);
   return results;
+}
+
+function checkPrefixOrder(fileLabel, blocks) {
+  for (const block of blocks) {
+    const bfIdx = block.declOrder.indexOf('backdrop-filter');
+    const wbfIdx = block.declOrder.indexOf('-webkit-backdrop-filter');
+    if (bfIdx !== -1 && (wbfIdx === -1 || wbfIdx > bfIdx)) {
+      fail(
+        `${fileLabel} (${block.selector}): -webkit-backdrop-filter must be declared before standard backdrop-filter so LightningCSS retains both`,
+      );
+    }
+    const maskIdx = block.declOrder.indexOf('mask-image');
+    const wmaskIdx = block.declOrder.indexOf('-webkit-mask-image');
+    if (maskIdx !== -1 && (wmaskIdx === -1 || wmaskIdx > maskIdx)) {
+      fail(
+        `${fileLabel} (${block.selector}): -webkit-mask-image must be declared before standard mask-image`,
+      );
+    }
+  }
 }
 
 function resolveVar(name, map, seen = new Set()) {
@@ -301,6 +322,8 @@ for (const file of cssFiles) {
   if (!exportedTargets.has(file)) {
     fail(`packages/tokens/src/${file} is missing from package.json "exports"`);
   }
+  const fileBlocks = parseCssBlocks(readFileSync(join(srcDir, file), 'utf8'));
+  checkPrefixOrder(`packages/tokens/src/${file}`, fileBlocks);
 }
 for (const [subpath, target] of Object.entries(pkg.exports)) {
   const rel = target.replace(/^\.\/src\//, '');
@@ -309,12 +332,33 @@ for (const [subpath, target] of Object.entries(pkg.exports)) {
   }
 }
 
-// ── 2. Load & Classify Token Layers in brand.css + product.css ──
+// ── 2. Pure Token Boundary & Scoped Light/Dark Verification in brand.css + product.css ──
 
-const brandBlocks = parseCssBlocks(readFileSync(join(srcDir, 'brand.css'), 'utf8'));
-const productBlocks = parseCssBlocks(readFileSync(join(srcDir, 'product.css'), 'utf8'));
+const brandRaw = readFileSync(join(srcDir, 'brand.css'), 'utf8');
+const productRaw = readFileSync(join(srcDir, 'product.css'), 'utf8');
+const brandBlocks = parseCssBlocks(brandRaw);
+const productBlocks = parseCssBlocks(productRaw);
 const productTailwindCss = readFileSync(join(srcDir, 'product-tailwind.css'), 'utf8');
 const marketingBlocks = parseCssBlocks(readFileSync(join(srcDir, 'marketing.css'), 'utf8'));
+
+let hasScopedLightBinding = false;
+for (const block of productBlocks) {
+  if (block.selector.includes("[data-theme='light']") && block.selector.includes('.light')) {
+    hasScopedLightBinding = true;
+  }
+  // REG-WK-06: product.css must remain 100% pure custom properties (+ color-scheme) with zero class/element rule pollution
+  if (block.selector.includes('.lt-glass-chrome') || /\bhtml\b/.test(block.selector)) {
+    fail(`product.css contains selector pollution "${block.selector}" — move component/element rules to webkit/src/styles.css`);
+  }
+  for (const [prop] of block.nonCustomProps) {
+    if (prop !== 'color-scheme') {
+      fail(`product.css (${block.selector}) declares non-token CSS property "${prop}"`);
+    }
+  }
+}
+if (!hasScopedLightBinding) {
+  fail(`product.css is missing scoped [data-theme='light'] and .light variable bindings (REG-WK-13.2)`);
+}
 
 const lightHex = new Map();
 const lightOklchOverlay = new Map();
@@ -322,18 +366,23 @@ const darkExplicitHex = new Map();
 const darkMediaHex = new Map();
 const darkExplicitOklch = new Map();
 const darkMediaOklch = new Map();
+const lightInsetHex = new Map();
+const lightInsetOklch = new Map();
+const darkInsetHex = new Map();
+const darkInsetOklch = new Map();
 
 for (const block of [...brandBlocks, ...productBlocks]) {
+  if (block.props.size === 0) continue;
   const inOklchSupports = block.ancestors.some((a) => a.includes('oklch'));
   const inDarkMedia = block.ancestors.some((a) => a.includes('prefers-color-scheme: dark'));
   const inNoBackdrop = block.ancestors.some((a) => a.includes('backdrop-filter'));
   const inForcedColors = block.ancestors.some((a) => a.includes('forced-colors'));
   const inReducedMotion = block.ancestors.some((a) => a.includes('prefers-reduced-motion'));
-  if (inNoBackdrop || inForcedColors || inReducedMotion) continue;
-
-  const isDarkSelector =
-    block.selector.includes("[data-theme='dark']") || block.selector.includes('.dark');
-  const isRootLight = block.selector === ':root' && !inDarkMedia;
+  const inReducedTrans = block.ancestors.some((a) => a.includes('prefers-reduced-transparency'));
+  const inMoreContrast = block.ancestors.some((a) => a.includes('prefers-contrast'));
+  if (inNoBackdrop || inForcedColors || inReducedMotion || inReducedTrans || inMoreContrast) {
+    continue;
+  }
 
   if (!inOklchSupports) {
     for (const [k, v] of block.props) {
@@ -341,6 +390,28 @@ for (const block of [...brandBlocks, ...productBlocks]) {
         fail(`Ungated oklch() custom property ${k}: ${v} outside @supports (breaks Chrome 66-110 IACVT)`);
       }
     }
+  }
+
+  const isInset = block.selector.includes("[data-surface='inset']");
+  const isDarkSelector =
+    block.selector.includes("[data-theme='dark']") || block.selector.includes('.dark');
+  const isRootLight =
+    !isInset &&
+    !isDarkSelector &&
+    !inDarkMedia &&
+    (block.selector === ':root' || block.selector.startsWith(':root,'));
+
+  if (isInset) {
+    if (isDarkSelector && !inDarkMedia && !inOklchSupports) {
+      for (const [k, v] of block.props) darkInsetHex.set(k, v);
+    } else if (isDarkSelector && !inDarkMedia && inOklchSupports) {
+      for (const [k, v] of block.props) darkInsetOklch.set(k, v);
+    } else if (!isDarkSelector && !inDarkMedia && !inOklchSupports) {
+      for (const [k, v] of block.props) lightInsetHex.set(k, v);
+    } else if (!isDarkSelector && !inDarkMedia && inOklchSupports) {
+      for (const [k, v] of block.props) lightInsetOklch.set(k, v);
+    }
+    continue;
   }
 
   if (isRootLight && !inOklchSupports) {
@@ -380,7 +451,7 @@ const lightOklch = new Map([...lightHex, ...lightOklchOverlay]);
 const darkHex = new Map([...lightHex, ...darkExplicitHex]);
 const darkOklch = new Map([...lightOklch, ...darkExplicitHex, ...darkExplicitOklch]);
 
-// ── 4. Verify sRGB Fallback <-> OKLCH Consistency & sRGB Gamut Bounds ──
+// ── 4. Verify sRGB Fallback <-> OKLCH Consistency, Gamut Bounds & Elevation Monotonicity ──
 
 function verifyOklchConsistency(modeLabel, baseMap, overlayKeys, fullOklchMap) {
   for (const key of overlayKeys) {
@@ -409,7 +480,31 @@ function verifyOklchConsistency(modeLabel, baseMap, overlayKeys, fullOklchMap) {
 verifyOklchConsistency('Light', lightHex, lightOklchOverlay.keys(), lightOklch);
 verifyOklchConsistency('Dark', darkHex, darkExplicitOklch.keys(), darkOklch);
 
-// ── 5. Verify Mandatory -foreground Pairings & Canonical Contract Presence ──
+// Surface lightness stepping check (FND-12, FND-13)
+{
+  const lInset = rgbToOklab(resolveColor('--lt-surface-inset', lightOklch).rgba)[0];
+  const lCanvas = rgbToOklab(resolveColor('--lt-canvas', lightOklch).rgba)[0];
+  const lSubtle = rgbToOklab(resolveColor('--lt-surface-subtle', lightOklch).rgba)[0];
+  const lSurface = rgbToOklab(resolveColor('--lt-surface', lightOklch).rgba)[0];
+  if (!(lInset < lCanvas && lCanvas < lSubtle && lSubtle < lSurface) || lSurface - lCanvas < 0.025) {
+    fail(
+      `[Light] Surface elevation collapsed: inset=${lInset.toFixed(3)}, canvas=${lCanvas.toFixed(3)}, subtle=${lSubtle.toFixed(3)}, surface=${lSurface.toFixed(3)}`,
+    );
+  }
+
+  const dInset = rgbToOklab(resolveColor('--lt-surface-inset', darkOklch).rgba)[0];
+  const dCanvas = rgbToOklab(resolveColor('--lt-canvas', darkOklch).rgba)[0];
+  const dSurface = rgbToOklab(resolveColor('--lt-surface', darkOklch).rgba)[0];
+  const dSubtle = rgbToOklab(resolveColor('--lt-surface-subtle', darkOklch).rgba)[0];
+  const dRaised = rgbToOklab(resolveColor('--lt-surface-raised', darkOklch).rgba)[0];
+  if (!(dInset < dCanvas && dCanvas < dSurface && dSurface < dSubtle && dSubtle < dRaised)) {
+    fail(
+      `[Dark] Surface elevation must strictly ascend: inset=${dInset.toFixed(3)} < canvas=${dCanvas.toFixed(3)} < surface=${dSurface.toFixed(3)} < subtle=${dSubtle.toFixed(3)} < raised=${dRaised.toFixed(3)}`,
+    );
+  }
+}
+
+// ── 5. Verify Mandatory -foreground Pairings, Tailwind Semantic Parity & Canonical Contract ──
 
 const pairedRoles = [
   'canvas',
@@ -438,9 +533,20 @@ for (const role of pairedRoles) {
     if (!map.has(bg)) fail(`[${label}] Missing semantic surface token ${bg}`);
     if (!map.has(fg)) fail(`[${label}] Missing mandatory paired foreground token ${fg}`);
   }
-  if (!productTailwindCss.includes(`--color-${role}:`) || !productTailwindCss.includes(`--color-${role}-foreground:`)) {
+  if (
+    !productTailwindCss.includes(`--color-${role}:`) ||
+    !productTailwindCss.includes(`--color-${role}-foreground:`)
+  ) {
     fail(`product-tailwind.css missing @theme inline pair for --color-${role} / --color-${role}-foreground`);
   }
+}
+
+// REG-WK-08: Never invert --color-muted to a near-white background or --color-accent to neutral gray
+if (!/--color-muted:\s*var\(--lt-muted\)\s*;/.test(productTailwindCss)) {
+  fail(`product-tailwind.css must map --color-muted to var(--lt-muted) (REG-WK-08)`);
+}
+if (!/--color-accent:\s*var\(--lt-accent\)\s*;/.test(productTailwindCss)) {
+  fail(`product-tailwind.css must map --color-accent to var(--lt-accent) (REG-WK-08)`);
 }
 
 const requiredProductTokens = [
@@ -458,17 +564,23 @@ const requiredProductTokens = [
   '--lt-ink',
   '--lt-muted',
   '--lt-ink-subtle',
+  '--lt-brand-mark-plate',
+  '--lt-brand-mark-glyph',
+  '--lt-brand-mark-border',
   '--lt-primary-hover',
   '--lt-accent-link',
   '--lt-accent',
   '--lt-contrast',
   '--lt-secondary-hover',
   '--lt-color-success',
+  '--lt-warning-ink',
+  '--lt-star-fill',
   '--lt-danger-fill',
   '--lt-danger-hover',
   '--lt-danger-foreground',
   ...Array.from({ length: 8 }, (_, i) => `--lt-cat-${i + 1}`),
   ...Array.from({ length: 8 }, (_, i) => `--lt-cat-${i + 1}-subtle`),
+  '--lt-border-subtle',
   '--lt-border',
   '--lt-line',
   '--lt-border-strong',
@@ -480,6 +592,8 @@ const requiredProductTokens = [
   '--lt-ring-offset',
   '--lt-focus-ring',
   '--lt-scrim',
+  '--lt-scrollbar-thumb',
+  '--lt-scrollbar-thumb-hover',
   '--lt-shadow-card',
   '--lt-shade-sm',
   '--lt-shadow-overlay',
@@ -551,8 +665,9 @@ const productContrastChecks = [
   ['--lt-accent-link', '--lt-tint', 4.5, 'accent-link on tint'],
   ['--lt-success', '--lt-canvas', 4.5, 'success text on canvas'],
   ['--lt-success', '--lt-surface', 4.5, 'success text on surface'],
-  ['--lt-warning', '--lt-canvas', 4.5, 'warning text on canvas'],
-  ['--lt-warning', '--lt-surface', 4.5, 'warning text on surface'],
+  ['--lt-warning-ink', '--lt-canvas', 4.5, 'warning-ink text on canvas'],
+  ['--lt-warning-ink', '--lt-surface', 4.5, 'warning-ink text on surface'],
+  ['--lt-warning-ink', '--lt-warning-subtle', 4.5, 'warning-ink text on warning-subtle'],
   ['--lt-error', '--lt-canvas', 4.5, 'error text on canvas'],
   ['--lt-error', '--lt-surface', 4.5, 'error text on surface'],
   ['--lt-primary', '--lt-canvas', 3.0, 'solid primary CTA boundary vs canvas'],
@@ -560,9 +675,8 @@ const productContrastChecks = [
   ['--lt-danger-fill', '--lt-canvas', 3.0, 'solid danger CTA boundary vs canvas'],
   ['--lt-danger-fill', '--lt-surface', 3.0, 'solid danger CTA boundary vs surface'],
   ['--lt-input', '--lt-canvas', 3.0, 'form control --lt-input border vs canvas'],
-  ['--lt-input', '--lt-surface', 3.0, 'form control --lt-input border vs surface'],
+  ['--lt-input', '--lt-surface', 3.1, 'form control --lt-input border vs surface'],
   ['--lt-input', '--lt-surface-subtle', 3.0, 'form control --lt-input border vs surface-subtle'],
-  ['--lt-input', '--lt-surface-inset', 3.0, 'form control --lt-input border vs surface-inset'],
   ['--lt-ring', '--lt-ring-offset', 3.0, 'focus ring vs ring-offset'],
   ...Array.from({ length: 8 }, (_, i) => [
     `--lt-cat-${i + 1}`,
@@ -573,11 +687,11 @@ const productContrastChecks = [
 ];
 
 let verifiedPairs = 0;
-for (const [modeLabel, map] of [
-  ['Product Light (sRGB)', lightHex],
-  ['Product Light (OKLCH)', lightOklch],
-  ['Product Dark (sRGB)', darkHex],
-  ['Product Dark (OKLCH)', darkOklch],
+for (const [modeLabel, map, insetOverlay] of [
+  ['Product Light (sRGB)', lightHex, lightInsetHex],
+  ['Product Light (OKLCH)', lightOklch, new Map([...lightInsetHex, ...lightInsetOklch])],
+  ['Product Dark (sRGB)', darkHex, darkInsetHex],
+  ['Product Dark (OKLCH)', darkOklch, new Map([...darkInsetHex, ...darkInsetOklch])],
 ]) {
   for (const [fgName, bgName, minRatio, desc] of productContrastChecks) {
     const fg = resolveColor(fgName, map);
@@ -594,16 +708,39 @@ for (const [modeLabel, map] of [
       );
     }
   }
+
+  // REG-WK-04: --lt-input on --lt-surface must stay refined (3.10:1 - 3.38:1), never heavy pencil black (>= 3.8:1)
+  const inputSurfaceRatio = contrastRatio(
+    resolveColor('--lt-input', map).rgba,
+    resolveColor('--lt-surface', map).rgba,
+  );
+  if (inputSurfaceRatio > 3.38) {
+    fail(
+      `[${modeLabel}] --lt-input on --lt-surface is overly dark/heavy (${inputSurfaceRatio.toFixed(2)}:1 > 3.38:1)`,
+    );
+  }
+
+  // Contextual [data-surface='inset'] --lt-input lift >= 3.0:1 against --lt-surface-inset
+  const insetMap = new Map([...map, ...insetOverlay]);
+  const insetInput = resolveColor('--lt-input', insetMap);
+  const insetBg = resolveColor('--lt-surface-inset', insetMap);
+  const insetRatio = insetInput && insetBg ? contrastRatio(insetInput.rgba, insetBg.rgba) : 0;
+  verifiedPairs++;
+  if (insetRatio + 1e-6 < 3.0) {
+    fail(
+      `[${modeLabel}] [data-surface='inset'] --lt-input vs --lt-surface-inset FAIL: ${insetRatio.toFixed(2)}:1 < 3.0:1`,
+    );
+  }
 }
 
-// Verify floating glass chrome >= 75% opacity floor (Rec 06/08)
+// Verify floating glass chrome >= 80% opacity floor (0.84 target)
 for (const [label, map] of [
   ['Light', lightHex],
   ['Dark', darkHex],
 ]) {
   const glassBg = resolveColor('--lt-glass-bg', map);
-  if (!glassBg || glassBg.rgba[3] < 0.75) {
-    fail(`[${label}] --lt-glass-bg alpha must be >= 0.75 (got ${glassBg?.rgba[3]})`);
+  if (!glassBg || glassBg.rgba[3] < 0.8) {
+    fail(`[${label}] --lt-glass-bg alpha must be >= 0.80 (got ${glassBg?.rgba[3]})`);
   }
 }
 
@@ -657,9 +794,15 @@ const requiredMarketingTokens = [
   '--lt-header-wash',
   '--lt-aurora-grid-line',
   '--lt-aurora-grid-dot',
+  '--lt-grid-line',
+  '--lt-grid-dot',
   '--lt-aurora-orb-1',
   '--lt-aurora-orb-2',
   '--lt-aurora-orb-3',
+  '--lt-mask-solid',
+  '--lt-mask-fade-55',
+  '--lt-mask-fade-90',
+  '--lt-mask-fade-92',
   '--lt-plate-bg',
   '--lt-plate-border',
   '--lt-plate-shadow',
@@ -719,17 +862,14 @@ for (const [modeLabel, map, aurora] of [
     [resolveColor('--lt-title-gradient-to', map).rgba, aurora, 3.0, 'title-gradient-to on aurora'],
   ];
 
-  // Inactive carousel dot (0.72 opacity --lt-color-outline over glass-content)
   const outlineRgb = resolveColor('--lt-color-outline', map).rgba;
   const inactiveDot = composite([outlineRgb[0], outlineRgb[1], outlineRgb[2], 0.72], glassContent);
   pairs.push([inactiveDot, glassContent, 3.0, 'carousel inactive dot (0.72 outline) vs glass-content']);
 
-  // Shot spinner track over shot-loading + glass-subtle
   const loadingBg = composite(resolveColor('--lt-shot-loading-bg', map).rgba, glassSubtle);
   const spinnerTrack = composite(resolveColor('--lt-shot-spinner-track', map).rgba, loadingBg);
   pairs.push([spinnerTrack, loadingBg, 3.0, 'carousel spinner track vs loading backdrop']);
 
-  // Showcase 3D tag over showcase viewer gradient stops
   for (const stop of ['--lt-showcase-bg-from', '--lt-showcase-bg-to']) {
     const viewerBg = resolveColor(stop, map).rgba;
     const tagBg = composite(resolveColor('--lt-showcase-tag-bg', map).rgba, viewerBg);

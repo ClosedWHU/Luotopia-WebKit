@@ -74,8 +74,8 @@ dialog.lt-dialog:not([open]) {
 
 dialog.lt-dialog::backdrop {
   background-color: var(--lt-modal-scrim);
-  backdrop-filter: blur(var(--lt-modal-blur)) saturate(140%);
   -webkit-backdrop-filter: blur(var(--lt-modal-blur)) saturate(140%);
+  backdrop-filter: blur(var(--lt-modal-blur)) saturate(140%);
 }
 
 dialog.lt-dialog .lt-dialog-card {
@@ -208,8 +208,8 @@ dialog.lt-dialog .lt-dialog-cta {
 
 @media (prefers-reduced-transparency: reduce) {
   dialog.lt-dialog::backdrop {
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 

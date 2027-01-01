@@ -256,23 +256,23 @@ html[lang="ko"] {
     linear-gradient(var(--lt-light-angle, 135deg), var(--lt-glass-edgelight, hsl(0 0% 100% / 0.2)), transparent 42%),
     var(--lt-glass-sheen);
   background-color: var(--lt-glass-content);
-  backdrop-filter: blur(var(--lt-glass-blur)) saturate(var(--lt-glass-saturate));
   -webkit-backdrop-filter: blur(var(--lt-glass-blur)) saturate(var(--lt-glass-saturate));
+  backdrop-filter: blur(var(--lt-glass-blur)) saturate(var(--lt-glass-saturate));
   box-shadow: var(--lt-shadow-glass);
 }
 
 @utility glass-control {
   background-image: var(--lt-glass-sheen);
   background-color: var(--lt-glass-control);
-  backdrop-filter: blur(var(--lt-glass-blur-control)) saturate(var(--lt-glass-saturate));
   -webkit-backdrop-filter: blur(var(--lt-glass-blur-control)) saturate(var(--lt-glass-saturate));
+  backdrop-filter: blur(var(--lt-glass-blur-control)) saturate(var(--lt-glass-saturate));
   box-shadow: var(--lt-shadow-glass-control);
 }
 
 /* Never stack nested backdrop-filter inside an existing glass backdrop root. */
 :is(.glass, .lt-navbar, .lt-mobile-menu) .glass-control {
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /*
@@ -521,8 +521,8 @@ pre::-webkit-scrollbar-corner,
 
 @media (prefers-reduced-transparency: reduce) {
   :is(.glass, .glass-control, .lt-navbar, .lt-mobile-menu) {
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
@@ -819,28 +819,5 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .state-layer::before {
     transition: none;
-  }
-}
-
-/* Tailwind's compiled `@utility` output currently keeps only the `-webkit-`
- * alias for these backdrop filters, so the standard property is restated here
- * for engines that do not treat the alias as canonical. */
-@supports (backdrop-filter: blur(1px)) {
-  .glass {
-    backdrop-filter: blur(var(--lt-glass-blur)) saturate(var(--lt-glass-saturate));
-  }
-
-  .glass-control {
-    backdrop-filter: blur(var(--lt-glass-blur-control)) saturate(var(--lt-glass-saturate));
-  }
-
-  :is(.glass, .lt-navbar, .lt-mobile-menu) .glass-control {
-    backdrop-filter: none;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  :is(.glass, .glass-control, .lt-navbar, .lt-mobile-menu) {
-    backdrop-filter: none;
   }
 }

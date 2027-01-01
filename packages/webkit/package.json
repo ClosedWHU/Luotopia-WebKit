@@ -1,6 +1,6 @@
 {
   "name": "@closedwhu/luotopia-webkit",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "React product controls and independent Astro marketing components for Luotopia",
   "license": "MIT",
   "repository": {
@@ -52,9 +52,25 @@
       "types": "./dist/primitives.d.ts",
       "import": "./dist/primitives.js"
     },
+    "./data-viz": {
+      "types": "./dist/data-viz.d.ts",
+      "import": "./dist/data-viz.js"
+    },
     "./controls": {
       "types": "./dist/controls.d.ts",
       "import": "./dist/controls.js"
+    },
+    "./select": {
+      "types": "./dist/select.d.ts",
+      "import": "./dist/select.js"
+    },
+    "./navigation": {
+      "types": "./dist/navigation.d.ts",
+      "import": "./dist/navigation.js"
+    },
+    "./overlays": {
+      "types": "./dist/overlays.d.ts",
+      "import": "./dist/overlays.js"
     },
     "./choice": {
       "types": "./dist/choice.d.ts",

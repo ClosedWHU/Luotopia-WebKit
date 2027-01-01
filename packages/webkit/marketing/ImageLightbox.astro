@@ -49,7 +49,17 @@ const { id, titleId, closeLabel, zoomLabel } = Astro.props;
   }
   .lt-shot-dialog:not([open]) { display: none; }
   .lt-shot-dialog[open] { display: flex; flex-direction: column; }
-  .lt-shot-dialog::backdrop { background: var(--lt-modal-scrim); }
+  .lt-shot-dialog::backdrop {
+    background: var(--lt-modal-scrim);
+    -webkit-backdrop-filter: blur(var(--lt-modal-blur, 12px)) saturate(140%);
+    backdrop-filter: blur(var(--lt-modal-blur, 12px)) saturate(140%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .lt-shot-dialog::backdrop {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
   .lt-shot-dialog-header { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; }
   .lt-shot-dialog-header p { flex: 1; min-width: 0; }
   .lt-shot-dialog-body { flex: 1; min-height: 0; overflow: auto; margin: 0 1rem 1rem; touch-action: none; overscroll-behavior: contain; }

@@ -1,18 +1,23 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join, relative, resolve } from 'node:path';
 
 /**
- * Site-annotated static design gate for @closedwhu/luotopia-webkit and apps/demo.
+ * Site-annotated static design gate for @closedwhu/luotopia-webkit, @closedwhu/luotopia-tokens, and apps/demo.
  *
  * Rules enforced across packages/webkit and apps/demo:
- * 1. raw-color      — zero raw #hex, rgb/rgba/hsl/hsla/oklch/oklab/hwb/lab/lch(), or Tailwind palette classes
- * 2. heavy-weight   — zero font-weight >= 650 (650/700/800/900/bold/bolder) or font-(bold|extrabold|black)
- * 3. transition-all — zero transition: all / transition-property: all / transition-all
+ * 1. raw-color            — zero raw #hex, rgb/rgba/hsl/hsla/oklch/oklab/hwb/lab/lch(), or Tailwind palette classes
+ * 2. heavy-weight         — zero font-weight >= 650 (650/700/800/900/bold/bolder) or font-(bold|extrabold|black)
+ * 3. transition-all       — zero transition: all / transition-property: all / transition-all
+ * 4. no-native-select     — zero native <select> or <option> HTML/JSX elements
+ * 5. no-native-disclosure — zero native <details> or <summary> HTML/JSX elements
+ * 6. no-native-tooltip    — zero native title= attributes on intrinsic HTML elements
+ * 7. backdrop-prefix-order — -webkit-backdrop-filter must precede backdrop-filter (and -webkit-mask-image before
+ *                            mask-image) across packages/tokens, packages/webkit, apps/demo, and compiled CSS in out/
  *
  * Exceptions live at the code site:
  *   /* design-gate: brand-artwork -- <mandatory reason> *\/
  *   // design-gate: brand-artwork -- <mandatory reason>
- *   <!-- design-gate: brand-artwork -- <mandatory reason> -->
+ *   <!-- design-gate: marketing-disclosure -- <mandatory reason> -->
  *
  * Reconciles bidirectionally: fails on unannotated violations, stale annotations,
  * categories outside CATEGORIES, and missing reasons.
@@ -20,9 +25,14 @@ import { extname, join, relative, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const TARGET_DIRS = ['packages/webkit', 'apps/demo'];
+const PREFIX_ONLY_DIRS = ['packages/tokens'];
 const EXTENSIONS = new Set(['.css', '.ts', '.tsx', '.astro', '.svg']);
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.next', 'out', '.astro']);
-const CATEGORIES = new Set(['brand-artwork']);
+const CATEGORY_RULES = new Map([
+  ['brand-artwork', 'raw-color'],
+  ['marketing-disclosure', 'no-native-disclosure'],
+]);
+const CATEGORIES = new Set(CATEGORY_RULES.keys());
 
 const COLOR_FN_RE = /\b(?:rgba?|hsla?|oklch|oklab|hwb|lab|lch)\s*\(/g;
 const HEX_COLOR_RE = /(?:^|[\s:,("'=])(#[0-9a-fA-F]{3,8})(?![0-9a-zA-Z_-])/g;
@@ -38,27 +48,37 @@ const TW_WEIGHT_RE = /\bfont-(?:bold|extrabold|black)\b/g;
 const CSS_TRANSITION_ALL_RE = /\btransition(?:-property)?\s*:[^;{}]*\ball\b/g;
 const TW_TRANSITION_ALL_RE = /\btransition-all\b/g;
 
-function walk(dir, out = []) {
+const NATIVE_SELECT_RE = /<(?:select|option)(?=[\s/>]|$)/g;
+const NATIVE_DISCLOSURE_RE = /<(?:details|summary)(?=[\s/>]|$)/g;
+const NATIVE_TOOLTIP_RE =
+  /<(?:button|a|div|span|p|label|input|textarea|img|li|th|td|section|header|footer|nav|aside)\b[^>]*\btitle\s*=/g;
+
+function walk(dir, out = [], allowOut = false) {
+  if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (SKIP_DIRS.has(entry.name)) continue;
+    if (!allowOut && SKIP_DIRS.has(entry.name)) continue;
     const full = join(dir, entry.name);
-    if (entry.isDirectory()) walk(full, out);
+    if (entry.isDirectory()) walk(full, out, allowOut);
     else if (EXTENSIONS.has(extname(entry.name))) out.push(full);
   }
   return out;
 }
 
 /**
- * Splits source into per-line non-comment code text and extracts comment records
- * without being fooled by `https://` inside string literals.
+ * Splits source into:
+ * - codeLines: per-line non-comment code text (including string literals, for CSS/color/weight scanning)
+ * - syntaxLines: per-line non-comment AND non-string-literal syntax text (for HTML/JSX tag scanning)
+ * - comments: structured comment spans for bidirectional design-gate reconciliation
  */
 function lexLines(source) {
   const lineCount = source.split('\n').length;
   const codeChars = Array.from({ length: lineCount }, () => []);
+  const syntaxChars = Array.from({ length: lineCount }, () => []);
   const comments = [];
   let line = 1;
   let i = 0;
   let quote = '';
+  const templateBraceStack = [];
 
   while (i < source.length) {
     const ch = source[i];
@@ -67,21 +87,53 @@ function lexLines(source) {
     if (quote) {
       codeChars[line - 1].push(ch);
       if (ch === '\\' && i + 1 < source.length) {
+        syntaxChars[line - 1].push(' ');
         i++;
-        if (source[i] === '\n') line++;
-        else codeChars[line - 1].push(source[i]);
+        if (source[i] === '\n') {
+          line++;
+        } else {
+          codeChars[line - 1].push(source[i]);
+          syntaxChars[line - 1].push(' ');
+        }
+      } else if (quote === '`' && ch === '$' && next === '{') {
+        codeChars[line - 1].push('{');
+        syntaxChars[line - 1].push(' ', '{');
+        templateBraceStack.push(0);
+        quote = '';
+        i += 2;
+        continue;
       } else if (ch === quote) {
+        syntaxChars[line - 1].push(ch);
         quote = '';
       } else if (ch === '\n') {
         line++;
+      } else {
+        syntaxChars[line - 1].push(' ');
       }
       i++;
       continue;
     }
 
+    if (templateBraceStack.length > 0) {
+      if (ch === '{') {
+        templateBraceStack[templateBraceStack.length - 1]++;
+      } else if (ch === '}') {
+        if (templateBraceStack[templateBraceStack.length - 1] === 0) {
+          templateBraceStack.pop();
+          codeChars[line - 1].push('}');
+          syntaxChars[line - 1].push('}');
+          quote = '`';
+          i++;
+          continue;
+        }
+        templateBraceStack[templateBraceStack.length - 1]--;
+      }
+    }
+
     if (ch === "'" || ch === '"' || ch === '`') {
       quote = ch;
       codeChars[line - 1].push(ch);
+      syntaxChars[line - 1].push(ch);
       i++;
       continue;
     }
@@ -132,12 +184,14 @@ function lexLines(source) {
       line++;
     } else {
       codeChars[line - 1].push(ch);
+      syntaxChars[line - 1].push(ch);
     }
     i++;
   }
 
   return {
     codeLines: codeChars.map((chars) => chars.join('')),
+    syntaxLines: syntaxChars.map((chars) => chars.join('')),
     comments,
   };
 }
@@ -165,7 +219,9 @@ function parseAnnotations(file, codeLines, comments, errors) {
       const commentLine = comment.startLine + offset;
 
       if (!match) {
-        errors.push(`${file}:${commentLine} [annotation] Malformed design-gate annotation (expected "design-gate: <category> -- <reason>")`);
+        errors.push(
+          `${file}:${commentLine} [annotation] Malformed design-gate annotation (expected "design-gate: <category> -- <reason>")`,
+        );
         continue;
       }
 
@@ -200,50 +256,220 @@ function isHrefAnchor(codeLine, matchIndex) {
   return /(?:href|xlink:href)\s*=\s*['"]$/i.test(prefix);
 }
 
-function findSites(file, codeLines) {
+/**
+ * Extracts CSS chunks from .css files or <style> blocks inside .astro files, preserving line numbers.
+ */
+function extractCssChunks(file, source) {
+  const ext = extname(file);
+  if (ext === '.css') {
+    return [{ startLine: 1, css: source }];
+  }
+  if (ext === '.astro') {
+    const chunks = [];
+    const styleRe = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+    for (const m of source.matchAll(styleRe)) {
+      const before = source.slice(0, m.index + m[0].indexOf('>') + 1);
+      const startLine = before.split('\n').length;
+      chunks.push({ startLine, css: m[1] });
+    }
+    return chunks;
+  }
+  return [];
+}
+
+/**
+ * Strips CSS block comments while preserving newlines so line offsets remain exact.
+ */
+function stripCssComments(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
+}
+
+/**
+ * Walks CSS declaration blocks `{ ... }` and verifies vendor prefix ordering:
+ * - `-webkit-backdrop-filter` must precede `backdrop-filter` in every declaration block
+ * - `-webkit-mask-image` must precede `mask-image` in every declaration block
+ * When `requireUnprefixedPair` is true (compiled output check), `-webkit-backdrop-filter` must also
+ * retain its paired standard `backdrop-filter` declaration in the same compiled block.
+ */
+function checkCssPrefixOrder(file, source, isCompiledOutput = false) {
   const sites = [];
-  for (let idx = 0; idx < codeLines.length; idx++) {
-    const lineNo = idx + 1;
-    const line = codeLines[idx];
-    if (!line.trim()) continue;
+  for (const chunk of extractCssChunks(file, source)) {
+    const clean = stripCssComments(chunk.css);
+    const stack = [];
+    let tokenStart = 0;
+    let line = chunk.startLine;
+    let quote = '';
+    let parenDepth = 0;
 
-    for (const m of line.matchAll(COLOR_FN_RE)) {
-      sites.push({ file, line: lineNo, rule: 'raw-color', snippet: m[0] });
-    }
-    for (const m of line.matchAll(HEX_COLOR_RE)) {
-      const hashOffset = m.index + m[0].indexOf('#');
-      if (isHrefAnchor(line, hashOffset)) continue;
-      sites.push({ file, line: lineNo, rule: 'raw-color', snippet: m[1] });
-    }
-    for (const m of line.matchAll(TW_COLOR_RE)) {
-      sites.push({ file, line: lineNo, rule: 'raw-color', snippet: m[0] });
-    }
-
-    for (const re of [CSS_WEIGHT_RE, CSS_FONT_SHORTHAND_RE, JS_WEIGHT_RE, TW_WEIGHT_RE]) {
-      for (const m of line.matchAll(re)) {
-        sites.push({ file, line: lineNo, rule: 'heavy-weight', snippet: m[0].trim() });
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      if (quote) {
+        if (ch === '\\') {
+          i++;
+          if (clean[i] === '\n') line++;
+        } else if (ch === quote) {
+          quote = '';
+        } else if (ch === '\n') {
+          line++;
+        }
+        continue;
       }
-    }
+      if (ch === "'" || ch === '"') {
+        quote = ch;
+        continue;
+      }
+      if (ch === '\n') {
+        line++;
+        continue;
+      }
+      if (ch === '(') {
+        parenDepth++;
+        continue;
+      }
+      if (ch === ')') {
+        if (parenDepth > 0) parenDepth--;
+        continue;
+      }
+      if (parenDepth > 0) continue;
 
-    for (const re of [CSS_TRANSITION_ALL_RE, TW_TRANSITION_ALL_RE]) {
-      for (const m of line.matchAll(re)) {
-        sites.push({ file, line: lineNo, rule: 'transition-all', snippet: m[0].trim() });
+      if (ch === '{') {
+        stack.push({ declarations: [], startLine: line });
+        tokenStart = i + 1;
+      } else if (ch === ';' && stack.length > 0) {
+        const rawDecl = clean.slice(tokenStart, i).trim();
+        if (rawDecl) {
+          const declLine = chunk.startLine + clean.slice(0, tokenStart).split('\n').length - 1;
+          stack[stack.length - 1].declarations.push({ raw: rawDecl, line: declLine });
+        }
+        tokenStart = i + 1;
+      } else if (ch === '}' && stack.length > 0) {
+        const rawDecl = clean.slice(tokenStart, i).trim();
+        if (rawDecl) {
+          const declLine = chunk.startLine + clean.slice(0, tokenStart).split('\n').length - 1;
+          stack[stack.length - 1].declarations.push({ raw: rawDecl, line: declLine });
+        }
+        const block = stack.pop();
+        tokenStart = i + 1;
+        validateDeclarationBlock(file, block.declarations, sites, isCompiledOutput);
       }
     }
   }
   return sites;
 }
 
+function validateDeclarationBlock(file, declarations, sites, isCompiledOutput) {
+  const props = [];
+  for (const decl of declarations) {
+    const colon = decl.raw.indexOf(':');
+    if (colon === -1) continue;
+    const prop = decl.raw.slice(0, colon).trim().toLowerCase();
+    if (!prop || prop.startsWith('@') || prop.includes('{')) continue;
+    props.push({ prop, line: decl.line, raw: decl.raw });
+  }
+
+  const requireDualVendorPair = !isCompiledOutput || !file.includes('/marketing/');
+
+  for (const [prefixed, standard] of [
+    ['-webkit-backdrop-filter', 'backdrop-filter'],
+    ['-webkit-mask-image', 'mask-image'],
+  ]) {
+    const prefixedIdx = props.findIndex((p) => p.prop === prefixed);
+    const standardIdx = props.findIndex((p) => p.prop === standard);
+
+    if (standardIdx !== -1 && prefixedIdx === -1 && requireDualVendorPair) {
+      sites.push({
+        file,
+        line: props[standardIdx].line,
+        rule: 'backdrop-prefix-order',
+        snippet: `"${standard}" missing preceding "${prefixed}"`,
+      });
+    } else if (standardIdx !== -1 && prefixedIdx > standardIdx) {
+      sites.push({
+        file,
+        line: props[standardIdx].line,
+        rule: 'backdrop-prefix-order',
+        snippet: `"${prefixed}" must come BEFORE "${standard}" (preventing LightningCSS property drop)`,
+      });
+    } else if (prefixedIdx !== -1 && standardIdx === -1) {
+      sites.push({
+        file,
+        line: props[prefixedIdx].line,
+        rule: 'backdrop-prefix-order',
+        snippet: `CSS block retained "${prefixed}" without standard "${standard}"`,
+      });
+    }
+  }
+}
+
+function findSites(file, source, codeLines, syntaxLines) {
+  const sites = [];
+  const isMarkupOrCode = /\.(?:tsx|ts|astro)$/.test(file);
+
+  for (let idx = 0; idx < codeLines.length; idx++) {
+    const lineNo = idx + 1;
+    const line = codeLines[idx];
+    const syntaxLine = syntaxLines[idx];
+
+    if (line.trim()) {
+      for (const m of line.matchAll(COLOR_FN_RE)) {
+        sites.push({ file, line: lineNo, rule: 'raw-color', snippet: m[0] });
+      }
+      for (const m of line.matchAll(HEX_COLOR_RE)) {
+        const hashOffset = m.index + m[0].indexOf('#');
+        if (isHrefAnchor(line, hashOffset)) continue;
+        sites.push({ file, line: lineNo, rule: 'raw-color', snippet: m[1] });
+      }
+      for (const m of line.matchAll(TW_COLOR_RE)) {
+        sites.push({ file, line: lineNo, rule: 'raw-color', snippet: m[0] });
+      }
+
+      for (const re of [CSS_WEIGHT_RE, CSS_FONT_SHORTHAND_RE, JS_WEIGHT_RE, TW_WEIGHT_RE]) {
+        for (const m of line.matchAll(re)) {
+          sites.push({ file, line: lineNo, rule: 'heavy-weight', snippet: m[0].trim() });
+        }
+      }
+
+      for (const re of [CSS_TRANSITION_ALL_RE, TW_TRANSITION_ALL_RE]) {
+        for (const m of line.matchAll(re)) {
+          sites.push({ file, line: lineNo, rule: 'transition-all', snippet: m[0].trim() });
+        }
+      }
+    }
+
+    if (isMarkupOrCode && syntaxLine.trim()) {
+      for (const m of syntaxLine.matchAll(NATIVE_SELECT_RE)) {
+        sites.push({ file, line: lineNo, rule: 'no-native-select', snippet: m[0] });
+      }
+      for (const m of syntaxLine.matchAll(NATIVE_DISCLOSURE_RE)) {
+        sites.push({ file, line: lineNo, rule: 'no-native-disclosure', snippet: m[0] });
+      }
+      for (const m of syntaxLine.matchAll(NATIVE_TOOLTIP_RE)) {
+        sites.push({ file, line: lineNo, rule: 'no-native-tooltip', snippet: m[0].trim() });
+      }
+    }
+  }
+
+  sites.push(...checkCssPrefixOrder(file, source, false));
+  return sites;
+}
+
 const files = TARGET_DIRS.flatMap((dir) => walk(resolve(ROOT, dir)));
+const prefixOnlyFiles = PREFIX_ONLY_DIRS.flatMap((dir) => walk(resolve(ROOT, dir))).filter((f) =>
+  f.endsWith('.css'),
+);
+const compiledOutFiles = walk(resolve(ROOT, 'apps/demo/out'), [], true).filter((f) =>
+  f.endsWith('.css'),
+);
+
 const errors = [];
 const allAnnotations = [];
 
 for (const absPath of files) {
   const relPath = relative(ROOT, absPath).replaceAll('\\', '/');
   const source = readFileSync(absPath, 'utf8');
-  const { codeLines, comments } = lexLines(source);
+  const { codeLines, syntaxLines, comments } = lexLines(source);
   const annotations = parseAnnotations(relPath, codeLines, comments, errors);
-  const sites = findSites(relPath, codeLines);
+  const sites = findSites(relPath, source, codeLines, syntaxLines);
 
   const byLine = new Map();
   for (const ann of annotations) {
@@ -254,11 +480,11 @@ for (const absPath of files) {
 
   for (const site of sites) {
     const bucket = byLine.get(site.line);
-    const matching = bucket?.find((ann) => ann.category === 'brand-artwork' && site.rule === 'raw-color');
+    const matching = bucket?.find((ann) => CATEGORY_RULES.get(ann.category) === site.rule);
     if (matching) {
       matching.matched = true;
     } else {
-      errors.push(`${site.file}:${site.line} [${site.rule}] Forbidden ${site.rule}: "${site.snippet}"`);
+      errors.push(`${site.file}:${site.line} [${site.rule}] Forbidden ${site.rule}: ${site.snippet}`);
     }
   }
 
@@ -270,6 +496,22 @@ for (const absPath of files) {
     }
   }
   allAnnotations.push(...annotations);
+}
+
+for (const absPath of prefixOnlyFiles) {
+  const relPath = relative(ROOT, absPath).replaceAll('\\', '/');
+  const source = readFileSync(absPath, 'utf8');
+  for (const site of checkCssPrefixOrder(relPath, source, false)) {
+    errors.push(`${site.file}:${site.line} [${site.rule}] Forbidden ${site.rule}: ${site.snippet}`);
+  }
+}
+
+for (const absPath of compiledOutFiles) {
+  const relPath = relative(ROOT, absPath).replaceAll('\\', '/');
+  const source = readFileSync(absPath, 'utf8');
+  for (const site of checkCssPrefixOrder(relPath, source, true)) {
+    errors.push(`${site.file}:${site.line} [${site.rule}] ${site.snippet}`);
+  }
 }
 
 if (process.argv.includes('--review')) {
@@ -286,5 +528,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Design gate passed: ${files.length} files checked, 0 unannotated violations, ${allAnnotations.length} verified brand-artwork annotation(s).`,
+  `Design gate passed: ${files.length} source files + ${prefixOnlyFiles.length} token CSS files${compiledOutFiles.length ? ` + ${compiledOutFiles.length} compiled CSS files` : ''} checked, 0 unannotated violations, ${allAnnotations.length} verified annotation(s).`,
 );

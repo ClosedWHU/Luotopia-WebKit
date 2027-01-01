@@ -2,22 +2,26 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Prism, useTokenize } from 'prism-react-renderer';
-import { Button, LinkButton, Verbatim, toast } from '@closedwhu/luotopia-webkit';
+import { BrandMark, Button, LinkButton, Verbatim, toast } from '@closedwhu/luotopia-webkit';
 import { Preferences } from './examples';
 
 const sections = [
-  ['overview', 'Overview'],
+  ['overview', 'Workbench Bento'],
   ['setup', 'Setup & RSC'],
   ['tokens', 'Tokens & type'],
+  ['dataviz', 'Data-Viz & Timeline'],
+  ['selects', 'Select & Combobox'],
+  ['tabs-nav', 'Tabs & Navigation'],
+  ['overlays', 'Menus & Drawer'],
   ['button', 'Buttons & links'],
   ['profile', 'Card & Avatar'],
   ['field', 'TextField & errors'],
-  ['controls', 'Form controls'],
+  ['controls', 'Switches & Tags'],
   ['table', 'DataTable & facts'],
   ['dialog', 'AlertDialog & Toast'],
   ['loading', 'Skeleton & Empty'],
-  ['feedback', 'Feedback & retry'],
-  ['choices', 'ChoiceMenu (10+)'],
+  ['feedback', 'Banners & retry'],
+  ['choices', 'ChoiceMenu (11)'],
   ['theme', 'Theme & FOUC'],
   ['language', 'Locale & RTL'],
   ['hooks', 'Hooks'],
@@ -42,11 +46,7 @@ export function DemoHeader({ active }: { active: 'guide' | 'design' }) {
             });
           }}
         >
-          <span className="brand-mark" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M3 18 10.5 6l4 6.2 2.8-4.2L22 18h-8.2l-2.6-4.4L8 18Z" />
-            </svg>
-          </span>
+          <BrandMark size={28} variant="squircle" />
           <Verbatim>
             Luotopia <strong>WebKit</strong>
           </Verbatim>
@@ -114,10 +114,13 @@ export function Index() {
 
   return (
     <nav
-      className="index"
+      className="index lt-scroll-area"
       aria-label="Demo sections"
       onBlur={(event) => {
-        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+        if (
+          event.relatedTarget instanceof Node &&
+          !event.currentTarget.contains(event.relatedTarget)
+        ) {
           setExpanded(false);
         }
       }}
@@ -141,7 +144,7 @@ export function Index() {
           <div key={id}>
             {index === 0 && <h2>Architecture</h2>}
             {index === 3 && <h2>Primitives</h2>}
-            {index === 11 && <h2>Preferences</h2>}
+            {index === 15 && <h2>Preferences</h2>}
             <a
               href={`#${id}`}
               aria-current={current === id ? 'location' : undefined}
@@ -219,7 +222,7 @@ export function Code({
           {status}
         </Button>
       </div>
-      <pre tabIndex={0} aria-label={`${language} example`}>
+      <pre className="lt-scroll-area" tabIndex={0} aria-label={`${language} example`}>
         <code ref={source} translate="no">
           {lines.map((line, i) => (
             <span key={i}>

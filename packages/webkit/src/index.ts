@@ -1,5 +1,62 @@
 export * from './primitives.js';
-export * from './controls.js';
+export {
+  AlertDialog,
+  Avatar,
+  AvatarGroup,
+  Checkbox,
+  ConfirmDialog,
+  Dialog,
+  Feedback,
+  FilterChips,
+  PasswordField,
+  RadioGroup,
+  RadioGroupItem,
+  RatingInput,
+  RetryNotice,
+  SegmentedControl,
+  Switch,
+  SwitchField,
+  TagGroup,
+  TagInput,
+  TextField,
+  TextareaField,
+  Toast,
+  Toaster,
+  clearToasts,
+  dismissToast,
+  toast,
+  useToasts,
+  type AlertDialogProps,
+  type AvatarGroupItem,
+  type AvatarGroupProps,
+  type AvatarProps,
+  type CheckboxProps,
+  type ConfirmDialogProps,
+  type DialogProps,
+  type FeedbackProps,
+  type FilterChipOption,
+  type FilterChipsProps,
+  type PasswordFieldProps,
+  type RadioGroupItemProps,
+  type RadioGroupProps,
+  type RatingInputProps,
+  type RetryNoticeProps,
+  type SegmentedControlProps,
+  type StatusTone,
+  type SwitchFieldProps,
+  type SwitchProps,
+  type TagGroupProps,
+  type TagInputProps,
+  type TextFieldProps,
+  type TextareaFieldProps,
+  type ToastItem,
+  type ToastOptions,
+  type ToastProps,
+  type ToasterProps,
+} from './controls.js';
+export * from './select.js';
+export * from './navigation.js';
+export * from './overlays.js';
 export * from './choice.js';
 export * from './hooks.js';
 export {
@@ -9,5 +66,6 @@ export {
   type Theme,
   type ThemeProviderProps,
   type ThemeSelectorProps,
+  type ThemeSelectorVariant,
 } from './theme.js';
 export * from './i18n.js';

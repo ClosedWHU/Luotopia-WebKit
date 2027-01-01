@@ -1,6 +1,14 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { cx } from './cx.js';
 import { useDialog } from './hooks.js';
 
@@ -115,8 +123,17 @@ export function ChoiceMenu<T extends string>({
   const [open, setOpen] = useState(false);
   const [compact, setCompact] = useState(false);
   const [openEdge, setOpenEdge] = useState<'selected' | 'last'>('selected');
+  const [effectiveAlign, setEffectiveAlign] = useState<'start' | 'end'>(align);
+  const [placedAbove, setPlacedAbove] = useState(false);
+  const [maxListHeight, setMaxListHeight] = useState<number | undefined>(undefined);
+  const rootRef = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const popover = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setEffectiveAlign(align);
+  }, [align]);
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 760px)');
@@ -133,6 +150,39 @@ export function ChoiceMenu<T extends string>({
     return () => media.removeListener(sync);
   }, []);
 
+  // REG-WK-12 & FND-27: Viewport horizontal & vertical collision auto-flip
+  useLayoutEffect(() => {
+    if (!open || compact) return;
+    const measure = () => {
+      const btn = trigger.current;
+      const panel = popover.current;
+      if (!btn || !panel) return;
+      const tRect = btn.getBoundingClientRect();
+      const pRect = panel.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const rtl = window.getComputedStyle(btn).direction === 'rtl';
+      const width = Math.max(pRect.width, 184);
+      const height = Math.max(panel.scrollHeight, pRect.height, 80);
+
+      let nextAlign: 'start' | 'end' = align;
+      const startOverflows = rtl ? tRect.right - width < 10 : tRect.left + width > vw - 10;
+      const endOverflows = rtl ? tRect.left + width > vw - 10 : tRect.right - width < 10;
+      if (align === 'start' && startOverflows && !endOverflows) nextAlign = 'end';
+      else if (align === 'end' && endOverflows && !startOverflows) nextAlign = 'start';
+
+      const spaceBelow = vh - tRect.bottom - 16;
+      const spaceAbove = tRect.top - 16;
+      const flipTop = height > spaceBelow && spaceAbove > spaceBelow + 24;
+      setEffectiveAlign(nextAlign);
+      setPlacedAbove(flipTop);
+      setMaxListHeight(Math.max(140, Math.min(380, flipTop ? spaceAbove : spaceBelow)));
+    };
+    measure();
+    window.addEventListener('resize', measure, { passive: true });
+    return () => window.removeEventListener('resize', measure);
+  }, [align, compact, open]);
+
   useEffect(() => {
     if (!open) return;
     const buttons = menu.current
@@ -145,7 +195,7 @@ export function ChoiceMenu<T extends string>({
     target?.scrollIntoView({ block: 'nearest' });
     if (compact) return;
     function outside(event: PointerEvent) {
-      if (!trigger.current?.parentElement?.contains(event.target as Node)) setOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     }
     document.addEventListener('pointerdown', outside);
     return () => document.removeEventListener('pointerdown', outside);
@@ -165,11 +215,16 @@ export function ChoiceMenu<T extends string>({
     <div
       ref={menu}
       data-slot="lt-choice-list"
-      className="lt-choice-list"
+      className="lt-choice-list lt-scroll-area"
       id={menuId}
       role="menu"
       aria-label={label}
       hidden={!open}
+      style={
+        !compact && maxListHeight
+          ? ({ maxHeight: `${Math.round(maxListHeight)}px` } as CSSProperties)
+          : undefined
+      }
       onKeyDown={(event) => {
         const items = Array.from(event.currentTarget.querySelectorAll('button'));
         if (!items.length) return;
@@ -177,6 +232,7 @@ export function ChoiceMenu<T extends string>({
         switch (event.key) {
           case 'Escape':
             event.preventDefault();
+            event.stopPropagation();
             close();
             return;
           case 'ArrowDown':
@@ -244,11 +300,21 @@ export function ChoiceMenu<T extends string>({
 
   return (
     <div
+      ref={rootRef}
       data-slot="lt-choice-menu"
       className={cx('lt-choice-menu', className)}
-      data-align={align}
+      data-align={effectiveAlign}
+      data-side={placedAbove ? 'top' : 'bottom'}
       onBlur={(event) => {
-        if (!compact && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        // REG-WK-12: Dragging the menu's own scrollbar fires blur with relatedTarget === null;
+        // only close when focus genuinely moved to another DOM node outside this menu.
+        if (
+          !compact &&
+          event.relatedTarget instanceof Node &&
+          !event.currentTarget.contains(event.relatedTarget)
+        ) {
+          setOpen(false);
+        }
       }}
     >
       <button
@@ -259,7 +325,6 @@ export function ChoiceMenu<T extends string>({
         aria-expanded={open}
         aria-controls={menuId}
         aria-label={label}
-        title={label}
         disabled={!options.length}
         onClick={(event) => {
           if (compact) event.currentTarget.focus({ preventScroll: true });
@@ -285,7 +350,14 @@ export function ChoiceMenu<T extends string>({
           {choices}
         </ChoiceDialog>
       ) : (
-        choices
+        <div
+          ref={popover}
+          className="lt-choice-popover"
+          data-slot="lt-choice-popover"
+          hidden={!open}
+        >
+          {choices}
+        </div>
       )}
     </div>
   );

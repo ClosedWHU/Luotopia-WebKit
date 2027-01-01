@@ -216,9 +216,17 @@
 
   --lt-aurora-grid-line: hsl(215 45% 42% / 0.075);
   --lt-aurora-grid-dot: hsl(215 45% 42% / 0.11);
+  --lt-grid-line: var(--lt-aurora-grid-line);
+  --lt-grid-dot: var(--lt-aurora-grid-dot);
   --lt-aurora-orb-1: hsl(212 56% 81% / 0.8);
   --lt-aurora-orb-2: hsl(196 54% 83% / 0.58);
   --lt-aurora-orb-3: hsl(224 48% 87% / 0.58);
+
+  /* Chrome 66-safe alpha mask stops (avoids color-mix() inside mask-image) */
+  --lt-mask-solid: rgba(0, 0, 0, 1);
+  --lt-mask-fade-55: rgba(0, 0, 0, 0.55);
+  --lt-mask-fade-90: rgba(0, 0, 0, 0.9);
+  --lt-mask-fade-92: rgba(0, 0, 0, 0.92);
 
   --lt-plate-bg: hsl(0 0% 100% / 0.12);
   --lt-plate-border: hsl(0 0% 100% / 0.28);
@@ -279,7 +287,7 @@
   /* Dark glass: white at low alpha, not black. Black glass reads as soot. */
   --lt-glass-content: hsl(220 24% 16% / 0.48);
   --lt-glass-overlay: hsl(220 24% 12% / 0.72);
-  --lt-glass-control: hsl(0 0% 100% / 0.07);
+  --lt-glass-control: hsl(0 0% 100% / 0.11);
   --lt-glass-subtle: hsl(0 0% 100% / 0.04);
   --lt-glass-sheen: linear-gradient(135deg, hsl(210 65% 88% / 0.16), hsl(0 0% 100% / 0.02) 38%, transparent 58%, hsl(195 85% 68% / 0.08));
   --lt-glass-glint: hsl(205 90% 90% / 0.12);
@@ -414,8 +422,10 @@
     --lt-glass-overlay: var(--lt-color-surface);
     --lt-glass-navbar: var(--lt-color-surface);
     --lt-modal-surface: var(--lt-color-surface);
+    --lt-modal-scrim: hsl(220 45% 8% / 0.76);
     --lt-reading-panel-bg: var(--lt-color-surface);
     --lt-plate-bg: var(--lt-color-surface);
+    --lt-showcase-tag-bg: #0f172a;
     --lt-glass-subtle: #eef2f8;
     --lt-glass-control: #e5ebf4;
     --lt-glass-sheen: none;
@@ -430,8 +440,10 @@
     --lt-glass-overlay: var(--lt-color-surface);
     --lt-glass-navbar: var(--lt-color-surface);
     --lt-modal-surface: var(--lt-color-surface);
+    --lt-modal-scrim: hsl(220 55% 3% / 0.82);
     --lt-reading-panel-bg: var(--lt-color-surface);
     --lt-plate-bg: var(--lt-color-surface);
+    --lt-showcase-tag-bg: #0f172a;
     --lt-glass-subtle: #1a1e28;
     --lt-glass-control: #222734;
     --lt-glass-sheen: none;
