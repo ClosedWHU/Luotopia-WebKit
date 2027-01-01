@@ -2,3 +2,6 @@
 @import '@closedwhu/luotopia-tokens/marketing-tailwind.css';
 @source './pages';
 @source '../../../../packages/webkit/marketing';
+
+/* Hero also emits a link when its hint slot is empty. Actions owns this destination. */
+.lt-hero > a.lt-scroll-hint { display: none; }

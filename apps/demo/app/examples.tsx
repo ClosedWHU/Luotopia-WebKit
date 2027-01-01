@@ -29,15 +29,20 @@ export function FormControls() {
     </div>
     <Code>{`import { Checkbox, SegmentedControl, SelectField, PasswordField } from '@closedwhu/luotopia-webkit';
 
-<SegmentedControl value={unit} onSelect={setUnit}
-  options={[{value:'km', label:'Kilometers'}, {value:'mi', label:'Miles'}]} />
-<SelectField label="Route" value={distance} onChange={e => setDistance(e.target.value)}>
-  <option value="5">Lake trail</option><option value="12">North shore</option>
-</SelectField>
-<Checkbox label="Round trip" checked={roundTrip} onChange={e => setRoundTrip(e.target.checked)} />
-<PasswordField label="Sample password" readOnly value="lake-trail"
-  visible={visible} onVisibleChange={setVisible} showIcon="Show" hideIcon="Hide"
-  showLabel="Show sample password" hideLabel="Hide sample password" />`}</Code>
+const total = Number(distance) * (roundTrip ? 2 : 1);
+
+<>
+  <SegmentedControl value={unit} onSelect={setUnit}
+    options={[{value:'km', label:'Kilometers'}, {value:'mi', label:'Miles'}]} />
+  <SelectField label="Route" value={distance} onChange={e => setDistance(e.target.value)}>
+    <option value="5">Lake trail</option><option value="12">North shore</option>
+  </SelectField>
+  <Checkbox label="Round trip" checked={roundTrip} onChange={e => setRoundTrip(e.target.checked)} />
+  <output>{unit === 'km' ? total : (total / 1.609344).toFixed(1)} {unit}</output>
+  <PasswordField label="Sample password" readOnly value="lake-trail"
+    visible={visible} onVisibleChange={setVisible} showIcon="Show" hideIcon="Hide"
+    showLabel="Show sample password" hideLabel="Hide sample password" />
+</>`}</Code>
   </>;
 }
 
@@ -132,7 +137,7 @@ export function ThemeSample() {
   const { theme, resolvedTheme, setTheme } = useTheme();
   return <div className="stage"><div className="row">
     <ThemeSelector />
-    <output>{theme} → {resolvedTheme}</output>
+    <output>Preference: {theme}. Active palette: <strong>{resolvedTheme}</strong></output>
     <Button variant="subtle" onClick={() => setTheme('auto')}>Follow system</Button>
   </div></div>;
 }
@@ -148,8 +153,8 @@ const modes = [
   { value: 'dark', label: 'Dark', path: 'M10 3a9 9 0 1 0 11 11A8 8 0 0 1 10 3Z' },
 ] as const;
 
-function icon(path: string, size = 18) {
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none"
+function icon(path: string) {
+  return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
     stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>;
 }
 
@@ -165,7 +170,7 @@ export function Preferences() {
     <ChoiceMenu title="Choose language" closeLabel="Close" label={`Language: ${language.label}`}
       options={locales.map(item => ({ ...item, lang: item.value }))} value={locale} onSelect={setLocale}>
       {icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2Q4 12 12 22Q20 12 12 2')}
-      <span className="language-name" lang={locale}>{language.label}</span>{icon('M5 9l7 7 7-7', 14)}
+      <span className="language-name" lang={locale}>{language.label}</span>
     </ChoiceMenu>
   </div>;
 }

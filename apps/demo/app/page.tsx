@@ -34,7 +34,11 @@ export default function Page() {
             <h1>WebKit Demo</h1>
           </div>
           <p className="lead">Try React components for forms, feedback and preferences. Copy the examples into your project.</p>
-          <div className="links"><a href="#setup">Set up WebKit ↓</a><a href="#button">Explore components ↓</a><a href="/marketing/">Marketing demo →</a></div>
+          <nav className="links" aria-label="Quick links">
+            <a className="lt-link-button" href="#setup">Set up WebKit</a>
+            <a className="lt-link-button" data-variant="soft" href="#button">Explore components</a>
+            <a href="/marketing/">Marketing demo</a>
+          </nav>
         </section>
         <section id="setup" tabIndex={-1}>
           <h2>Setup</h2>
@@ -141,10 +145,15 @@ import { useLocale } from '@closedwhu/luotopia-webkit/i18n';
 
 function LanguageMenu() {
   const { locale, locales, setLocale } = useLocale();
+  const language = locales.find(item => item.value === locale)!;
   return <ChoiceMenu title="Choose language" closeLabel="Close"
-    label={\`Language: \${locale}\`} value={locale} onSelect={setLocale}
+    label={\`Language: \${language.label}\`} value={locale} onSelect={setLocale}
     options={locales.map(item => ({ ...item, lang: item.value }))}>
-    Language
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2Q4 12 12 22Q20 12 12 2" />
+    </svg>
+    <span lang={locale}>{language.label}</span>
   </ChoiceMenu>;
 }`}</Code>
         </section>
@@ -152,20 +161,21 @@ function LanguageMenu() {
           <h2>ThemeSelector</h2>
           <p>Both theme selectors share one provider. <code>theme</code> stores the choice and <code>resolvedTheme</code> gives the active light or dark palette. System mode tracks device changes.</p>
           <ThemeSample />
-          <Code>{`import { ThemeProvider, ThemeSelector, useTheme }
+          <Code>{`import { Button } from '@closedwhu/luotopia-webkit';
+import { ThemeProvider, ThemeSelector, useTheme }
   from '@closedwhu/luotopia-webkit/theme';
 
 function Appearance() {
   const { theme, resolvedTheme, setTheme } = useTheme();
   return <>
     <ThemeSelector />
-    <output>{theme} → {resolvedTheme}</output>
-    <button onClick={() => setTheme('auto')}>Follow system</button>
+    <output>Preference: {theme}. Active palette: <strong>{resolvedTheme}</strong></output>
+    <Button variant="subtle" onClick={() => setTheme('auto')}>Follow system</Button>
   </>;
 }
 
 export function Settings() {
-  return <ThemeProvider storageKey="app.theme">
+  return <ThemeProvider storageKey="webkit.guide.theme">
     <Appearance />
   </ThemeProvider>;
 }`}</Code>
@@ -215,7 +225,7 @@ function Help({ close }: { close: () => void }) {
   </dialog>;
 }`}</Code>
         </section>
-        <footer>Luotopia WebKit · MIT <a href="#overview">Back to top ↑</a></footer>
+        <footer>Luotopia WebKit · MIT <a href="#overview">Back to top</a></footer>
       </main>
     </div>
   </DemoLocale>;

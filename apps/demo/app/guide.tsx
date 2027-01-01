@@ -45,7 +45,7 @@ export function Index() {
       window.removeEventListener('resize', update);
     };
   }, []);
-  return <nav aria-label="Demo sections" onBlur={event => {
+  return <nav className="index" aria-label="Demo sections" onBlur={event => {
     if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
   }}>
     <button ref={toggle} className="index-toggle" aria-expanded={expanded} aria-controls="contents"
