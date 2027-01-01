@@ -22,15 +22,15 @@
   }
 }
 
-/* Deliberately not `opacity`: a translucent element that is also a backdrop
- * root would stop sampling the panel behind it. */
+/* Deliberately not `opacity`: washing text below 1.0 over glass drops below
+ * WCAG 2.2 AA 4.5:1; `--lt-color-outline` already reads as muted (>= 5.93:1). */
 .lt-flink-off {
   --lt-glass-subtle: transparent;
   color: var(--lt-color-outline);
 }
 
 .lt-flink-off * {
-  opacity: 0.65;
+  color: var(--lt-color-outline);
 }
 
 /*
@@ -203,6 +203,13 @@ dialog.lt-dialog .lt-dialog-cta {
   dialog.lt-dialog .lt-dialog-cta:hover {
     transform: translateY(-1px);
     box-shadow: var(--lt-btn-filled-shadow-hover);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  dialog.lt-dialog::backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 

@@ -29,7 +29,8 @@ jobs:
       - uses: pnpm/action-setup@v6
       - run: npm install --global npm@11.21.3 --ignore-scripts
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - run: pnpm --filter @closedwhu/luotopia-webkit build
+      - run: pnpm check
+      - run: pnpm --filter "./packages/*" --if-present run build
       - run: node scripts/pack.mjs
       - run: node scripts/consumer.mjs
       - name: Publish new versions in dependency order

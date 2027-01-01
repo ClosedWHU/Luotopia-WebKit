@@ -369,6 +369,14 @@
 .lt-burger[aria-expanded="true"] .lt-burger-m { opacity: 0; transform: scaleX(0.3); }
 .lt-burger[aria-expanded="true"] .lt-burger-b { transform: translateY(-6px) rotate(-45deg); }
 
+@media (prefers-reduced-transparency: reduce) {
+  .lt-navbar,
+  .lt-mobile-menu {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lt-navbar,
   .lt-mobile-menu,

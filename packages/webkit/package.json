@@ -1,6 +1,6 @@
 {
   "name": "@closedwhu/luotopia-webkit",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "React product controls and independent Astro marketing components for Luotopia",
   "license": "MIT",
   "repository": {
@@ -44,16 +44,21 @@
     "@closedwhu/luotopia-tokens": "workspace:^"
   },
   "exports": {
-    "./marketing": {
-      "types": "./dist/marketing.d.ts",
-      "import": "./dist/marketing.js"
-    },
-    "./marketing/AuroraBackground.astro": "./marketing/AuroraBackground.astro",
-    "./marketing/PageHeader.astro": "./marketing/PageHeader.astro",
-    "./marketing/FeatureCard.astro": "./marketing/FeatureCard.astro",
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./primitives": {
+      "types": "./dist/primitives.d.ts",
+      "import": "./dist/primitives.js"
+    },
+    "./controls": {
+      "types": "./dist/controls.d.ts",
+      "import": "./dist/controls.js"
+    },
+    "./choice": {
+      "types": "./dist/choice.d.ts",
+      "import": "./dist/choice.js"
     },
     "./hooks": {
       "types": "./dist/hooks.d.ts",
@@ -68,6 +73,13 @@
       "import": "./dist/i18n.js"
     },
     "./styles.css": "./src/styles.css",
+    "./marketing": {
+      "types": "./dist/marketing.d.ts",
+      "import": "./dist/marketing.js"
+    },
+    "./marketing/AuroraBackground.astro": "./marketing/AuroraBackground.astro",
+    "./marketing/PageHeader.astro": "./marketing/PageHeader.astro",
+    "./marketing/FeatureCard.astro": "./marketing/FeatureCard.astro",
     "./marketing/ImageLightbox.astro": "./marketing/ImageLightbox.astro",
     "./marketing/DownloadDrawer.astro": "./marketing/DownloadDrawer.astro",
     "./marketing/Hero.astro": "./marketing/Hero.astro",

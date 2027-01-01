@@ -133,6 +133,29 @@ export function setupImageLightbox(
     const current = preview.getBoundingClientRect().width / preview.naturalWidth;
     resize(current * Math.exp(-delta * 0.002), { x: event.clientX, y: event.clientY });
   }, { passive: false });
+  listen(dialog, "keydown", (event) => {
+    if (!dialog.open || !preview.naturalWidth || event.metaKey || event.ctrlKey || event.altKey) return;
+    const current = preview.getBoundingClientRect().width / preview.naturalWidth;
+    if (event.key === "+" || event.key === "=") {
+      event.preventDefault();
+      resetPointers();
+      resize(current * 1.25);
+    } else if (event.key === "-" || event.key === "_") {
+      event.preventDefault();
+      resetPointers();
+      resize(current / 1.25);
+    } else if (event.key === "0") {
+      event.preventDefault();
+      resetPointers();
+      resize(null);
+    } else if (scale !== null) {
+      const step = 48;
+      if (event.key === "ArrowLeft") { event.preventDefault(); body.scrollLeft -= step; }
+      else if (event.key === "ArrowRight") { event.preventDefault(); body.scrollLeft += step; }
+      else if (event.key === "ArrowUp") { event.preventDefault(); body.scrollTop -= step; }
+      else if (event.key === "ArrowDown") { event.preventDefault(); body.scrollTop += step; }
+    }
+  });
   listen(body, "pointerdown", (event) => {
     if (event.button !== 0 || (event.pointerType === "mouse" && scale === null)) return;
     event.preventDefault();

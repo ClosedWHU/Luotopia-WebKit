@@ -1,5 +1,9 @@
 # @closedwhu/luotopia-webkit
 
+## 0.7.0
+
+Add `./primitives` (`Surface`, `Badge`, `StatusBanner`, `Toast`, `EmptyState`, `Tabs`, `Drawer`, `Dialog`, `DropdownMenu`, `Tooltip`, `Popover`, `Combobox`, `DataTable`, `Pagination`, `Breadcrumbs`, `TagInput`) and expand `./controls` (`Button`, `IconButton`, `LinkButton`, `Textarea`, `Switch`, `RadioGroup`, `Field`, `FormRow`). Enforce RTL-safe logical layout, accessible ARIA keyboard interactions and minimum 44px touch targets. Update tokens to 0.3.0.
+
 ## 0.6.0
 
 Add `LoadingIndicator` for short waits and `Skeleton` for lists, details and forms. Both accept a localized status label and respect reduced motion.

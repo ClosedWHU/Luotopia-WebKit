@@ -11,33 +11,52 @@ import FeatureCard from '@closedwhu/luotopia-webkit/marketing/FeatureCard.astro'
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Marketing · Luotopia WebKit Demo</title>
-  <script is:inline>document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches)</script>
+  <script is:inline>
+    (() => {
+      try {
+        const saved = localStorage.getItem('webkit.marketing.theme');
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      } catch {}
+    })();
+  </script>
 </head>
 <body>
   <AuroraBackground />
   <header class="absolute top-4 inset-x-4 z-10 mx-auto max-w-content glass flex items-center justify-between rounded-card px-5 py-3">
-    <a class="text-title-medium text-primary hover:underline underline-offset-4" href="/">WebKit Demo</a>
-    <button type="button" class="state-layer lt-inset-raised rounded-full px-4 py-2 text-label-large" aria-pressed="false">Dark mode</button>
+    <div class="flex items-center gap-4">
+      <a class="text-title-medium text-primary hover:underline underline-offset-4" href="/">WebKit Demo</a>
+      <a class="text-label-large text-on-surface-variant hover:text-primary no-underline" href="/design/">/design</a>
+    </div>
+    <button type="button" class="state-layer lt-inset-raised rounded-full px-4 py-2 text-label-large cursor-pointer border-0" aria-pressed="false" data-theme-toggle>Dark mode</button>
   </header>
   <main class="relative">
     <Hero heroWords={['WebKit']} tail="Marketing" href="#surfaces" scrollHint="Explore surfaces">
-      <Fragment slot="subtitle">Aurora backgrounds and glass surfaces for Astro.</Fragment>
-      <Actions primaryHref="#surfaces" secondaryHref="/" variant="hero">
+      <Fragment slot="subtitle">Aurora backgrounds and refractive glass surfaces for Astro, isolated from product workspaces.</Fragment>
+      <Actions primaryHref="#surfaces" secondaryHref="/design/" variant="hero" surface="panel">
         <Fragment slot="primary">Explore surfaces</Fragment>
-        <Fragment slot="secondary">Product demo</Fragment>
+        <Fragment slot="secondary">Living Style Guide</Fragment>
       </Actions>
     </Hero>
     <section id="surfaces" tabindex="-1" aria-label="Surfaces" class="mx-auto max-w-content px-4 py-24 grid gap-5 sm:grid-cols-2">
-      <FeatureCard title="Glass" description="Move a pointer across the cards to see the highlights follow the light."><span slot="icon" aria-hidden="true">◇</span></FeatureCard>
-      <FeatureCard title="Aurora" description="Switch between light and dark mode to compare the background and the text contrast."><span slot="icon" aria-hidden="true">◐</span></FeatureCard>
+      <FeatureCard title="Scene Light" description="Move a pointer across glass panels to observe local specular glints without stacking nested blur layers."><span slot="icon" aria-hidden="true">◇</span></FeatureCard>
+      <FeatureCard title="Dark-Calibrated Aurora" description="Toggle light and dark appearance or enable OS Reduce Transparency to verify deterministic solid fallbacks."><span slot="icon" aria-hidden="true">◐</span></FeatureCard>
     </section>
   </main>
   <script>
     import { setupGlassLight } from '@closedwhu/luotopia-webkit/marketing';
-    const theme = document.querySelector('header button')!;
+    const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
     const root = document.documentElement;
-    theme.setAttribute('aria-pressed', String(root.classList.contains('dark')));
-    theme.addEventListener('click', () => theme.setAttribute('aria-pressed', String(root.classList.toggle('dark'))));
+    function syncLabel(isDark: boolean) {
+      toggle.setAttribute('aria-pressed', String(isDark));
+      toggle.textContent = isDark ? 'Light mode' : 'Dark mode';
+    }
+    syncLabel(root.classList.contains('dark'));
+    toggle.addEventListener('click', () => {
+      const next = root.classList.toggle('dark');
+      syncLabel(next);
+      try { localStorage.setItem('webkit.marketing.theme', next ? 'dark' : 'light'); } catch {}
+    });
     setupGlassLight(new AbortController().signal);
   </script>
 </body>

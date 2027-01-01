@@ -2,7 +2,7 @@
   position: relative;
   width: 100%;
   background:
-    radial-gradient(120% 100% at 50% 0%, #16283c, #080e17 70%);
+    radial-gradient(120% 100% at 50% 0%, var(--lt-showcase-bg-from), var(--lt-showcase-bg-to) 70%);
   overflow: hidden;
 }
 
@@ -30,7 +30,7 @@
   transform: translate(-50%, -50%);
   opacity: 0.9;
   transition: opacity 0.5s ease;
-  filter: drop-shadow(0 8px 24px rgb(0 0 0 / 0.4));
+  filter: drop-shadow(var(--lt-showcase-poster-shadow));
 }
 
 .brand3d.is-live .viewer canvas { opacity: 1; }
@@ -42,14 +42,9 @@
   right: 12px;
   font-size: 11px;
   letter-spacing: 0.04em;
-  color: rgb(255 255 255 / 0.6);
-  /* Opaque enough to read over either 3D scene, and no `backdrop-filter`:
-   * a fading hint tag is exactly the floating layer the glass rules send to
-   * a solid surface, and while it faded at `opacity < 1` the blur made the
-   * tag a backdrop root inside the card's own glass — two costs for a 6px
-   * frost nobody can see at 11px type. */
-  background: rgb(0 0 0 / 0.55);
-  border: 1px solid rgb(255 255 255 / 0.14);
+  color: var(--lt-showcase-tag-fg);
+  background: var(--lt-showcase-tag-bg);
+  border: 1px solid var(--lt-showcase-tag-border);
   border-radius: 999px;
   padding: 3px 10px;
   pointer-events: none;

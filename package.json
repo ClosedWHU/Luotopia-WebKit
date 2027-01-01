@@ -4,7 +4,10 @@
   "packageManager": "pnpm@10.28.2",
   "scripts": {
     "build": "pnpm -r --if-present run build",
-    "typecheck": "pnpm -r --if-present run typecheck"
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "lint:tokens": "node scripts/lint-tokens.mjs",
+    "check:design": "node scripts/check-design.mjs",
+    "check": "pnpm run lint:tokens && pnpm run check:design"
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.7",

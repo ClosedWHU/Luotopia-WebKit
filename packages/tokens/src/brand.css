@@ -1,8 +1,44 @@
 :root {
-  --lt-blue: #0e4675;
-  --lt-sky: #90caff;
-  --lt-navy: #141b2b;
-  --lt-ice: #e1eff9;
-  --lt-white: #fff;
-  --lt-font: 'Plus Jakarta Sans', MiSans, system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  /* Official Luotopia Brand Anchors (Reference Primitives) */
+  --lt-brand-blue: #005bac;
+  --lt-brand-mountain: #0e4675;
+  --lt-brand-green: #0b674e;
+
+  /* Preserved brand references */
+  --lt-blue: #005bac;
+  --lt-sky: #58a1f6;
+  --lt-navy: #0e1114;
+  --lt-ice: #e5f0fd;
+  --lt-white: #ffffff;
+
+  /* Script-ordered Sans & Facts/Code Monospace stacks */
+  --lt-font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', MiSans, system-ui, -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --lt-font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monospace;
+}
+
+@supports (color: oklch(0.5 0.1 250)) {
+  :root {
+    --lt-brand-blue: oklch(0.4735 0.1487 253.6);
+    --lt-brand-mountain: oklch(0.3858 0.0972 249.3);
+    --lt-brand-green: oklch(0.4580 0.0891 168.2);
+    --lt-blue: var(--lt-brand-blue);
+    --lt-sky: oklch(0.700 0.145 253.6);
+    --lt-navy: oklch(0.175 0.008 253.6);
+    --lt-ice: oklch(0.950 0.022 253.6);
+  }
+}
+
+html[lang='zh-Hant'],
+html[lang^='zh-TW'],
+html[lang^='zh-HK'],
+html[lang^='yue'] {
+  --lt-font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Noto Sans TC', system-ui, -apple-system, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+}
+
+html[lang^='ja'] {
+  --lt-font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Noto Sans JP', system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
+}
+
+html[lang^='ko'] {
+  --lt-font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Noto Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }

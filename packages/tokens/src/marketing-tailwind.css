@@ -269,6 +269,12 @@ html[lang="ko"] {
   box-shadow: var(--lt-shadow-glass-control);
 }
 
+/* Never stack nested backdrop-filter inside an existing glass backdrop root. */
+:is(.glass, .lt-navbar, .lt-mobile-menu) .glass-control {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 /*
  * The filled CTA. Kept as a utility rather than per-component CSS because both
  * DownloadButtons and the FriendLinks dialog render one, and the whole point
@@ -514,22 +520,9 @@ pre::-webkit-scrollbar-corner,
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :root,
-  :root.dark {
-    --lt-glass-content: var(--lt-color-surface);
-    --lt-glass-overlay: var(--lt-color-surface);
-    --lt-glass-control: var(--lt-color-surface);
-    --lt-glass-navbar: var(--lt-color-surface);
-    --lt-glass-sheen: none;
-    --lt-glass-glint: transparent;
-    --lt-glass-edgelight: transparent;
-    --lt-modal-surface: var(--lt-color-surface);
-    /* The two long-form reading surfaces and the inset rows were left out of
-     * this block, so a visitor who asked the OS to reduce transparency still
-     * read the legal documents and every docs article with the aurora showing
-     * through the panel behind the text. */
-    --lt-reading-panel-bg: var(--lt-color-surface);
-    --lt-glass-subtle: var(--lt-color-surface);
+  :is(.glass, .glass-control, .lt-navbar, .lt-mobile-menu) {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 
@@ -575,6 +568,7 @@ pre::-webkit-scrollbar-corner,
 html {
   background-color: var(--lt-color-canvas);
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--lt-header-height, 4.75rem) + env(safe-area-inset-top, 0px) + 1rem);
 
   /*
    * Reserve the scrollbar's width permanently.
@@ -838,5 +832,15 @@ body {
 
   .glass-control {
     backdrop-filter: blur(var(--lt-glass-blur-control)) saturate(var(--lt-glass-saturate));
+  }
+
+  :is(.glass, .lt-navbar, .lt-mobile-menu) .glass-control {
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :is(.glass, .glass-control, .lt-navbar, .lt-mobile-menu) {
+    backdrop-filter: none;
   }
 }

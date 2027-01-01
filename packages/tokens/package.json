@@ -1,6 +1,6 @@
 {
   "name": "@closedwhu/luotopia-tokens",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Independent marketing and product themes for Luotopia",
   "license": "MIT",
   "repository": {
@@ -24,6 +24,7 @@
     "./marketing.css": "./src/marketing.css",
     "./marketing-tailwind.css": "./src/marketing-tailwind.css",
     "./product.css": "./src/product.css",
+    "./product-tailwind.css": "./src/product-tailwind.css",
     "./marketing-navigation.css": "./src/marketing-navigation.css",
     "./marketing-carousel.css": "./src/marketing-carousel.css",
     "./marketing-dialog.css": "./src/marketing-dialog.css",

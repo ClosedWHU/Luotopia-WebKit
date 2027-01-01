@@ -80,21 +80,6 @@
   --lt-color-error: var(--lt-palette-error40);
   --lt-color-error-container: var(--lt-palette-error90);
   --lt-color-on-error-container: #410002;
-  /*
-   * Success and warning, on the same tone map MD3 uses for error (40 / 90 /
-   * 10 in light, 80 / 30 / 90 in dark).
-   *
-   * MD3 ships an `error` role and stops: there is no "it worked" and no "it is
-   * degraded but still answering", which is exactly the vocabulary a status
-   * page is written in. The seeds are Material's green and orange tonal
-   * palettes rather than anything derived from the site's blue — the tertiary
-   * teal was the obvious candidate and was rejected, because it already means
-   * "accent" here and a green uptime bar is a convention worth more than
-   * palette purity. Both tone-40 values land within a point of error40's
-   * luminance (L 0.111 / 0.112 vs 0.110), so the three state colours read as
-   * one family at the same weight against the aurora, and all three clear
-   * 4.5:1 on it at body size.
-   */
   --lt-color-success: var(--lt-palette-success40);
   --lt-color-success-container: var(--lt-palette-success90);
   --lt-color-on-success-container: var(--lt-palette-success10);
@@ -104,15 +89,7 @@
   --lt-color-inverse-surface: var(--lt-palette-neutral20);
   --lt-color-inverse-on-surface: var(--lt-palette-neutral95);
 
-  /*
-   * ── Glass ladder ──
-   * The app keeps two recipes: a high-alpha *frosted* fill for content
-   * surfaces (`kAppGlassAlphaLight` 0.88, so an arbitrary wallpaper cannot
-   * undermine on-surface contrast) and a near-transparent *refractive lens*
-   * for controls (`appGlassStyle(tint: transparent)`). Same split here, with
-   * alphas lowered because our backdrop is a controlled soft gradient rather
-   * than an arbitrary photo — 0.88 would read as flat plastic on the web.
-   */
+  /* ── Glass ladder ── */
   --lt-glass-content: hsl(0 0% 100% / 0.46);
   --lt-glass-overlay: hsl(0 0% 100% / 0.68);
   --lt-glass-control: hsl(0 0% 100% / 0.28);
@@ -120,37 +97,16 @@
   --lt-glass-sheen: linear-gradient(135deg, hsl(0 0% 100% / 0.56), hsl(0 0% 100% / 0.06) 38%, transparent 58%, hsl(194 90% 92% / 0.3));
   --lt-glass-glint: hsl(0 0% 100% / 0.42);
   --lt-glass-caustic: hsl(195 85% 72% / 0.28);
-  /* The lit edge: a wash down from whichever side faces the pointer. Subordinate
-     to the sheen's own 0.56 peak — it is a direction cue, not a second fill. */
   --lt-glass-edgelight: hsl(0 0% 100% / 0.2);
   --lt-glass-optics: inset 1px 1px 1px hsl(0 0% 100% / 0.48), inset -1px -1px 1px var(--lt-glass-caustic), inset 0 -8px 16px -16px var(--lt-glass-rim);
-
-  /*
-   * The navbar gets its own, stricter rung. It is the one surface with body
-   * copy scrolling directly underneath it, and "translucent enough to read the
-   * page through it" is a defect there rather than an effect.
-   *
-   * Sizing: a 14px glyph stroke spread by blur(24px) retains roughly 14/48 of
-   * its contrast; the 0.80 fill then removes 80% of what is left, so the ghost
-   * lands near 4% of full contrast — below the visibility threshold. The
-   * previous 16px/0.72 combination left ~9%, which reads as faint text behind
-   * the bar.
-   */
   --lt-glass-navbar: hsl(0 0% 100% / 0.8);
 
-  /* Optical rim: a lit top edge plus a hairline all round (app borderWidth 0.6). */
   --lt-glass-rim: hsl(0 0% 100% / 0.85);
   --lt-glass-edge: hsl(215 40% 30% / 0.12);
   --lt-glass-divider: hsl(215 40% 30% / 0.09);
 
-  /* Long-form reading panels (legal documents, docs articles) sit far higher
-     on the opacity scale than the glass ladder: dense body text over a
-     drifting aurora loses contrast, so legibility beats effect here — the
-     same tradeoff the app makes with kAppGlassAlphaLight 0.88. */
   --lt-reading-panel-bg: hsl(0 0% 100% / 0.84);
 
-  /* Translucent thumb for the slim scrollbars inside insets (code blocks,
-     other overflow-x content); see "Horizontal scrollers" below. */
   --lt-scrollbar-thumb: hsl(220 15% 40% / 0.3);
   --lt-scrollbar-thumb-hover: hsl(220 15% 40% / 0.48);
 
@@ -159,7 +115,7 @@
   --lt-glass-blur-navbar: 24px;
   --lt-glass-saturate: 160%;
 
-  /* ── Shape: AppDesignLayout.glass() (control 14 / nested 18 / card 28 / group 32) ── */
+  /* ── Shape ── */
   --lt-radius-xs: 4px;
   --lt-radius-sm: 8px;
   --lt-radius-control: 14px;
@@ -186,16 +142,6 @@
     0 2px 6px 0 hsl(215 45% 20% / 0.07),
     0 24px 48px -16px hsl(215 45% 20% / 0.24);
 
-  /*
-   * MD3 elevation rungs 3 and 4, in this file's shadow hue. `StatusPage` floats
-   * its tooltip and snackbar on the inverse surface and reaches for these two;
-   * they were spelled `--lt-shadow-3` / `--lt-shadow-4` with no definition
-   * anywhere, so both layers shipped `box-shadow: none` — an invisible break,
-   * because an undefined custom property inside a shadow list invalidates the
-   * declaration quietly. The `--shadow-*` aliases in global.css's `@theme`
-   * cannot be the source: Tailwind tree-shakes unused theme vars, and no
-   * `shadow-3` utility exists to keep them alive.
-   */
   --lt-shadow-3:
     0 4px 8px 0 hsl(215 45% 20% / 0.14),
     0 1px 3px 0 hsl(215 45% 20% / 0.08);
@@ -203,13 +149,31 @@
     0 6px 12px 0 hsl(215 45% 20% / 0.14),
     0 2px 4px 0 hsl(215 45% 20% / 0.08);
 
-  /*
-   * ── Modal ──
-   * A dialog is not just another glass rung: the page behind it has to stop
-   * competing with foreground text. The scrim owns the blur, so the card can be
-   * a translucent fill without a second backdrop-filter pass sampling an
-   * already-blurred backdrop.
-   */
+  /* ── Carousel & Actions component tokens ── */
+  --lt-shadow-shot:
+    inset 0 0 0 0.6px var(--lt-glass-edge),
+    0 10px 28px -16px hsl(215 45% 18% / 0.4);
+  --lt-shadow-shot-hover:
+    inset 0 0 0 0.6px var(--lt-glass-edge),
+    0 18px 40px -18px hsl(215 55% 18% / 0.52);
+  --lt-shadow-arrow:
+    inset 0 1px 0 0 var(--lt-glass-rim),
+    inset 0 0 0 0.6px var(--lt-glass-edge),
+    0 6px 18px -8px hsl(215 45% 18% / 0.36);
+  --lt-shadow-arrow-hover:
+    inset 0 1px 0 0 var(--lt-glass-rim),
+    inset 0 0 0 0.6px var(--lt-glass-edge),
+    0 10px 26px -10px hsl(215 45% 18% / 0.44);
+  --lt-shadow-action:
+    inset 0 0 0 1px var(--lt-color-primary),
+    0 8px 20px -14px hsl(215 45% 18% / 0.5);
+  --lt-shadow-action-hover:
+    inset 0 0 0 1px var(--lt-color-primary),
+    0 14px 30px -16px hsl(215 45% 18% / 0.55);
+  --lt-shot-loading-bg: hsl(215 25% 12% / 0.08);
+  --lt-shot-spinner-track: rgb(82 90 105 / 0.76);
+
+  /* ── Modal ── */
   --lt-modal-scrim: hsl(220 45% 8% / 0.44);
   --lt-modal-blur: 20px;
   --lt-modal-surface: hsl(0 0% 100% / 0.86);
@@ -218,18 +182,7 @@
     inset 0 0 0 0.6px var(--lt-glass-edge),
     0 32px 64px -24px hsl(220 45% 10% / 0.55);
 
-  /*
-   * Light CTA glass. The base is darkened toward primary20 before taking 12%
-   * transparency, so the aurora can refract without lifting the white label
-   * below AA. The sheen is concentrated away from the text baseline.
-   *
-   * No hand-written fallback for `color-mix()` (Chrome 111+): the build's
-   * Lightning CSS already downlevels it to `var(--lt-btn-filled-base)` /
-   * `var(--lt-color-primary)` outside an `@supports (color: color-mix(...))`
-   * guard, i.e. old engines get a solid primary pill with the same white label.
-   * Verified in the emitted sheet; a literal duplicate here would only be a
-   * second answer to a question the toolchain already settles.
-   */
+  /* ── Filled CTA glass ── */
   --lt-btn-filled-base: color-mix(in oklab, var(--lt-color-primary) 76%, var(--lt-palette-primary20));
   --lt-btn-filled-bg: color-mix(in srgb, var(--lt-btn-filled-base) 93%, transparent);
   --lt-btn-filled-fg: var(--lt-color-on-primary);
@@ -254,27 +207,40 @@
     0 3px 14px -2px hsl(211 90% 38% / 0.32),
     0 24px 44px -18px hsl(211 90% 34% / 0.48);
 
-  /* ── Hero aurora wash (sits over the shader, under the content) ── */
+  /* ── Hero, Aurora, IconPlate & 3D Showcase tokens ── */
   --lt-hero-wash-from: hsl(213 62% 76% / 0.75);
   --lt-hero-wash-to: hsl(213 62% 76% / 0);
+  --lt-hero-glow-cyan: hsl(196 62% 76% / 0.42);
+  --lt-hero-glow-blue: hsl(224 56% 80% / 0.42);
+  --lt-header-wash: hsl(196 60% 78% / 0.34);
 
-  /*
-   * ── Hero title gradient ──
-   *
-   * primary -> tertiary alone does not read as a gradient. Those two tokens
-   * differ by ~18deg of hue at *constant* luminance (measured L 72.9 -> 74.4
-   * across the two glyphs), and the eye needs a lightness ramp to perceive a
-   * transition — a pure hue rotation over ~100px just looks like two flat
-   * colours meeting at a seam.
-   *
-   * NOTE: only tertiary30/40/80/90 exist in the generated palette. Referencing
-   * a nonexistent tone (e.g. tertiary50) makes the whole custom property invalid
-   * at computed-value time -> background-image resolves to none -> with
-   * color:transparent the glyphs vanish entirely.
-   */
+  --lt-aurora-grid-line: hsl(215 45% 42% / 0.075);
+  --lt-aurora-grid-dot: hsl(215 45% 42% / 0.11);
+  --lt-aurora-orb-1: hsl(212 56% 81% / 0.8);
+  --lt-aurora-orb-2: hsl(196 54% 83% / 0.58);
+  --lt-aurora-orb-3: hsl(224 48% 87% / 0.58);
+
+  --lt-plate-bg: hsl(0 0% 100% / 0.12);
+  --lt-plate-border: hsl(0 0% 100% / 0.28);
+  --lt-plate-shadow:
+    inset 0 1px 0 0 hsl(0 0% 100% / 0.5),
+    inset 0 -1px 0 0 rgb(15 23 42 / 0.04),
+    inset 0 0 0 0.6px var(--lt-plate-border),
+    0 2px 8px -2px rgb(15 23 42 / 0.1),
+    0 18px 36px -20px rgb(15 23 42 / 0.18);
+
+  --lt-showcase-bg-from: #16283c;
+  --lt-showcase-bg-to: #080e17;
+  --lt-showcase-tag-bg: rgb(0 0 0 / 0.58);
+  --lt-showcase-tag-fg: rgb(255 255 255 / 0.78);
+  --lt-showcase-tag-border: rgb(255 255 255 / 0.16);
+  --lt-showcase-poster-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+
   --lt-title-gradient-from: var(--lt-palette-primary10);
   --lt-title-gradient-via: var(--lt-palette-primary20);
   --lt-title-gradient-to: var(--lt-palette-tertiary30);
+
+  --lt-header-height: 4.75rem;
 }
 
 :root.dark,
@@ -318,8 +284,6 @@
   --lt-glass-sheen: linear-gradient(135deg, hsl(210 65% 88% / 0.16), hsl(0 0% 100% / 0.02) 38%, transparent 58%, hsl(195 85% 68% / 0.08));
   --lt-glass-glint: hsl(205 90% 90% / 0.12);
   --lt-glass-caustic: hsl(195 85% 72% / 0.16);
-  /* Cool rather than pure white, matching the dark glint's hue: a white wash at
-     any alpha that reads on #12151d also greys the aurora under it. */
   --lt-glass-edgelight: hsl(205 90% 92% / 0.07);
   --lt-glass-optics: inset 1px 1px 1px hsl(0 0% 100% / 0.2), inset -1px -1px 1px var(--lt-glass-caustic), inset 0 -8px 16px -16px var(--lt-glass-rim);
   --lt-glass-navbar: hsl(220 26% 11% / 0.84);
@@ -353,14 +317,35 @@
     0 2px 6px 0 rgb(0 0 0 / 0.35),
     0 24px 48px -16px rgb(0 0 0 / 0.7);
 
-  /* Dark counterparts of the light block's rungs 3 and 4; see it for why they
-   * live here rather than in global.css's tree-shaken `@theme`. */
   --lt-shadow-3:
     0 4px 8px 0 rgb(0 0 0 / 0.35),
     0 1px 3px 0 rgb(0 0 0 / 0.25);
   --lt-shadow-4:
     0 6px 12px 0 rgb(0 0 0 / 0.4),
     0 2px 4px 0 rgb(0 0 0 / 0.3);
+
+  --lt-shadow-shot:
+    inset 0 0 0 0.6px var(--lt-glass-edge),
+    0 10px 28px -16px rgb(0 0 0 / 0.62);
+  --lt-shadow-shot-hover:
+    inset 0 0 0 0.6px var(--lt-glass-edge),
+    0 18px 40px -18px rgb(0 0 0 / 0.74);
+  --lt-shadow-arrow:
+    inset 0 1px 0 0 var(--lt-glass-rim),
+    inset 0 0 0 0.6px var(--lt-glass-edge),
+    0 6px 18px -8px rgb(0 0 0 / 0.58);
+  --lt-shadow-arrow-hover:
+    inset 0 1px 0 0 var(--lt-glass-rim),
+    inset 0 0 0 0.6px var(--lt-glass-edge),
+    0 10px 26px -10px rgb(0 0 0 / 0.68);
+  --lt-shadow-action:
+    inset 0 0 0 1px var(--lt-color-primary),
+    0 8px 20px -14px rgb(0 0 0 / 0.65);
+  --lt-shadow-action-hover:
+    inset 0 0 0 1px var(--lt-color-primary),
+    0 14px 30px -16px rgb(0 0 0 / 0.72);
+  --lt-shot-loading-bg: rgb(0 0 0 / 0.24);
+  --lt-shot-spinner-track: rgb(180 186 196 / 0.65);
 
   --lt-modal-scrim: hsl(220 55% 3% / 0.64);
   --lt-modal-surface: hsl(220 24% 12% / 0.86);
@@ -369,15 +354,6 @@
     inset 0 0 0 0.6px var(--lt-glass-edge),
     0 32px 64px -24px rgb(0 0 0 / 0.72);
 
-  /*
-   * Dark inverts the CTA pairing so it can be glass: primary90 (#cce6ff) at 80%
-   * over the dark aurora measures ~L201, which puts the primary10 label at
-   * 7.1:1 — far more headroom than the solid primary80/primary20 it replaces
-   * (4.2:1, and flat pale blue reads as plastic next to frosted glass).
-   * The spare contrast is what pays for the sheen and the 20% of backdrop the
-   * blur gets to refract. The `color-mix()` degradation is handled by the build
-   * (see the light block above): old engines get primary90 opaque.
-   */
   --lt-btn-filled-bg: color-mix(in oklab, var(--lt-palette-primary90) 80%, transparent);
   --lt-btn-filled-fg: var(--lt-palette-primary10);
   --lt-btn-filled-sheen: linear-gradient(
@@ -401,12 +377,66 @@
 
   --lt-hero-wash-from: hsl(214 52% 26% / 0.45);
   --lt-hero-wash-to: hsl(214 52% 26% / 0);
+  --lt-hero-glow-cyan: hsl(196 52% 28% / 0.34);
+  --lt-hero-glow-blue: hsl(224 48% 30% / 0.34);
+  --lt-header-wash: hsl(196 50% 26% / 0.28);
 
-  /* Same constant-luminance problem in dark: primary80 and tertiary80 measure
-   * L 197 and L 179 — close enough to read as two colours rather than a ramp.
-   * Starting from primary60 gives 138 -> 197 -> 179, and against the darkest
-   * measured dark backdrop all three clear large-text AA at 4.7 / 8.3 / 7.7. */
+  --lt-aurora-grid-line: hsl(215 60% 78% / 0.055);
+  --lt-aurora-grid-dot: hsl(215 60% 78% / 0.08);
+  --lt-aurora-orb-1: hsl(214 58% 32% / 0.8);
+  --lt-aurora-orb-2: hsl(196 52% 28% / 0.62);
+  --lt-aurora-orb-3: hsl(224 46% 26% / 0.62);
+
+  --lt-plate-bg: hsl(220 20% 16% / 0.18);
+  --lt-plate-border: hsl(0 0% 100% / 0.12);
+  --lt-plate-shadow:
+    inset 0 1px 0 0 hsl(0 0% 100% / 0.24),
+    inset 0 -1px 0 0 rgb(0 0 0 / 0.18),
+    inset 0 0 0 0.6px var(--lt-plate-border),
+    0 2px 8px -2px rgb(0 0 0 / 0.24),
+    0 18px 36px -20px rgb(0 0 0 / 0.42);
+
+  --lt-showcase-bg-from: #16283c;
+  --lt-showcase-bg-to: #080e17;
+  --lt-showcase-tag-bg: rgb(0 0 0 / 0.58);
+  --lt-showcase-tag-fg: rgb(255 255 255 / 0.78);
+  --lt-showcase-tag-border: rgb(255 255 255 / 0.16);
+  --lt-showcase-poster-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+
   --lt-title-gradient-from: var(--lt-palette-primary60);
   --lt-title-gradient-via: var(--lt-palette-primary80);
   --lt-title-gradient-to: var(--lt-palette-tertiary80);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --lt-glass-content: var(--lt-color-surface);
+    --lt-glass-overlay: var(--lt-color-surface);
+    --lt-glass-navbar: var(--lt-color-surface);
+    --lt-modal-surface: var(--lt-color-surface);
+    --lt-reading-panel-bg: var(--lt-color-surface);
+    --lt-plate-bg: var(--lt-color-surface);
+    --lt-glass-subtle: #eef2f8;
+    --lt-glass-control: #e5ebf4;
+    --lt-glass-sheen: none;
+    --lt-glass-glint: transparent;
+    --lt-glass-edgelight: transparent;
+    --lt-btn-filled-bg: var(--lt-color-primary);
+  }
+
+  :root.dark,
+  :root[data-theme='dark'] {
+    --lt-glass-content: var(--lt-color-surface);
+    --lt-glass-overlay: var(--lt-color-surface);
+    --lt-glass-navbar: var(--lt-color-surface);
+    --lt-modal-surface: var(--lt-color-surface);
+    --lt-reading-panel-bg: var(--lt-color-surface);
+    --lt-plate-bg: var(--lt-color-surface);
+    --lt-glass-subtle: #1a1e28;
+    --lt-glass-control: #222734;
+    --lt-glass-sheen: none;
+    --lt-glass-glint: transparent;
+    --lt-glass-edgelight: transparent;
+    --lt-btn-filled-bg: var(--lt-palette-primary90);
+  }
 }
