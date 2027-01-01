@@ -50,7 +50,7 @@ export interface SelectOptionProps<T extends string = string> {
   children: ReactNode;
 }
 
-/** Declarative option item for `<Select>` / `<SelectField>` (renders zero native `<option>`). */
+/** Declarative option item for `<Select>` and `<SelectField>`. */
 export function SelectOption<T extends string = string>(_props: SelectOptionProps<T>): ReactElement | null {
   return null;
 }
@@ -60,7 +60,7 @@ export interface SelectGroupProps {
   children: ReactNode;
 }
 
-/** Declarative option group for `<Select>` / `<SelectField>` (renders zero native `<optgroup>`). */
+/** Declarative option group for `<Select>` and `<SelectField>`. */
 export function SelectGroup(_props: SelectGroupProps): ReactElement | null {
   return null;
 }
@@ -582,8 +582,8 @@ export function Combobox<T extends string = string>({
   defaultValue,
   onValueChange,
   placeholder = 'Select…',
-  searchPlaceholder = 'Filter options…',
-  emptyMessage = 'No matching options',
+  searchPlaceholder = 'Search…',
+  emptyMessage = 'No matches',
   clearable = false,
   clearLabel = 'Clear selection',
   disabled,

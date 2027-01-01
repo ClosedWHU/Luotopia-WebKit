@@ -7,6 +7,7 @@
     "typecheck": "pnpm -r --if-present run typecheck",
     "lint:tokens": "node scripts/lint-tokens.mjs",
     "check:design": "node scripts/check-design.mjs",
+    "check:responsive": "node scripts/check-responsive.mjs",
     "check": "pnpm run lint:tokens && pnpm run check:design"
   },
   "devDependencies": {

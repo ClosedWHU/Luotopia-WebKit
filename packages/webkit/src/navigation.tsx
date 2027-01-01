@@ -396,7 +396,7 @@ export function Pagination({
             >
               <path d="M10 3.5 5.5 8l4.5 4.5" />
             </svg>
-            <span>{prevLabel}</span>
+            <span className="lt-pagination-step-label">{prevLabel}</span>
           </>,
           { disabled: safePage <= 1, rel: 'prev', ariaLabel: prevLabel },
         )}
@@ -423,7 +423,7 @@ export function Pagination({
         {renderStep(
           safePage + 1,
           <>
-            <span>{nextLabel}</span>
+            <span className="lt-pagination-step-label">{nextLabel}</span>
             <svg
               className="lt-pagination-chevron"
               aria-hidden="true"

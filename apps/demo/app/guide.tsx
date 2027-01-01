@@ -6,24 +6,24 @@ import { BrandMark, Button, LinkButton, Verbatim, toast } from '@closedwhu/luoto
 import { Preferences } from './examples';
 
 const sections = [
-  ['overview', 'Workbench Bento'],
-  ['setup', 'Setup & RSC'],
-  ['tokens', 'Tokens & type'],
-  ['dataviz', 'Data-Viz & Timeline'],
+  ['overview', 'Overview'],
+  ['setup', 'Installation'],
+  ['tokens', 'Tokens & Typography'],
+  ['dataviz', 'Data Visualization'],
   ['selects', 'Select & Combobox'],
   ['tabs-nav', 'Tabs & Navigation'],
-  ['overlays', 'Menus & Drawer'],
-  ['button', 'Buttons & links'],
+  ['overlays', 'Overlays & Drawer'],
+  ['button', 'Buttons & Links'],
   ['profile', 'Card & Avatar'],
-  ['field', 'TextField & errors'],
-  ['controls', 'Switches & Tags'],
-  ['table', 'DataTable & facts'],
-  ['dialog', 'AlertDialog & Toast'],
-  ['loading', 'Skeleton & Empty'],
-  ['feedback', 'Banners & retry'],
-  ['choices', 'ChoiceMenu (11)'],
-  ['theme', 'Theme & FOUC'],
-  ['language', 'Locale & RTL'],
+  ['field', 'TextField'],
+  ['controls', 'Selection Controls'],
+  ['table', 'DataTable'],
+  ['dialog', 'Dialog & Toast'],
+  ['loading', 'Skeleton & EmptyState'],
+  ['feedback', 'Status & Retry'],
+  ['choices', 'ChoiceMenu'],
+  ['theme', 'Theme'],
+  ['language', 'Language & RTL'],
   ['hooks', 'Hooks'],
 ] as const;
 
@@ -37,9 +37,9 @@ export function DemoHeader({ active }: { active: 'guide' | 'design' }) {
           onContextMenu={(event) => {
             event.preventDefault();
             toast({
-              message: 'Official Luotopia brand tokens & mark rules live in /design/#brand-tokens',
+              message: 'Brand mark usage and color tokens are on the Design Tokens page.',
               tone: 'info',
-              actionLabel: 'Open /design',
+              actionLabel: 'View tokens',
               onAction: () => {
                 window.location.href = '/design/#brand-tokens';
               },
@@ -57,10 +57,12 @@ export function DemoHeader({ active }: { active: 'guide' | 'design' }) {
             variant={active === 'design' ? 'primary' : 'soft'}
             href={active === 'design' ? '/' : '/design/'}
           >
-            <span className="design-nav-label">
-              {active === 'design' ? 'Component docs' : 'Living Style Guide'}
+            <span className="design-nav-full">
+              {active === 'design' ? 'Components' : 'Design Tokens'}
             </span>
-            <Verbatim mono>{active === 'design' ? '/' : '/design'}</Verbatim>
+            <span className="design-nav-short">
+              {active === 'design' ? 'Docs' : 'Tokens'}
+            </span>
           </LinkButton>
           <Preferences />
         </div>
@@ -142,8 +144,8 @@ export function Index() {
       <div id="contents" data-expanded={expanded}>
         {sections.map(([id, label], index) => (
           <div key={id}>
-            {index === 0 && <h2>Architecture</h2>}
-            {index === 3 && <h2>Primitives</h2>}
+            {index === 0 && <h2>Getting Started</h2>}
+            {index === 3 && <h2>Components</h2>}
             {index === 15 && <h2>Preferences</h2>}
             <a
               href={`#${id}`}
@@ -190,7 +192,6 @@ export function Code({
     try {
       await navigator.clipboard.writeText(children);
       setStatus('Copied');
-      toast({ message: `Copied ${language.toUpperCase()} snippet`, tone: 'success', duration: 2400 });
     } catch {
       const selection = window.getSelection();
       if (source.current && selection) {

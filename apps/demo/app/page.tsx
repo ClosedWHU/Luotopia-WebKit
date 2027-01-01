@@ -54,25 +54,23 @@ export default function Page() {
               <div className="workbench-intro">
                 <div className="workbench-meta">
                   <Badge variant="primary" mono>
-                    @closedwhu/luotopia-webkit@0.8.0
+                    @closedwhu/luotopia-webkit@0.8.1
                   </Badge>
-                  <span>React 19 · OKLCH Four-Tier Elevation · Zero Native Popups</span>
+                  <span>React 19 · Astro</span>
                 </div>
-                <h1>Luotopia Design System &amp; Data-Viz Workbench</h1>
+                <h1>Luotopia WebKit</h1>
                 <p className="lead">
-                  Calibrated campus workspace primitives, top-layer accessible overlays, and zero-dependency
-                  SVG data visualization components built for Wuhan University web applications.
+                  React 19 UI components, SVG charts, and OKLCH design tokens for Wuhan University
+                  web applications.
                 </p>
               </div>
               <nav className="links" aria-label="Quick links">
-                <LinkButton href="/design/">
-                  Living Style Guide (<Verbatim mono>/design</Verbatim>)
-                </LinkButton>
+                <LinkButton href="/design/">Design Tokens</LinkButton>
                 <LinkButton variant="soft" href="#setup">
-                  Setup &amp; RSC
+                  Installation
                 </LinkButton>
                 <LinkButton variant="subtle" href="/marketing/">
-                  Astro Marketing Demo
+                  Marketing Surfaces
                 </LinkButton>
               </nav>
             </div>
@@ -80,15 +78,12 @@ export default function Page() {
           </section>
 
           <section id="setup" tabIndex={-1}>
-            <h2>Setup, RSC Boundaries &amp; Cross-Subdomain Sync</h2>
+            <h2>Installation &amp; Setup</h2>
             <p>
-              Pure presentational primitives and SVG data-viz components (<code>BrandMark</code>,{' '}
-              <code>Surface</code>, <code>Button</code>, <code>Card</code>, <code>Badge</code>,{' '}
-              <code>StatusBanner</code>, <code>DataTable</code>, <code>Skeleton</code>,{' '}
-              <code>EmptyState</code>, <code>ScoreHero</code>, <code>RadarChart</code>,{' '}
-              <code>DimensionBar</code>, <code>DistributionBars</code>, <code>Timeline</code>,{' '}
-              <code>ThemeScript</code>) execute cleanly in React Server Components without{' '}
-              <code>&apos;use client&apos;</code> serialization overhead.
+              Import the stylesheet once at the application root and wrap pages with{' '}
+              <code>ThemeProvider</code>, <code>LocaleProvider</code>, and <code>Toaster</code>.
+              Presentational primitives and charts run in React Server Components; stateful controls
+              include <code>&apos;use client&apos;</code>.
             </p>
             <Code language="shell">pnpm add @closedwhu/luotopia-webkit @closedwhu/luotopia-tokens</Code>
             <Code>{`import '@closedwhu/luotopia-webkit/styles.css';
@@ -116,17 +111,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </section>
 
           <section id="tokens" tabIndex={-1}>
-            <h2>Four-Tier OKLCH Elevation &amp; Workspace Typography</h2>
+            <h2>Color Tokens &amp; Typography</h2>
             <p>
-              Light mode lifts pure white <code>--lt-surface</code> cards cleanly off mineral cool-slate{' '}
-              <code>--lt-canvas</code>, while dark mode steps strictly across{' '}
-              <code>
-                --lt-surface-inset → --lt-canvas → --lt-surface → --lt-surface-subtle →
-                --lt-surface-raised
-              </code>{' '}
-              with optical hairline borders and crisp <code>3.1:1–3.35:1</code>{' '}
-              <code>--lt-input</code> boundaries. Visit <a href="/design/">/design</a> for live WCAG
-              contrast ratios and scoped theme containers.
+              Semantic surface, text, border, and status tokens adapt automatically between light
+              and dark themes. See <a href="/design/">Design Tokens</a> for the 12-step neutral
+              scale and live WCAG contrast ratios.
             </p>
             <div className="palette">
               {SWATCH_TOKENS.map((name) => (
@@ -142,15 +131,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="type-sheet">
               <div>
                 <span className="type-h1">珞珈校园工作台 · Campus Workspace</span>
-                <small>24px / 32px · 600 cap</small>
+                <small>24px / 32px · 600</small>
               </div>
               <div>
                 <span className="type-h2">选课评价与四维雷达 · Evaluation Analytics</span>
-                <small>18px / 26px · 600 cap</small>
+                <small>18px / 26px · 600</small>
               </div>
               <div>
                 <span className="type-body">
-                  All UI font weights cap at 600 so multi-stroke CJK characters remain sharp at 14px–15px.
+                  武汉大学计算机学院 2026 秋季学期课程评价与选课参考 · Bilingual body copy at 14px.
                 </span>
                 <small>14px / 22px · 400</small>
               </div>
@@ -164,31 +153,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </section>
 
           <section id="dataviz" tabIndex={-1}>
-            <h2>Data-Viz Primitives, MediaGrid &amp; Lightbox</h2>
-            <p>
-              Render multi-axis course radars, half-star ratings, grade interval histograms, session
-              timelines, and keyboard-navigable photo lightboxes with zero third-party chart bundles.
-            </p>
+            <h2>Data Visualization &amp; MediaGrid</h2>
             <DataVizShowcase />
           </section>
 
           <section id="selects" tabIndex={-1}>
-            <h2>Custom Select &amp; Searchable Combobox (Zero Native &lt;select&gt;)</h2>
+            <h2>Select &amp; Combobox</h2>
             <p>
-              Top-layer portaled listboxes automatically flip on viewport collision, reserve 12px end
-              padding around a rotating 16px vector chevron, and support grouped options, descriptions,
-              and keyboard typeahead.
+              Use <code>Select</code> for fixed option lists and <code>Combobox</code> when users
+              need keyword filtering across larger catalogs.
             </p>
             <SelectAndComboboxDemo />
           </section>
 
           <section id="tabs-nav" tabIndex={-1}>
-            <h2>Tabs (Pill &amp; Line), Pagination, Breadcrumbs &amp; Accordion</h2>
+            <h2>Tabs, Pagination, Breadcrumbs &amp; Accordion</h2>
             <p>
-              Use <code>variant=&quot;pill&quot;</code> for local view/chart switches and{' '}
-              <code>variant=&quot;line&quot;</code> for section navigation, paired with accessible{' '}
-              <code>Pagination</code>, RTL-aware <code>Breadcrumbs</code>, and zero-<code>&lt;details&gt;</code>{' '}
-              <code>Accordion</code> disclosures.
+              Use <code>variant=&quot;pill&quot;</code> for local view switches and{' '}
+              <code>variant=&quot;line&quot;</code> for content sections.
             </p>
             <TabsAndNavigationDemo />
           </section>
@@ -196,76 +178,65 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <section id="overlays" tabIndex={-1}>
             <h2>DropdownMenu, Popover, Tooltip, Collapsible &amp; Drawer</h2>
             <p>
-              Consecutive hover triggers share a warm-handoff timer on <code>Tooltip</code>, while{' '}
-              <code>Drawer</code> slides over a <code>blur(8px)</code> backdrop with focus restoration.
+              Use <code>DropdownMenu</code> for action lists, <code>Popover</code> for inline
+              settings, <code>Tooltip</code> for icon hints, and <code>Drawer</code> for side detail
+              panels.
             </p>
             <OverlaysDemo />
           </section>
 
           <section id="button" tabIndex={-1}>
-            <h2>Button, LinkButton &amp; IconButton (Constant-Width Busy State)</h2>
+            <h2>Button, LinkButton &amp; IconButton</h2>
             <p>
-              <code>Button</code> and <code>IconButton</code> share flush <code>32px / 36px / 44px</code>{' '}
-              control heights and center their <code>busy</code> loading spinner in an overlay without
-              shifting button width.
+              Use <code>Button</code> for actions, <code>LinkButton</code> for navigation links, and{' '}
+              <code>IconButton</code> (requires <code>aria-label</code>) for icon-only actions.
             </p>
             <Buttons />
           </section>
 
           <section id="profile" tabIndex={-1}>
-            <h2>Compound Card, Avatar, AvatarGroup &amp; Badge</h2>
-            <p>
-              Compose <code>CardHeader</code>, <code>CardTitle</code>, <code>CardDescription</code>,{' '}
-              <code>CardAction</code>, <code>CardContent</code>, and <code>CardFooter</code> on an
-              opaque <code>12px</code> surface.
-            </p>
+            <h2>Card, Avatar, AvatarGroup &amp; Badge</h2>
             <Profile />
           </section>
 
           <section id="field" tabIndex={-1}>
-            <h2>TextField &amp; Actionable Validation</h2>
+            <h2>TextField &amp; Validation</h2>
             <p>
-              Clear the input or exceed 28 characters to inspect multi-channel error feedback (
-              <code>role=&quot;alert&quot;</code> + semantic icon + recovery guidance).
+              Clear the input or enter more than 28 characters to preview validation errors.
             </p>
             <FieldDemo />
           </section>
 
           <section id="controls" tabIndex={-1}>
-            <h2>Switch, RadioGroup, Custom Checkbox, TagInput &amp; SegmentedControl</h2>
-            <p>
-              Every selection control resets browser native appearance in favor of crisp vector marks
-              and roving WAI-ARIA keyboard navigation.
-            </p>
+            <h2>Switch, RadioGroup, Checkbox, TagInput &amp; SegmentedControl</h2>
             <FormControls />
           </section>
 
           <section id="table" tabIndex={-1}>
             <h2>DataTable, Verbatim &amp; Kbd</h2>
             <p>
-              Outer rounded container clips horizontal scrollbars cleanly, numeric columns enforce{' '}
-              <code>tabular-nums</code>, and <code>Verbatim</code> protects identifiers from machine
-              translation.
+              Pass <code>numeric</code> on number cells for tabular alignment, and wrap paths or
+              identifiers in <code>Verbatim</code> to skip browser translation.
             </p>
             <DataTableDemo />
           </section>
 
           <section id="dialog" tabIndex={-1}>
-            <h2>Dialog, AlertDialog &amp; Top-Layer Toaster</h2>
+            <h2>Dialog, AlertDialog &amp; Toaster</h2>
             <p>
-              <code>html &#123; scrollbar-gutter: stable &#125;</code> prevents 15px horizontal layout
-              shifts when modal dialogs lock page scroll, and root <code>Toaster</code> stays promoted
-              above newly opened dialogs without stealing keyboard focus.
+              Use <code>Dialog</code> for modal forms, <code>AlertDialog</code> for destructive
+              confirmations, and <code>toast()</code> for transient notifications with optional undo
+              actions.
             </p>
             <Dialogs />
           </section>
 
           <section id="loading" tabIndex={-1}>
-            <h2>Composable Skeleton System &amp; Wireframe-Free EmptyState</h2>
+            <h2>Skeleton, LoadingIndicator &amp; EmptyState</h2>
             <p>
-              <code>Skeleton</code> honors <code>rows</code> and <code>columns</code> across all five
-              variants with <code>media=&quot;none&quot;</code> by default, and <code>EmptyState</code>{' '}
-              replaces dashed placeholder wireframes with a calm dual-tone medallion tray.
+              Match <code>Skeleton</code> variants (<code>list</code>, <code>card</code>,{' '}
+              <code>detail</code>, <code>table</code>, <code>form</code>) to the incoming layout,
+              and use <code>EmptyState</code> when a view has no items yet.
             </p>
             <Loading />
           </section>
@@ -273,17 +244,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <section id="feedback" tabIndex={-1}>
             <h2>StatusBanner, Feedback &amp; RetryNotice</h2>
             <p>
-              Pair persistent <code>StatusBanner</code> notices for moderation or account alerts with
-              actionable <code>RetryNotice</code> recovery buttons.
+              Use <code>StatusBanner</code> for section notices, <code>Feedback</code> for inline
+              status changes, and <code>RetryNotice</code> for failed requests.
             </p>
             <Retry />
           </section>
 
           <section id="choices" tabIndex={-1}>
-            <h2>ChoiceMenu (11 Locales + Viewport Collision Flip)</h2>
+            <h2>ChoiceMenu</h2>
             <p>
-              Elastic menu sizing prevents truncation across Russian, Spanish, Vietnamese, and CJK,
-              keeps open while dragging scrollbars, and mirrors automatically in Arabic RTL.
+              Single-select menu for toolbar preferences; renders an anchored popover on desktop and
+              a modal dialog on narrow screens.
             </p>
             <div className="stage">
               <Preferences />
@@ -291,30 +262,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </section>
 
           <section id="theme" tabIndex={-1}>
-            <h2>ThemeProvider &amp; Zero-Native ThemeSelector</h2>
+            <h2>ThemeProvider &amp; ThemeSelector</h2>
             <p>
-              Synchronizes <code>auto | light | dark</code> across <code>localStorage</code> and
-              cross-subdomain cookies with zero first-frame hydration flash.
+              Persists system, light, and dark theme preferences across <code>localStorage</code>{' '}
+              and shared subdomain cookies.
             </p>
             <ThemeSample />
           </section>
 
           <section id="language" tabIndex={-1}>
-            <h2>LocaleProvider, LanguageSelector &amp; RTL Direction</h2>
+            <h2>LocaleProvider &amp; LanguageSelector</h2>
             <p>
-              Switch to <strong>العربية (RTL)</strong> to verify automatic{' '}
-              <code>dir=&quot;rtl&quot;</code> mirroring across tabs, switches, breadcrumbs, and drawers.
+              Select <strong>العربية (RTL)</strong> to preview right-to-left layout mirroring.
             </p>
             <Language />
           </section>
 
           <section id="hooks" tabIndex={-1}>
             <h2>Hooks</h2>
-            <h3>usePreference, useDialog &amp; useFloatingPosition</h3>
             <p>
-              Synchronize validated preferences with <code>useSyncExternalStore</code>, trap modal focus
-              with <code>useDialog</code>, and anchor collision-aware popovers with{' '}
-              <code>useFloatingPosition</code>.
+              <code>usePreference</code> persists storage and cookie settings,{' '}
+              <code>useDialog</code> manages modal <code>&lt;dialog&gt;</code> focus, and{' '}
+              <code>useFloatingPosition</code> anchors popovers within the viewport.
             </p>
             <Density />
           </section>
@@ -324,7 +293,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Verbatim>Luotopia WebKit</Verbatim> · MIT
             </span>
             <div className="row">
-              <a href="/design/">Living Style Guide (/design)</a>
+              <a href="/design/">Design Tokens</a>
               <a href="#overview">Back to top</a>
             </div>
           </footer>

@@ -3,16 +3,16 @@ import { DemoHeader } from '../guide';
 import { LivingStyleGuide } from './inspector';
 
 export const metadata: Metadata = {
-  title: 'Living Style Guide (/design) · Luotopia WebKit',
+  title: 'Design Tokens & Contrast · Luotopia WebKit',
   description:
-    'Live computed WCAG 2.2 AA/AAA contrast verification, OKLCH 12-step Luojia Slate scale, and high-density campus workspace compositions.',
+    'OKLCH color scales, live WCAG 2.2 contrast ratios, brand mark specimens, and workspace compositions for Luotopia WebKit.',
 };
 
 export default function DesignPage() {
   return (
     <>
       <a className="skip" href="#design-main">
-        Skip to style guide
+        Skip to main content
       </a>
       <DemoHeader active="design" />
       <LivingStyleGuide />

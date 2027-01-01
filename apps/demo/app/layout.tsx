@@ -7,9 +7,9 @@ import { DemoLocale } from './examples';
 import './guide.css';
 
 export const metadata: Metadata = {
-  title: 'Luotopia WebKit — Workspace Primitives & Living Style Guide',
+  title: 'Luotopia WebKit · React Components & Design Tokens',
   description:
-    'Calibrated OKLCH tokens, React 19 accessible workspace primitives, 10+ locale resilience, and live WCAG contrast verification.',
+    'React 19 UI components, SVG data visualization, Astro marketing surfaces, and OKLCH design tokens for Luotopia web applications.',
 };
 
 export default function Layout({ children }: { children: ReactNode }) {

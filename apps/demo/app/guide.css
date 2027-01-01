@@ -103,6 +103,9 @@ main:focus {
   gap: 6px;
   min-width: 0;
 }
+.design-nav-short {
+  display: none;
+}
 
 /* ── Two-Column Documentation & Style Guide Layout ── */
 .layout {
@@ -205,6 +208,9 @@ main section > p {
   margin: 10px 0 20px;
   text-wrap: pretty;
 }
+main section > h2 + :not(p) {
+  margin-top: 16px;
+}
 main section > :last-child {
   margin-bottom: 0;
 }
@@ -221,12 +227,15 @@ main section > :last-child {
 .workbench-intro {
   display: grid;
   gap: 8px;
+  min-width: 0;
   max-width: 64ch;
 }
 .workbench-meta {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 10px;
+  min-width: 0;
   font-family: var(--lt-font-mono);
   font-size: 0.75rem;
   color: var(--lt-muted);
@@ -242,7 +251,7 @@ main section > :last-child {
 
 .bento-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
   gap: 16px;
   align-items: start;
 }
@@ -251,19 +260,20 @@ main section > :last-child {
 }
 .bento-split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 336px), 1fr));
   gap: 20px;
   align-items: start;
 }
 .bento-stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   min-width: 0;
 }
 
 .stat-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr));
   gap: 12px;
 }
 
@@ -273,6 +283,8 @@ main section > :last-child {
   align-items: center;
   gap: 10px 12px;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
 }
 
 code,
@@ -340,7 +352,7 @@ p code {
 /* ── Swatches, Type Scale & Concentric Interactive Stages ── */
 .palette {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
   gap: 12px;
 }
 .palette-chip {
@@ -411,7 +423,9 @@ p code {
 
 .stage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
+  min-width: 0;
   padding: 20px;
   border: 1px solid var(--lt-border);
   border-radius: var(--lt-radius-lg);
@@ -420,11 +434,14 @@ p code {
 }
 .stage-narrow {
   width: min(100%, 480px);
+  min-width: 0;
   margin-inline: auto;
 }
 .form-controls {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+  min-width: 0;
   background-color: var(--lt-surface);
   color: var(--lt-surface-foreground);
   padding: 16px;
@@ -509,14 +526,15 @@ p code {
 
 .brand-specimen-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 12px;
 }
 .brand-specimen-box {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
   padding: 16px 18px;
   border-radius: var(--lt-radius-lg);
   border: 1px solid var(--lt-border);
@@ -531,7 +549,7 @@ p code {
 
 .slate-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(152px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   gap: 8px;
 }
 .slate-step {
@@ -562,7 +580,7 @@ p code {
 
 .contrast-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(248px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 1fr));
   gap: 12px;
 }
 .contrast-card {
@@ -594,7 +612,7 @@ p code {
 
 .cat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(196px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 196px), 1fr));
   gap: 10px;
 }
 .cat-pill {
@@ -611,7 +629,7 @@ p code {
 
 .workspace-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
   gap: 16px;
   align-items: start;
 }
@@ -633,9 +651,10 @@ p code {
 }
 .kv-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
   font-size: 0.8125rem;
 }
 .kv-row span:first-child {
@@ -644,6 +663,7 @@ p code {
 
 footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
@@ -652,11 +672,11 @@ footer {
   font-size: 0.8125rem;
 }
 
-@media (max-width: 960px) {
-  .bento-grid,
-  .bento-split,
-  .workspace-grid {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 640px) {
+  .type-sheet > div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
 }
 
@@ -731,11 +751,37 @@ footer {
 }
 
 @media (max-width: 560px) {
-  .mast .language-name,
-  .mast .design-nav-label {
+  .mast .language-name {
     display: none;
   }
   .stage {
     padding: 14px;
+  }
+}
+
+@media (max-width: 440px) {
+  .wrap {
+    width: calc(100% - 24px);
+  }
+  .mast .wrap {
+    gap: 8px;
+  }
+  .brand-link {
+    gap: 8px;
+    padding: 4px 2px;
+    font-size: 0.875rem;
+  }
+  .mast-actions,
+  .preferences {
+    gap: 4px;
+  }
+  .design-nav-full {
+    display: none;
+  }
+  .design-nav-short {
+    display: inline;
+  }
+  .stage {
+    padding: 12px;
   }
 }

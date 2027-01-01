@@ -11,7 +11,7 @@ import FeatureCard from '@closedwhu/luotopia-webkit/marketing/FeatureCard.astro'
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <title>Marketing · Luotopia WebKit Demo</title>
+  <title>Marketing Surfaces · Luotopia WebKit</title>
   <script is:inline>
     (() => {
       try {
@@ -26,22 +26,22 @@ import FeatureCard from '@closedwhu/luotopia-webkit/marketing/FeatureCard.astro'
   <AuroraBackground />
   <header class="absolute top-4 inset-x-4 z-10 mx-auto max-w-content glass flex items-center justify-between rounded-card px-5 py-3">
     <div class="flex items-center gap-4">
-      <a class="text-title-medium text-primary hover:underline underline-offset-4" href="/">WebKit Demo</a>
-      <a class="text-label-large text-on-surface-variant hover:text-primary no-underline" href="/design/">/design</a>
+      <a class="text-title-medium text-primary hover:underline underline-offset-4" href="/">Luotopia WebKit</a>
+      <a class="text-label-large text-on-surface-variant hover:text-primary no-underline" href="/design/">Design Tokens</a>
     </div>
     <button type="button" class="state-layer lt-inset-raised rounded-full px-4 py-2 text-label-large cursor-pointer border-0" aria-pressed="false" data-theme-toggle>Dark mode</button>
   </header>
   <main class="relative">
-    <Hero heroWords={['WebKit']} tail="Marketing" href="#surfaces" scrollHint="Explore surfaces">
-      <Fragment slot="subtitle">Aurora backgrounds and refractive glass surfaces for Astro, isolated from product workspaces.</Fragment>
+    <Hero heroWords={['WebKit']} tail="Marketing" href="#surfaces" scrollHint="View surfaces">
+      <Fragment slot="subtitle">Aurora backgrounds and glass surface components for Astro marketing pages, with zero React runtime.</Fragment>
       <Actions primaryHref="#surfaces" secondaryHref="/design/" variant="hero">
-        <Fragment slot="primary">Explore surfaces</Fragment>
-        <Fragment slot="secondary">Living Style Guide</Fragment>
+        <Fragment slot="primary">View surfaces</Fragment>
+        <Fragment slot="secondary">Design Tokens</Fragment>
       </Actions>
     </Hero>
     <section id="surfaces" tabindex="-1" aria-label="Surfaces" class="mx-auto max-w-content px-4 py-24 grid gap-5 sm:grid-cols-2">
-      <FeatureCard title="Scene Light" description="Move a pointer across glass panels to observe local specular glints without stacking nested blur layers."><span slot="icon" aria-hidden="true">◇</span></FeatureCard>
-      <FeatureCard title="Dark-Calibrated Aurora" description="Toggle light and dark appearance or enable OS Reduce Transparency to verify deterministic solid fallbacks."><span slot="icon" aria-hidden="true">◐</span></FeatureCard>
+      <FeatureCard title="Scene Light" description="Tracks pointer position across glass cards to render directional edge highlights."><span slot="icon" aria-hidden="true">◇</span></FeatureCard>
+      <FeatureCard title="Light, Dark & Reduced Transparency" description="Adapts aurora contrast across light and dark themes, falling back to opaque surfaces when Reduce Transparency is enabled."><span slot="icon" aria-hidden="true">◐</span></FeatureCard>
     </section>
   </main>
   <script>
@@ -50,7 +50,6 @@ import FeatureCard from '@closedwhu/luotopia-webkit/marketing/FeatureCard.astro'
     const root = document.documentElement;
     function syncLabel(isDark: boolean) {
       toggle.setAttribute('aria-pressed', String(isDark));
-      toggle.textContent = isDark ? 'Light mode' : 'Dark mode';
     }
     syncLabel(root.classList.contains('dark'));
     toggle.addEventListener('click', () => {

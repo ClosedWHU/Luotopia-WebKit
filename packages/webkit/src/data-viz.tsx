@@ -314,28 +314,51 @@ export interface RadarChartProps extends ComponentProps<'div'> {
   showValues?: boolean;
 }
 
+function estimateRadarLabelPx(text: string): number {
+  let units = 0;
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    units += code > 0x2e7f ? 1.05 : ch === ' ' || ch === '·' ? 0.44 : 0.64;
+  }
+  return units * 12;
+}
+
 export function RadarChart({
   axes,
   size = 240,
   levels = 4,
   showValues = true,
-  'aria-label': ariaLabel = 'Multi-dimensional radar chart',
+  'aria-label': ariaLabel = 'Radar chart',
   className,
   ...props
 }: RadarChartProps) {
   const count = axes.length;
   if (count < 3) return null;
 
-  const padX = 64;
-  const padY = 38;
-  const radius = Math.max(44, (size - padY * 2) / 2);
+  const angleFor = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / count;
+  const maxSideLabelPx = axes.reduce((maxPx, axis, i) => {
+    const cos = Math.cos(angleFor(i));
+    if (Math.abs(cos) < 0.25) return maxPx;
+    return Math.max(maxPx, estimateRadarLabelPx(axis.label));
+  }, 0);
+  const maxCenterHalfPx = axes.reduce((maxHalf, axis, i) => {
+    const cos = Math.cos(angleFor(i));
+    if (Math.abs(cos) >= 0.25) return maxHalf;
+    const formatted = axis.displayValue ?? axis.value.toFixed(1);
+    const full = estimateRadarLabelPx(axis.label) + (showValues ? estimateRadarLabelPx(formatted) + 10 : 0);
+    return Math.max(maxHalf, full / 2);
+  }, 0);
+
+  const padY = 42;
+  const radius = Math.max(46, (size - padY * 2) / 2);
+  const sidePad = Math.max(108, Math.ceil(maxSideLabelPx + 28));
+  const padX = Math.max(sidePad, Math.ceil(maxCenterHalfPx - radius + 16));
   const vbWidth = radius * 2 + padX * 2;
   const vbHeight = radius * 2 + padY * 2;
   const cxPt = vbWidth / 2;
   const cyPt = vbHeight / 2;
   const ringCount = Math.max(2, Math.min(6, levels));
 
-  const angleFor = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / count;
   const pointAt = (i: number, r: number) => {
     const theta = angleFor(i);
     return [cxPt + r * Math.cos(theta), cyPt + r * Math.sin(theta)] as const;
@@ -415,9 +438,10 @@ export function RadarChart({
           const theta = angleFor(i);
           const cos = Math.cos(theta);
           const sin = Math.sin(theta);
-          const [lx, ly] = pointAt(i, radius + 16);
-          const anchor = Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end';
-          const dyOffset = sin < -0.55 ? -4 : sin > 0.55 ? 8 : 3;
+          const isCenter = Math.abs(cos) < 0.25;
+          const [lx, ly] = pointAt(i, radius + (isCenter ? 15 : 13));
+          const anchor = isCenter ? 'middle' : cos > 0 ? 'start' : 'end';
+          const dyOffset = sin < -0.55 ? -4 : sin > 0.55 ? 8 : showValues ? -3 : 3;
           return (
             <text
               key={i}
@@ -427,11 +451,16 @@ export function RadarChart({
               className="lt-radar-label"
             >
               <tspan>{pt.axis.label}</tspan>
-              {showValues && (
-                <tspan className="lt-radar-score" dx="4">
-                  {pt.formatted}
-                </tspan>
-              )}
+              {showValues &&
+                (isCenter ? (
+                  <tspan className="lt-radar-score" dx="4">
+                    {pt.formatted}
+                  </tspan>
+                ) : (
+                  <tspan className="lt-radar-score" x={lx} dy="1.28em">
+                    {pt.formatted}
+                  </tspan>
+                ))}
             </text>
           );
         })}

@@ -134,7 +134,7 @@ const STAR_DISTRIBUTION = [
 
 const CAMPUS_SECTORS: readonly SelectItemOrGroup<string>[] = [
   {
-    label: 'Main Campus Sectors',
+    label: 'Main Campus',
     options: [
       {
         value: 'liberal-arts',
@@ -225,7 +225,7 @@ export function WorkbenchBento() {
               <Verbatim mono>CS3021</Verbatim> · Operating Systems (操作系统)
             </CardTitle>
             <CardDescription>
-              School of Computer Science · 3.5 credits · Verified enrollment metrics
+              School of Computer Science · 3.5 credits · 2026 Autumn
             </CardDescription>
           </div>
           <CardAction>
@@ -261,21 +261,18 @@ export function WorkbenchBento() {
         </CardContent>
       </Card>
 
-      {/* Card 2: Zero-Native Controls & Interactive Workbench */}
+      {/* Card 2: Interactive Course Evaluation Form */}
       <Card>
         <CardHeader>
           <div>
-            <CardTitle>Zero-Native Interactive Controls</CardTitle>
-            <CardDescription>
-              Top-layer portaled listbox, searchable combobox, line tabs, and keyboard rating.
-            </CardDescription>
+            <CardTitle>Course Evaluation</CardTitle>
           </div>
           <CardAction>
-            <Tooltip content="Inspect full field specifications">
+            <Tooltip content="View Lab 04 details">
               <IconButton
                 size="sm"
                 variant="soft"
-                aria-label="Open drawer inspector"
+                aria-label="View Lab 04 details"
                 onClick={() => setDrawerOpen(true)}
               >
                 <svg
@@ -296,11 +293,9 @@ export function WorkbenchBento() {
         </CardHeader>
         <CardContent>
           <Tabs value={controlTab} onValueChange={setControlTab} variant="line">
-            <TabsList aria-label="Control categories">
-              <TabsTrigger value="course" badge={4}>
-                Evaluation Form
-              </TabsTrigger>
-              <TabsTrigger value="filters">Filters &amp; Prefs</TabsTrigger>
+            <TabsList aria-label="Evaluation panel">
+              <TabsTrigger value="course">Submit Review</TabsTrigger>
+              <TabsTrigger value="filters">Filters &amp; Alerts</TabsTrigger>
             </TabsList>
             <TabsContent value="course">
               <div className="bento-stack">
@@ -309,10 +304,10 @@ export function WorkbenchBento() {
                   value={selectedCourse}
                   onValueChange={setSelectedCourse}
                   options={COURSE_CATALOG_OPTIONS}
-                  searchPlaceholder="Search by course code or Chinese title…"
+                  searchPlaceholder="Search course code or title…"
                 />
                 <SelectField
-                  label="Campus sector"
+                  label="Campus"
                   value={campus}
                   onValueChange={setCampus}
                   options={CAMPUS_SECTORS}
@@ -359,11 +354,7 @@ export function WorkbenchBento() {
       <Card className="bento-wide">
         <CardHeader>
           <div>
-            <CardTitle>Week 7 Teaching Schedule &amp; Space Telemetry</CardTitle>
-            <CardDescription>
-              Structured <Verbatim mono>Timeline</Verbatim> highlights the active upcoming session
-              without raw ISO timestamp clutter.
-            </CardDescription>
+            <CardTitle>Week 7 Teaching Schedule</CardTitle>
           </div>
           <CardAction>
             <div className="row">
@@ -544,7 +535,7 @@ export function DataVizShowcase() {
         </Surface>
 
         <Surface className="bento-stack">
-          <strong>MediaGrid + Keyboard ImageLightbox</strong>
+          <strong>Campus Dining &amp; Lab Photos</strong>
           <MediaGrid
             items={[
               {
@@ -579,25 +570,24 @@ export function SelectAndComboboxDemo() {
       <div className="stage">
         <FormRow columns={2}>
           <SelectField
-            label="Campus dining sector"
+            label="Campus"
             value={sector}
             onValueChange={setSector}
             options={CAMPUS_SECTORS}
-            hint="12px inset end-padding around a rotating 16px vector chevron."
           />
           <ComboboxField
-            label="Course lookup (typeahead filter)"
+            label="Course lookup"
             value={course}
             onValueChange={setCourse}
             options={COURSE_CATALOG_OPTIONS}
             clearable
-            hint="Filters by course code, English title, or CJK keywords."
+            hint="Search by course code, title, or abbreviation."
           />
         </FormRow>
       </div>
       <Code>{`import { ComboboxField, SelectField } from '@closedwhu/luotopia-webkit';
 
-<SelectField label="Campus sector" value={sector} onValueChange={setSector} options={CAMPUS_SECTORS} />
+<SelectField label="Campus" value={sector} onValueChange={setSector} options={CAMPUS_SECTORS} />
 <ComboboxField label="Course lookup" value={course} onValueChange={setCourse} options={COURSES} clearable />`}</Code>
     </>
   );
@@ -628,8 +618,8 @@ export function TabsAndNavigationDemo() {
           </TabsList>
           <TabsContent value="posts">
             <p style={{ margin: 0, color: 'var(--lt-muted)' }}>
-              Line tabs render crisp ink typography with a 2px bottom indicator bar — never bare
-              underlined terminal links.
+              18 active threads covering Lab 04 copy-on-write page faults, RISC-V GDB setup, and
+              midterm review notes.
             </p>
           </TabsContent>
           <TabsContent value="sessions">
@@ -655,21 +645,18 @@ export function TabsAndNavigationDemo() {
 
       <Accordion type="single" defaultValue="faq-1" collapsible>
         <AccordionItem value="faq-1">
-          <AccordionTrigger>
-            Why are native &lt;select&gt; and &lt;details&gt; banned in product UI?
-          </AccordionTrigger>
+          <AccordionTrigger>How are xv6 lab submissions graded?</AccordionTrigger>
           <AccordionContent>
-            Native OS select popups ignore OKLCH design tokens, misalign right-edge arrows under
-            custom borders, and cannot support search filtering, prefix icons, or descriptions.
+            Push your branch before Friday 23:59 CST. The grading runner executes{' '}
+            <Verbatim mono>qemu-system-riscv64</Verbatim> unit tests and posts score breakdowns
+            within two minutes.
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="faq-2">
-          <AccordionTrigger>
-            How do portaled overlays behave inside modal &lt;dialog&gt; layers?
-          </AccordionTrigger>
+          <AccordionTrigger>Can I sync classroom changes to my phone calendar?</AccordionTrigger>
           <AccordionContent>
-            Overlays mount inside the enclosing open modal dialog and promote via the browser Top
-            Layer Popover API, avoiding modal inertness traps and overflow clipping simultaneously.
+            Copy your read-only feed URL from the iCal Subscription tab into Apple Calendar,
+            Outlook, or Google Calendar.
           </AccordionContent>
         </AccordionItem>
       </Accordion>
@@ -735,12 +722,12 @@ export function OverlaysDemo() {
           </PopoverContent>
         </Popover>
 
-        <Tooltip content="Slide-out dish review & error report drawer">
-          <Button onClick={() => setDrawerOpen(true)}>Open right Drawer</Button>
+        <Tooltip content="View dish ratings and portion scores">
+          <Button onClick={() => setDrawerOpen(true)}>Dish review</Button>
         </Tooltip>
       </div>
 
-      <Collapsible title="View keyboard shortcut matrix" meta="WAI-ARIA APG">
+      <Collapsible title="Keyboard shortcuts" meta="↑ ↓ Enter Esc">
         <div className="row">
           <span>
             Open / select: <Kbd keys={['Enter']} /> or <Kbd keys={['Space']} />
@@ -793,7 +780,7 @@ export function Buttons() {
             Sync timetable
           </Button>
           <LinkButton variant="soft" size={size} href="/design/">
-            Open <Verbatim mono>/design</Verbatim>
+            Design Tokens
           </LinkButton>
           <Tooltip content="Reset synced counter">
             <IconButton
@@ -847,7 +834,7 @@ export function Buttons() {
           />
           <Checkbox
             compact
-            label="Busy overlay (0px width shift)"
+            label="Busy"
             checked={busy}
             onChange={(event) => setBusy(event.target.checked)}
           />
@@ -859,7 +846,7 @@ export function Buttons() {
   Sync timetable
 </Button>
 <IconButton aria-label="Reset counter" onClick={reset}><RefreshIcon /></IconButton>
-<LinkButton variant="soft" href="/design/">Open /design</LinkButton>`}</Code>
+<LinkButton variant="soft" href="/design/">Design Tokens</LinkButton>`}</Code>
     </>
   );
 }
@@ -931,16 +918,16 @@ export function FieldDemo() {
   const [keyName, setKeyName] = useState('dining-collector-prod');
   const trimmed = keyName.trim();
   const error = !trimmed
-    ? 'Enter a descriptive key label so you can revoke this token individually later.'
+    ? 'Enter an API key name.'
     : trimmed.length > 28
-      ? 'Shorten the key label to 28 characters or fewer.'
+      ? 'Use 28 characters or fewer.'
       : undefined;
 
   return (
     <div className="stage">
       <div className="stage-narrow">
         <TextField
-          label="API credential label"
+          label="API key name"
           value={keyName}
           onChange={(event) => setKeyName(event.target.value)}
           hint="Shown in audit logs alongside X-Api-Key prefix."
@@ -990,8 +977,8 @@ export function FormControls() {
             value="lt_sec_9f2a7c4d81e0b3"
             visible={visible}
             onVisibleChange={setVisible}
-            showLabel="Reveal signing secret"
-            hideLabel="Conceal signing secret"
+            showLabel="Show signing secret"
+            hideLabel="Hide signing secret"
             hint="Displayed once upon creation. Store in OS keyring."
           />
           <TextareaField
@@ -1071,8 +1058,8 @@ export function DataTableDemo() {
             value={density}
             onSelect={setDensity}
             options={[
-              { value: 'compact', label: 'Compact (38px)' },
-              { value: 'comfortable', label: 'Comfortable (48px)' },
+              { value: 'compact', label: 'Compact' },
+              { value: 'comfortable', label: 'Comfortable' },
             ]}
           />
         </div>
@@ -1159,7 +1146,7 @@ export function Dialogs() {
             });
           }}
         >
-          Withdraw draft (5s Undo)
+          Withdraw draft
         </Button>
         <Button variant="danger" onClick={() => setMode('revoke')}>
           Revoke API key
@@ -1167,8 +1154,8 @@ export function Dialogs() {
       </div>
       <Dialog
         open={mode === 'edit'}
-        title="Rename API credential"
-        description="Updates the human-readable label without rotating the secret."
+        title="Rename API key"
+        description="Changes the display name without rotating the key."
         cancel={close}
       >
         <form
@@ -1178,12 +1165,12 @@ export function Dialogs() {
             if (draft.trim()) {
               setName(draft.trim());
               close();
-              toast({ message: 'Credential label updated.', tone: 'success' });
+              toast({ message: 'API key renamed.', tone: 'success' });
             }
           }}
         >
           <TextField
-            label="Credential label"
+            label="API key name"
             data-autofocus=""
             value={draft}
             maxLength={32}
@@ -1194,7 +1181,7 @@ export function Dialogs() {
               Cancel
             </Button>
             <Button type="submit" disabled={!draft.trim()}>
-              Save label
+              Save
             </Button>
           </div>
         </form>
@@ -1202,7 +1189,7 @@ export function Dialogs() {
       <AlertDialog
         open={mode === 'revoke'}
         title="Revoke dining-collector-prod?"
-        confirmLabel="Revoke permanently"
+        confirmLabel="Revoke API key"
         prompt="Requests signed with X-Api-Key lt_pk_49c1 will immediately fail with 401 Unauthorized. This action cannot be undone."
         cancel={close}
         action={() => {
@@ -1255,7 +1242,7 @@ export function Loading() {
               value={media}
               onSelect={setMedia}
               options={[
-                { value: 'none', label: 'media: none' },
+                { value: 'none', label: 'none' },
                 { value: 'avatar', label: 'avatar' },
                 { value: 'thumbnail', label: 'thumbnail' },
               ]}
@@ -1266,14 +1253,14 @@ export function Loading() {
           <LoadingIndicator label={label} />
         ) : layout === 'empty' ? (
           <EmptyState
-            title="No timetable courses imported yet"
+            title="No timetable imported"
             description="Import your current semester schedule from WHU Academic Affairs or subscribe to calendar.whu.sb."
             action={
               <Button
                 size="sm"
-                onClick={() => toast({ message: 'Opened timetable import wizard.', tone: 'info' })}
+                onClick={() => toast({ message: 'Started timetable import.', tone: 'info' })}
               >
-                Import WHU timetable
+                Import timetable
               </Button>
             }
           />
@@ -1298,22 +1285,22 @@ export function Retry() {
       <StatusBanner
         variant="warning"
         title="Moderation review pending"
-        description="Submitted course evaluation for CS3021 is queued for automated policy verification."
+        description="Your CS3021 course evaluation is pending moderation."
       />
       {!loaded && (
         <RetryNotice
-          message="WHU Library seat reservation upstream timed out (504). Check /status/ or retry."
+          message="Could not load library seat availability (504)."
           retry={() => setLoaded(true)}
         />
       )}
       <Feedback
         tone="success"
-        message={loaded ? 'Library seat availability synchronized (142 seats free).' : ''}
+        message={loaded ? '142 library seats available.' : ''}
       />
       {loaded && (
         <div>
           <Button variant="soft" size="sm" onClick={() => setLoaded(false)}>
-            Simulate upstream timeout
+            Preview error state
           </Button>
         </div>
       )}
@@ -1330,14 +1317,14 @@ export function ThemeSample() {
         <div className="bento-stack">
           <ThemeSelector variant="pill" />
           <output>
-            Preference: <Verbatim mono>{theme}</Verbatim> · Active palette:{' '}
+            Theme: <Verbatim mono>{theme}</Verbatim> · Resolved:{' '}
             <Badge variant="primary">{resolvedTheme}</Badge>
           </output>
         </div>
       </FormRow>
       <div>
         <Button variant="subtle" size="sm" onClick={() => setTheme('auto')}>
-          Reset to System (auto)
+          Reset to System
         </Button>
       </div>
     </div>
@@ -1380,7 +1367,7 @@ export function Preferences() {
   return (
     <div className="preferences">
       <ChoiceMenu<Theme>
-        title="Appearance"
+        title="Theme"
         closeLabel="Close"
         label={`Theme: ${mode.label}`}
         options={modes.map(({ value, label, path }) => ({ value, label, icon: icon(path) }))}
@@ -1390,7 +1377,7 @@ export function Preferences() {
         {icon(mode.path)}
       </ChoiceMenu>
       <ChoiceMenu
-        title="Choose language (11 locales)"
+        title="Language"
         closeLabel="Close"
         label={`Language: ${language.label}`}
         options={locales.map((item) => ({ ...item, lang: item.value }))}
@@ -1411,11 +1398,11 @@ export function Language() {
   const active = locales.find((item) => item.value === locale);
   return (
     <div className="stage">
-      <div className=" stage-narrow">
+      <div className="stage-narrow">
         <LanguageSelector />
       </div>
       <output>
-        Tag: <Verbatim mono>{locale}</Verbatim> · Direction:{' '}
+        Locale: <Verbatim mono>{locale}</Verbatim> · Direction:{' '}
         <Badge variant="outline" mono>
           {active?.dir ?? 'ltr'}
         </Badge>

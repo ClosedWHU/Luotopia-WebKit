@@ -9,7 +9,6 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -21,7 +20,6 @@ import {
   DataTableHeaderCell,
   DataTableRow,
   EmptyState,
-  Feedback,
   IconButton,
   Kbd,
   LinkButton,
@@ -43,13 +41,13 @@ const SLATE_ROLES = [
   '3 · Inset / Dark subtle',
   '4 · Hover / Dark raised',
   '5 · Active / Selected',
-  '6 · Slate rung 6',
-  '7 · Slate rung 7',
-  '8 · Slate rung 8',
-  '9 · 3.1–3.35:1 --lt-input',
-  '10 · Subtle ink (>=5.0:1)',
-  '11 · Muted ink (>=7.5:1)',
-  '12 · Primary ink (>=16:1)',
+  '6 · Divider (--lt-border)',
+  '7 · Strong border',
+  '8 · Hover border',
+  '9 · Input border (--lt-input)',
+  '10 · Subtle text',
+  '11 · Muted text',
+  '12 · Primary text',
 ] as const;
 
 interface ContrastSpec {
@@ -80,7 +78,7 @@ const CONTRAST_SPECS: readonly ContrastSpec[] = [
   },
   {
     id: 'surface-subtle-ink',
-    label: 'Subtle Text (Step 10) on Canvas',
+    label: 'Subtle Text on Canvas',
     fgVar: '--lt-ink-subtle',
     bgVar: '--lt-canvas',
     minRatio: 4.5,
@@ -96,7 +94,7 @@ const CONTRAST_SPECS: readonly ContrastSpec[] = [
   },
   {
     id: 'accent-link',
-    label: 'Dual-Track Accent Link on Canvas',
+    label: 'Accent Link on Canvas',
     fgVar: '--lt-accent-link',
     bgVar: '--lt-canvas',
     minRatio: 4.5,
@@ -104,7 +102,7 @@ const CONTRAST_SPECS: readonly ContrastSpec[] = [
   },
   {
     id: 'warning-fill',
-    label: 'Vivid Amber Fill (--lt-warning)',
+    label: 'Warning Fill',
     fgVar: '--lt-warning-foreground',
     bgVar: '--lt-warning',
     minRatio: 4.5,
@@ -144,7 +142,7 @@ const CONTRAST_SPECS: readonly ContrastSpec[] = [
   },
   {
     id: 'input-border',
-    label: 'Refined Input Border (--lt-input vs Card)',
+    label: 'Input Border on Card',
     fgVar: '--lt-input',
     bgVar: '--lt-surface',
     minRatio: 3.0,
@@ -152,7 +150,7 @@ const CONTRAST_SPECS: readonly ContrastSpec[] = [
   },
   {
     id: 'focus-ring',
-    label: 'Double Focus Ring (--lt-ring vs Offset)',
+    label: 'Focus Ring',
     fgVar: '--lt-ring',
     bgVar: '--lt-ring-offset',
     minRatio: 3.0,
@@ -182,9 +180,7 @@ interface CopyBundle {
   heading: string;
   subtitle: string;
   apiTitle: string;
-  apiDesc: string;
   formTitle: string;
-  formDesc: string;
   stallLabel: string;
   campusLabel: string;
   casError: string;
@@ -195,83 +191,83 @@ interface CopyBundle {
 
 const COPY: Record<string, CopyBundle> = {
   'zh-CN': {
-    heading: 'Luotopia 活体样式指南与对比度验收台',
-    subtitle:
-      '实时读取浏览器计算的 OKLCH 语义令牌，在浅色与深色双模式下核验官方「武」字品牌标、四级表面海拔、WCAG 2.2 对比度与 11 语种弹性排版。',
+    heading: '设计令牌与 WCAG 对比度',
+    subtitle: '浅色与深色主题下的 OKLCH 色阶、品牌标志样例及实时计算的 WCAG 2.2 对比度。',
     apiTitle: '珞珈开放数据平台 · 端点配额与可用率',
-    apiDesc: '紧凑密度、单次光学绘边、tabular-nums 数值对齐与免翻译标识符保护。',
-    formTitle: '餐饮众包提交与武大身份核验',
-    formDesc: '常驻标签、3.1–3.35:1 清爽冷灰描边、零原生下拉框与多通道报错。',
+    formTitle: '食堂档口价格更新',
     stallLabel: '食堂档口名称',
     campusLabel: '所属学部',
-    casError: '尚未绑定武汉大学统一身份认证，无法提交 dining:write 餐饮编辑。',
-    casFix: '前往账户设置完成 CAS 绑定',
+    casError: '还没绑定武汉大学统一身份认证（CAS），绑定后才可提交修改。',
+    casFix: '绑定武大 CAS',
     submitLabel: '提交价格更新',
-    revokeLabel: '吊销密钥',
+    revokeLabel: '吊销 API 密钥',
+  },
+  ja: {
+    heading: 'デザイントークンと WCAG コントラスト',
+    subtitle:
+      'ライト・ダーク両テーマにおける OKLCH カラースケール、ブランドロゴ見本、および WCAG 2.2 コントラスト比。',
+    apiTitle: 'オープンデータ API · クォータと稼働率',
+    formTitle: '食堂メニュー価格の更新',
+    stallLabel: '食堂カウンター名',
+    campusLabel: 'キャンパス',
+    casError: '変更を送信するには WHU CAS アカウントの連携が必要です。',
+    casFix: 'WHU CAS を連携',
+    submitLabel: '更新を送信',
+    revokeLabel: 'API キーを失効',
   },
   ru: {
-    heading: 'Живое руководство по стилю и проверка контрастности Luotopia',
+    heading: 'Дизайн-токены и контрастность WCAG',
     subtitle:
-      'Проверка семантических токенов OKLCH, таблиц высокой плотности и устойчивости интерфейса на 11 языках без переполнения контейнеров.',
+      'Цветовые шкалы OKLCH, образцы логотипа и расчёт контрастности WCAG 2.2 в светлой и тёмной темах.',
     apiTitle: 'Открытые данные · Квоты и доступность API',
-    apiDesc: 'Компактная плотность, моноширинные пути и выравнивание цифр tabular-nums.',
-    formTitle: 'Проверка учётной записи WHU CAS и отправка данных',
-    formDesc: 'Постоянные подписи полей, аккуратная граница и понятные инструкции по устранению ошибок.',
+    formTitle: 'Обновление цен столовой',
     stallLabel: 'Название окна столовой',
-    campusLabel: 'Кампус факультета',
-    casError: 'Учётная запись WHU CAS ещё не привязана для разрешения dining:write.',
-    casFix: 'Привязать учётную запись CAS',
+    campusLabel: 'Кампус',
+    casError: 'Привяжите учётную запись WHU CAS для отправки изменений.',
+    casFix: 'Привязать WHU CAS',
     submitLabel: 'Отправить обновление',
-    revokeLabel: 'Отозвать ключ',
+    revokeLabel: 'Отозвать ключ API',
   },
   es: {
-    heading: 'Guía de estilo viva y verificación WCAG de Luotopia',
+    heading: 'Tokens de diseño y contraste WCAG',
     subtitle:
-      'Inspección en tiempo real de tokens semánticos OKLCH, tablas compactas y resiliencia multilingüe en modos claro y oscuro.',
+      'Escalas de color OKLCH, muestras de marca y relaciones de contraste WCAG 2.2 en temas claro y oscuro.',
     apiTitle: 'Plataforma de Datos Abiertos · Cuotas y disponibilidad',
-    apiDesc: 'Densidad compacta, rutas en fuente monoespaciada y cifras tabulares alineadas.',
-    formTitle: 'Vinculación de identidad WHU CAS y envío gastronómico',
-    formDesc: 'Etiquetas persistentes, selector personalizado y mensajes de error con recuperación.',
+    formTitle: 'Actualización de precios del comedor',
     stallLabel: 'Nombre del puesto del comedor',
-    campusLabel: 'Sector del campus',
-    casError: 'Identidad WHU CAS sin vincular; se requiere permiso dining:write.',
-    casFix: 'Vincular identidad CAS ahora',
+    campusLabel: 'Campus',
+    casError: 'Vincula tu cuenta WHU CAS para enviar cambios.',
+    casFix: 'Vincular WHU CAS',
     submitLabel: 'Enviar actualización',
-    revokeLabel: 'Revocar clave',
+    revokeLabel: 'Revocar clave API',
   },
   ar: {
-    heading: 'دليل الأنماط الحي وفحص التباين لنظام Luotopia',
+    heading: 'رموز التصميم وتباين WCAG',
     subtitle:
-      'قياس مباشر لتباين ألوان OKLCH وفق معيار WCAG 2.2 مع دعم كامل لتخطيط RTL من اليمين إلى اليسار.',
+      'تدرجات ألوان OKLCH ونماذج الشعار ونسب تباين WCAG 2.2 في الوضعين الفاتح والداكن.',
     apiTitle: 'منصة البيانات المفتوحة · حصص الواجهات البرمجية',
-    apiDesc: 'جدول عالي الكثافة مع محاذاة رقمية tabular-nums وحماية المعرفات التقنية.',
-    formTitle: 'توثيق هوية الجامعة وإرسال بيانات المطاعم',
-    formDesc: 'تسميات دائمة وقوائم مخصصة مع مسار إصلاح واضح للأخطاء.',
+    formTitle: 'تحديث أسعار المطاعم',
     stallLabel: 'اسم نافذة المطعم',
-    campusLabel: 'قطاع الحرم الجامعي',
-    casError: 'لم يتم ربط هوية الجامعة الموحدة CAS المطلوبة لصلاحية dining:write.',
-    casFix: 'ربط هوية CAS الآن',
+    campusLabel: 'الحرم الجامعي',
+    casError: 'اربط حساب WHU CAS لإرسال التحديثات.',
+    casFix: 'ربط حساب WHU CAS',
     submitLabel: 'إرسال التحديث',
-    revokeLabel: 'إلغاء المفتاح',
+    revokeLabel: 'إلغاء مفتاح API',
   },
 };
 
 const DEFAULT_COPY: CopyBundle = {
-  heading: 'Luotopia Living Style Guide & WCAG Contrast Inspector',
+  heading: 'Design Tokens & WCAG Contrast',
   subtitle:
-    'Live browser-computed WCAG 2.2 AA/AAA contrast telemetry across official brand marks, four-tier OKLCH surface elevations, natural-lightness categorical hues, and 11-locale stress scenarios.',
+    'OKLCH color scales, brand mark specimens, and live WCAG 2.2 contrast ratios in light and dark themes.',
   apiTitle: 'Open Data Platform · Endpoint Quotas & 90d Uptime',
-  apiDesc:
-    'Compact row density, optical hairline border, tabular-nums counters, and translate="no" identifiers.',
-  formTitle: 'WHU CAS Identity Binding & Dining Submission',
-  formDesc:
-    'Persistent labels, calibrated 3.1:1–3.35:1 --lt-input strokes, zero native <select>, and actionable error recovery.',
+  formTitle: 'Dining Price Update',
   stallLabel: 'Canteen stall name',
-  campusLabel: 'Campus sector',
-  casError: 'WHU CAS academic identity is not bound yet; dining:write submissions are blocked.',
-  casFix: 'Bind WHU CAS identity',
+  campusLabel: 'Campus',
+  casError: 'Link your WHU CAS account to submit dining updates.',
+  casFix: 'Link WHU CAS',
   submitLabel: 'Submit price update',
-  revokeLabel: 'Revoke key',
+  revokeLabel: 'Revoke API key',
 };
 
 function srgbChannelToLinear(channel255: number): number {
@@ -356,8 +352,9 @@ export function LivingStyleGuide() {
       <div className="design-hero">
         <div>
           <div className="workbench-meta" style={{ marginBottom: 6 }}>
-            <Verbatim>Luotopia DESIGN.md</Verbatim> · Active Palette: {resolvedTheme.toUpperCase()} ·
-            Locale: {locale}
+            <span>Theme: {resolvedTheme}</span>
+            <span>·</span>
+            <span>Locale: {locale}</span>
           </div>
           <h1>{copy.heading}</h1>
           <p>{copy.subtitle}</p>
@@ -379,22 +376,19 @@ export function LivingStyleGuide() {
         </div>
       </div>
 
-      {/* 1. Official BrandMark Specimens & Scoped Light/Dark Theme Verification */}
+      {/* 1. BrandMark Specimens & Scoped Light/Dark Theme Verification */}
       <section id="brand-tokens" className="design-section" aria-labelledby="heading-tokens">
         <div className="design-section-head">
-          <h2 id="heading-tokens">
-            1. Official &ldquo;武&rdquo; BrandMark &amp; OKLCH 12-Step Luojia Slate Scale
-          </h2>
+          <h2 id="heading-tokens">Brand Mark &amp; Neutral Scale</h2>
           <p>
-            Official vector mark (<Verbatim mono>viewBox=&quot;151 120 720 720&quot;</Verbatim>, minimum{' '}
-            <Verbatim mono>24px</Verbatim>) across scoped light and dark containers.
+            Minimum size <Verbatim mono>24px</Verbatim>, shown on light and dark surfaces.
           </p>
         </div>
 
         <div className="brand-specimen-grid">
           <div className="brand-specimen-box" data-theme="light">
             <div>
-              <strong>Scoped Light Surface</strong>
+              <strong>Light Surface</strong>
               <div className="slate-role">
                 <Verbatim mono>data-theme=&quot;light&quot;</Verbatim> · Mountain Blue glyph
               </div>
@@ -408,7 +402,7 @@ export function LivingStyleGuide() {
 
           <div className="brand-specimen-box" data-theme="dark">
             <div>
-              <strong>Scoped Dark Surface</strong>
+              <strong>Dark Surface</strong>
               <div className="slate-role">
                 <Verbatim mono>data-theme=&quot;dark&quot;</Verbatim> · Pure white glyph
               </div>
@@ -477,15 +471,14 @@ export function LivingStyleGuide() {
         </div>
       </section>
 
-      {/* 2. Natural-Lightness 8-Hue Timetable & Course Distribution */}
+      {/* 2. Categorical Palette */}
       <section className="design-section" aria-labelledby="heading-categorical">
         <div className="design-section-head">
-          <h2 id="heading-categorical">
-            2. Natural-Lightness Timetable &amp; Grade Categories (8 Calibrated OKLCH Hues)
-          </h2>
+          <h2 id="heading-categorical">Categorical Palette</h2>
           <p>
-            Each hue follows its natural chroma-lightness curve to eliminate muddy browns while
-            clearing 4.5:1 WCAG AA contrast.
+            Eight categorical pairs (<Verbatim mono>--lt-cat-1</Verbatim> to{' '}
+            <Verbatim mono>--lt-cat-8</Verbatim>) for timetables and charts, each meeting 4.5:1 AA
+            contrast.
           </p>
         </div>
         <div className="cat-grid">
@@ -516,13 +509,10 @@ export function LivingStyleGuide() {
         </div>
       </section>
 
-      {/* 3. High-Density Workspace Composition */}
+      {/* 3. Workspace Composition */}
       <section className="design-section" aria-labelledby="heading-workspace">
         <div className="design-section-head">
-          <h2 id="heading-workspace">
-            3. High-Density Workspace Composition (DataTable + Zero-Native Form + Zero-CLS States)
-          </h2>
-          <p>Maximum two bordered container levels; calm neutral surfaces; single brand voltage.</p>
+          <h2 id="heading-workspace">Workspace Composition</h2>
         </div>
 
         <div className="workspace-grid">
@@ -530,7 +520,6 @@ export function LivingStyleGuide() {
             <CardHeader>
               <div>
                 <CardTitle>{copy.apiTitle}</CardTitle>
-                <CardDescription>{copy.apiDesc}</CardDescription>
               </div>
               <CardAction>
                 <SegmentedControl
@@ -574,14 +563,14 @@ export function LivingStyleGuide() {
               )}
               {viewState === 'empty' && (
                 <EmptyState
-                  title="No API credentials provisioned"
-                  description="Generate a scoped X-Api-Key token to query Luotopia Open Data endpoints."
+                  title="No API keys yet"
+                  description="Create an API key to query Luotopia Open Data endpoints."
                   action={
                     <Button
                       size="sm"
                       onClick={() => {
                         setViewState('loaded');
-                        toast({ message: 'Provisioned default read-only key.', tone: 'success' });
+                        toast({ message: 'Read-only API key created.', tone: 'success' });
                       }}
                     >
                       Create API key
@@ -591,7 +580,7 @@ export function LivingStyleGuide() {
               )}
               {viewState === 'error' && (
                 <RetryNotice
-                  message="Open Data telemetry gateway unreachable (502). Verify /status/ or retry."
+                  message="Could not reach Open Data API (502)."
                   retry={() => setViewState('loaded')}
                 />
               )}
@@ -599,11 +588,11 @@ export function LivingStyleGuide() {
                 <DataTable density={density} caption="Open Data endpoint quota and uptime">
                   <DataTableHead>
                     <DataTableRow>
-                      <DataTableHeaderCell>Verb</DataTableHeaderCell>
-                      <DataTableHeaderCell>Path</DataTableHeaderCell>
+                      <DataTableHeaderCell>Method</DataTableHeaderCell>
+                      <DataTableHeaderCell>Endpoint</DataTableHeaderCell>
                       <DataTableHeaderCell>Scope</DataTableHeaderCell>
                       <DataTableHeaderCell numeric>Remaining</DataTableHeaderCell>
-                      <DataTableHeaderCell numeric>90d SLA</DataTableHeaderCell>
+                      <DataTableHeaderCell numeric>90d Uptime</DataTableHeaderCell>
                     </DataTableRow>
                   </DataTableHead>
                   <DataTableBody>
@@ -700,7 +689,7 @@ export function LivingStyleGuide() {
                   })
                 }
               >
-                Withdraw draft (Undo toast)
+                Withdraw draft
               </Button>
             </CardFooter>
           </Card>
@@ -709,7 +698,6 @@ export function LivingStyleGuide() {
             <CardHeader>
               <div>
                 <CardTitle>{copy.formTitle}</CardTitle>
-                <CardDescription>{copy.formDesc}</CardDescription>
               </div>
               <CardAction>
                 <IconButton
@@ -781,31 +769,21 @@ export function LivingStyleGuide() {
                   value="lt_sec_whu_82b104e9c7a3"
                   visible={secretVisible}
                   onVisibleChange={setSecretVisible}
-                  showLabel="Reveal X-Api-Secret"
-                  hideLabel="Conceal X-Api-Secret"
+                  showLabel="Show X-Api-Secret"
+                  hideLabel="Hide X-Api-Secret"
                   hint="Never forward WHU academic CAS cookies to cloud /api/v1/* endpoints."
                 />
                 <Checkbox
-                  label={
-                    casBound
-                      ? 'WHU CAS academic identity verified (dining:write active)'
-                      : 'Simulate WHU CAS identity bound'
-                  }
+                  label="WHU CAS account linked (dining:write)"
                   checked={casBound}
                   onChange={(event) => setCasBound(event.target.checked)}
                 />
-                {casBound && (
-                  <Feedback
-                    tone="success"
-                    message="WHU CAS session verified locally; dining:write scope unlocked."
-                  />
-                )}
                 <div className="row">
                   <Button type="submit" disabled={!casBound || !stallName.trim()}>
                     {copy.submitLabel}
                   </Button>
                   <LinkButton variant="soft" href="/">
-                    Component API docs
+                    Components
                   </LinkButton>
                 </div>
               </form>

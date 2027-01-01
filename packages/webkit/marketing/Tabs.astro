@@ -10,10 +10,10 @@ interface Props {
 const { id, label, deviceLabel, tabs, Icon } = Astro.props;
 ---
 
-<div id={id} data-platform-tabs role="tablist" aria-label={label} class="mb-5 inline-flex max-w-full flex-wrap items-center gap-1 rounded-[28px] lt-inset p-1">
+<div id={id} data-platform-tabs data-lenis-prevent-horizontal role="tablist" aria-label={label} class="mb-5 flex max-w-full items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-[28px] lt-inset p-1 sm:inline-flex sm:flex-wrap">
   {tabs.map((tab, index) => (
     <button type="button" role="tab" id={`${id}-tab-${tab.id}`} aria-controls={`${id}-panel-${tab.id}`} aria-selected={index === 0 ? "true" : "false"} tabindex={index === 0 ? 0 : -1} data-tab={tab.id} data-devices={tab.devices?.join(" ")} class:list={[
-      "state-layer inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-label-large",
+      "state-layer inline-flex shrink-0 whitespace-nowrap cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-label-large",
       index === 0 ? "lt-inset-raised text-primary" : "bg-transparent text-on-surface-variant",
     ]}>
       <Icon name={tab.icon} class="text-lg" />

@@ -148,6 +148,18 @@ const { heroWords, heroSrPrefix, tail, scrollHint, href } = Astro.props;
     opacity: 0.42;
   }
 
+  @media (max-width: 28rem) {
+    .lt-hero-title {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.12em;
+    }
+
+    .lt-sep {
+      display: none;
+    }
+  }
+
   .lt-hero-accent {
     background-image: linear-gradient(
       100deg,

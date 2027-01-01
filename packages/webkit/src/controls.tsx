@@ -992,7 +992,7 @@ export function TagInput({
   onChange,
   onValueChange,
   label,
-  placeholder = 'Type and press Enter…',
+  placeholder = 'Add tag…',
   hint,
   error,
   maxTags,
@@ -1235,7 +1235,7 @@ export function RatingInput({
           const score = idx + 1;
           const filled = score <= activeScore;
           const checked = score === value;
-          const stepLabel = labels?.[idx] ? `${score} — ${labels[idx]}` : `${score} / ${count}`;
+          const stepLabel = labels?.[idx] ? `${score}: ${labels[idx]}` : `${score} / ${count}`;
           return (
             <button
               key={score}
