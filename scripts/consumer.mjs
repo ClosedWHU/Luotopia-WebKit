@@ -77,7 +77,11 @@ await checkConsumer(dependencies, (cwd, run) => {
   writeFileSync(join(cwd,'render.mjs'), `
     import {createElement as h} from 'react';
     import {renderToStaticMarkup} from 'react-dom/server';
-    import {Button, ChoiceMenu} from '@closedwhu/luotopia-webkit';
+    import {Button, ChoiceMenu, LoadingIndicator, Skeleton} from '@closedwhu/luotopia-webkit';
+    for (const component of [LoadingIndicator, Skeleton]) {
+      const status = renderToStaticMarkup(h(component, {label:'Loading trail data'}));
+      if (!status.includes('role="status"') || !status.includes('Loading trail data')) throw new Error(status);
+    }
     const menu = renderToStaticMarkup(h(ChoiceMenu, {label:'Language', title:'Choose language', closeLabel:'Close',
       options:[{value:'en', label:'English', lang:'en'}], value:'en', onSelect(){}}, 'English'));
     if (!menu.includes('aria-checked="true"') || !menu.includes('lang="en"')) throw new Error(menu);

@@ -6,7 +6,7 @@ import { Prism, useTokenize } from 'prism-react-renderer';
 const sections = [
   ['overview', 'Overview'], ['setup', 'Setup'], ['tokens', 'Color & type'],
   ['button', 'Button'], ['profile', 'Avatar & Card'], ['field', 'TextField'],
-  ['controls', 'Form controls'], ['dialog', 'Dialogs'], ['feedback', 'Feedback & retry'],
+  ['controls', 'Form controls'], ['dialog', 'Dialogs'], ['loading', 'Loading'], ['feedback', 'Feedback & retry'],
   ['choices', 'ChoiceMenu'], ['theme', 'ThemeSelector'], ['language', 'LanguageSelector'], ['hooks', 'Hooks'],
 ] as const;
 

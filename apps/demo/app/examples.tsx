@@ -1,12 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { Avatar, Button, Card, ChoiceMenu, ConfirmDialog, Dialog, Feedback, RetryNotice, TextField } from '@closedwhu/luotopia-webkit';
+import {
+  Avatar, Button, Card, Checkbox, ChoiceMenu, ConfirmDialog, Dialog, Feedback, LoadingIndicator,
+  PasswordField, RetryNotice, SegmentedControl, SelectField, Skeleton, TextField,
+} from '@closedwhu/luotopia-webkit';
 import { usePreference } from '@closedwhu/luotopia-webkit/hooks';
 import { ThemeSelector, useTheme, type Theme } from '@closedwhu/luotopia-webkit/theme';
 import { LanguageSelector, LocaleProvider, useLocale } from '@closedwhu/luotopia-webkit/i18n';
 import { Code } from './guide';
-import { Checkbox, PasswordField, SegmentedControl, SelectField } from '@closedwhu/luotopia-webkit';
 
 export function FormControls() {
   const [unit, setUnit] = useState('km');
@@ -122,6 +124,35 @@ export function Dialogs() {
       prompt="The marker will appear as Untitled." cancel={close}
       action={() => { setName('Untitled'); close(); }} />
   </div>;
+}
+
+const loadingLabels = {
+  inline: 'Loading the trail map',
+  list: 'Loading nearby trails',
+  detail: 'Loading trail details',
+  form: 'Loading route settings',
+};
+
+export function Loading() {
+  const [layout, choose] = useState<keyof typeof loadingLabels>('inline');
+  const label = loadingLabels[layout];
+  return <>
+    <div className="stage">
+      <fieldset className="row"><legend>Loading layout</legend>
+        {(['inline', 'list', 'detail', 'form'] as const).map(value =>
+          <label key={value}><input type="radio" name="loading-layout" checked={layout === value}
+            onChange={() => choose(value)} /> {value}</label>)}
+      </fieldset>
+      <div className="routes form-controls">
+        {layout === 'inline' ? <LoadingIndicator label={label} /> : <Skeleton label={label} variant={layout} />}
+      </div>
+    </div>
+    <Code>{layout === 'inline' ? `import { LoadingIndicator } from '@closedwhu/luotopia-webkit';
+
+<LoadingIndicator label="${label}" />` : `import { Skeleton } from '@closedwhu/luotopia-webkit';
+
+<Skeleton label="${label}" variant="${layout}" />`}</Code>
+  </>;
 }
 
 export function Retry() {
