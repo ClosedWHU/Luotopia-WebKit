@@ -1,4 +1,5 @@
-import { Badge, LinkButton, Verbatim } from '@closedwhu/luotopia-webkit';
+import { Badge, LinkButton } from '@closedwhu/luotopia-webkit';
+import { DemoFooter } from './footer';
 import { Code, DemoHeader, Index } from './guide';
 import {
   Buttons,
@@ -54,7 +55,7 @@ export default function Page() {
               <div className="workbench-intro">
                 <div className="workbench-meta">
                   <Badge variant="primary" mono>
-                    @closedwhu/luotopia-webkit@0.9.1
+                    @closedwhu/luotopia-webkit@0.9.2
                   </Badge>
                   <span>React 19 · Astro</span>
                 </div>
@@ -291,15 +292,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Density />
           </section>
 
-          <footer>
-            <span>
-              <Verbatim>Luotopia WebKit</Verbatim> · MIT
-            </span>
-            <div className="row">
-              <a href="/design/">Design Tokens</a>
-              <a href="#overview">Back to top</a>
-            </div>
-          </footer>
+          <DemoFooter active="guide" />
         </main>
       </div>
     </>

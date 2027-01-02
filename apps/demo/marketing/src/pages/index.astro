@@ -4,6 +4,10 @@ import AuroraBackground from '@closedwhu/luotopia-webkit/marketing/AuroraBackgro
 import Hero from '@closedwhu/luotopia-webkit/marketing/Hero.astro';
 import Actions from '@closedwhu/luotopia-webkit/marketing/Actions.astro';
 import FeatureCard from '@closedwhu/luotopia-webkit/marketing/FeatureCard.astro';
+import MarketingFooter from '@closedwhu/luotopia-webkit/marketing/Footer.astro';
+import { getBuildInfo } from '../../../lib/build-info';
+
+const build = getBuildInfo();
 ---
 <!doctype html>
 <html lang="en">
@@ -22,7 +26,7 @@ import FeatureCard from '@closedwhu/luotopia-webkit/marketing/FeatureCard.astro'
     })();
   </script>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
   <AuroraBackground />
   <header class="absolute top-4 inset-x-4 z-10 mx-auto max-w-content glass flex items-center justify-between rounded-card px-5 py-3">
     <div class="flex items-center gap-4">
@@ -44,8 +48,34 @@ import FeatureCard from '@closedwhu/luotopia-webkit/marketing/FeatureCard.astro'
       <FeatureCard title="Light, Dark & Reduced Transparency" description="Adapts aurora contrast across light and dark themes, falling back to opaque surfaces when Reduce Transparency is enabled."><span slot="icon" aria-hidden="true">◐</span></FeatureCard>
     </section>
   </main>
+  <MarketingFooter
+    nav={[
+      { href: '/', label: 'Components' },
+      { href: '/design/', label: 'Design Tokens' },
+      { href: '#surfaces', label: 'Marketing Surfaces' },
+    ]}
+    resources={[
+      { href: 'https://github.com/ClosedWHU/Luotopia-WebKit', label: 'GitHub Repository', external: true },
+      { href: 'https://www.npmjs.com/package/@closedwhu/luotopia-webkit', label: 'npm Package', external: true },
+      { href: 'https://www.whu.sb', label: 'Luotopia Homepage', external: true },
+    ]}
+  >
+    <Fragment slot="brand">Luotopia WebKit</Fragment>
+    <Fragment slot="tagline">Aurora backgrounds and glass surface components for Astro marketing pages.</Fragment>
+    <Fragment slot="nav-heading">Documentation</Fragment>
+    <Fragment slot="resources-heading">Resources</Fragment>
+    <Fragment slot="metadata">
+      <p class="space-y-1 sm:space-y-0" lang="en">
+        <span class="block sm:inline">&copy; {build.year} Made with ❤ by ClosedWHU Team</span>
+        <span class="hidden mx-1.5 sm:inline" aria-hidden="true">·</span>
+        <span class="block sm:inline">Code <a href="https://github.com/ClosedWHU/Luotopia-WebKit/blob/main/LICENSE" class="underline hover:text-primary transition-colors" target="_blank" rel="noopener noreferrer">MIT</a></span>
+        <span class="hidden mx-1.5 sm:inline" aria-hidden="true">·</span>
+        <span class="block sm:inline" data-build-meta><a href={build.commitUrl} class="underline hover:text-primary transition-colors" target="_blank" rel="noopener noreferrer">Commit <span class="font-mono" translate="no">{build.shortHash}</span></a> built at <time class="tabular-nums" datetime={build.builtAtIso}>{build.builtAt} UTC+8</time></span>
+      </p>
+    </Fragment>
+  </MarketingFooter>
   <script>
-    import { setupGlassLight } from '@closedwhu/luotopia-webkit/marketing';
+    import { setupGlassLight, setupReveals } from '@closedwhu/luotopia-webkit/marketing';
     const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
     const root = document.documentElement;
     function syncLabel(isDark: boolean) {
@@ -58,6 +88,7 @@ import FeatureCard from '@closedwhu/luotopia-webkit/marketing/FeatureCard.astro'
       try { localStorage.setItem('webkit.marketing.theme', next ? 'dark' : 'light'); } catch {}
     });
     setupGlassLight(new AbortController().signal);
+    setupReveals(matchMedia('(prefers-reduced-motion: reduce)').matches);
   </script>
 </body>
 </html>

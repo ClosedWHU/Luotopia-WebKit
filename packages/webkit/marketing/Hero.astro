@@ -109,7 +109,7 @@ const { heroWords, heroSrPrefix, tail, scrollHint, href } = Astro.props;
     display: flex;
     align-items: baseline;
     justify-content: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.3em;
   }
 
@@ -149,15 +149,18 @@ const { heroWords, heroSrPrefix, tail, scrollHint, href } = Astro.props;
     opacity: 0.42;
   }
 
-  @media (max-width: 28rem) {
+  @media (max-width: 39.99rem) {
     .lt-hero-title {
-      flex-direction: column;
-      align-items: center;
-      gap: 0.12em;
+      font-size: clamp(1.4375rem, 6.6vw, 2.25rem);
     }
 
-    .lt-sep {
-      display: none;
+    .lt-hero-title:lang(zh) {
+      font-size: 2.25rem;
+    }
+
+    .lt-hero-title:lang(ja),
+    .lt-hero-title:lang(ko) {
+      font-size: clamp(1.75rem, 8.2vw, 2.25rem);
     }
   }
 

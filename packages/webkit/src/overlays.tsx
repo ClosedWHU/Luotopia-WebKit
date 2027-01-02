@@ -847,11 +847,7 @@ export function ImageLightbox({
             </div>
           </header>
 
-          <div
-            className="lt-lightbox-stage lt-scroll-area"
-            data-slot="lt-lightbox-stage"
-            data-zoomed={zoomed ? 'true' : undefined}
-          >
+          <div className="lt-lightbox-body" data-slot="lt-lightbox-body">
             {count > 1 && (
               <IconButton
                 variant="soft"
@@ -873,13 +869,19 @@ export function ImageLightbox({
                 </svg>
               </IconButton>
             )}
-            <img
-              src={activeItem.src}
-              alt={activeItem.alt}
-              className="lt-lightbox-img"
-              data-slot="lt-lightbox-img"
-              onClick={() => setZoomed((z) => !z)}
-            />
+            <div
+              className="lt-lightbox-stage lt-scroll-area"
+              data-slot="lt-lightbox-stage"
+              data-zoomed={zoomed ? 'true' : undefined}
+            >
+              <img
+                src={activeItem.src}
+                alt={activeItem.alt}
+                className="lt-lightbox-img"
+                data-slot="lt-lightbox-img"
+                onClick={() => setZoomed((z) => !z)}
+              />
+            </div>
             {count > 1 && (
               <IconButton
                 variant="soft"

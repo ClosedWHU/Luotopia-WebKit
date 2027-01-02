@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { DemoFooter } from '../footer';
 import { DemoHeader } from '../guide';
 import { LivingStyleGuide } from './inspector';
 
@@ -16,6 +17,7 @@ export default function DesignPage() {
       </a>
       <DemoHeader active="design" />
       <LivingStyleGuide />
+      <DemoFooter active="design" />
     </>
   );
 }

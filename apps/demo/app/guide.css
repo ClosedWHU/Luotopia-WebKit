@@ -489,7 +489,7 @@ p code {
 
 /* ── /design Living Style Guide Layout, Brand Specimens & Contrast Matrix ── */
 .design-shell {
-  padding-block: 24px 56px;
+  padding-block: 24px 36px;
   display: grid;
   gap: 32px;
 }
@@ -739,15 +739,40 @@ p code {
   color: var(--lt-muted);
 }
 
-footer {
+.demo-footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: var(--lt-space-3) var(--lt-space-5);
   color: var(--lt-muted);
-  padding-block: 28px;
+  padding-block: var(--lt-space-7) calc(var(--lt-space-7) + var(--lt-safe-bottom));
   font-size: 0.8125rem;
+  line-height: 1.6;
+}
+.demo-footer-standalone {
+  border-top: var(--lt-border-width) solid var(--lt-border);
+}
+.demo-footer-meta {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.demo-footer-sep {
+  margin-inline: var(--lt-space-2);
+}
+.demo-footer-sha {
+  color: inherit;
+  font-family: var(--lt-font-mono);
+  font-size: 0.94em;
+}
+.demo-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lt-space-2) var(--lt-space-3-5);
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (max-width: 640px) {
@@ -755,6 +780,20 @@ footer {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
+  }
+  .demo-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .demo-footer-meta {
+    display: grid;
+    gap: var(--lt-space-1);
+  }
+  .demo-footer-item {
+    display: block;
+  }
+  .demo-footer-sep {
+    display: none;
   }
 }
 
