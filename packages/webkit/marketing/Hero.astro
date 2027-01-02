@@ -51,6 +51,7 @@ const { heroWords, heroSrPrefix, tail, scrollHint, href } = Astro.props;
 
 <style>
   .lt-hero {
+    min-height: min(100vh, 56rem);
     min-height: min(100svh, 56rem);
   }
 
@@ -97,11 +98,11 @@ const { heroWords, heroSrPrefix, tail, scrollHint, href } = Astro.props;
   }
 
   .lt-hero-fade {
-    animation: lt-hero-fade 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--lt-reveal-delay, 0ms) backwards;
+    animation: lt-hero-fade var(--lt-duration-reveal) var(--lt-ease-emphasized) var(--lt-reveal-delay, 0ms) backwards;
   }
 
   .lt-hero-rise {
-    animation: lt-hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--lt-reveal-delay, 0ms) backwards;
+    animation: lt-hero-rise var(--lt-duration-reveal-lift) var(--lt-ease-emphasized) var(--lt-reveal-delay, 0ms) backwards;
   }
 
   .lt-hero-title {
@@ -125,8 +126,8 @@ const { heroWords, heroSrPrefix, tail, scrollHint, href } = Astro.props;
     opacity: 0;
     transform: translateY(0.72em) scale(0.94);
     transition:
-      opacity 0.5s ease,
-      transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity var(--lt-duration-fade) var(--lt-ease-standard),
+      transform var(--lt-duration-reveal) var(--lt-ease-emphasized);
   }
 
   .lt-rotator > .lt-word[data-active="true"] {
@@ -184,21 +185,21 @@ const { heroWords, heroSrPrefix, tail, scrollHint, href } = Astro.props;
     justify-content: center;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: 999px;
+    border-radius: var(--lt-radius-full);
     color: var(--lt-color-outline);
     text-decoration: none;
     animation:
-      lt-hero-fade 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--lt-reveal-delay, 0ms) backwards,
-      lt-bob 2.4s ease-in-out infinite;
+      lt-hero-fade var(--lt-duration-reveal) var(--lt-ease-emphasized) var(--lt-reveal-delay, 0ms) backwards,
+      lt-bob 2.4s var(--lt-ease-in-out) infinite;
   }
 
   @keyframes lt-bob {
     0%,
     100% {
-      translate: 0 0;
+      transform: translateY(0);
     }
     50% {
-      translate: 0 5px;
+      transform: translateY(5px);
     }
   }
 

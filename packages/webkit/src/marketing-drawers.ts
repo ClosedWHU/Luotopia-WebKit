@@ -1,5 +1,7 @@
-const HEIGHT_MS = 280;
-const HEIGHT_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+import { MARKETING_DURATION_MS, MARKETING_EASE } from "@closedwhu/luotopia-tokens";
+
+const HEIGHT_MS = MARKETING_DURATION_MS.moderate;
+const HEIGHT_EASE = MARKETING_EASE.emphasized;
 
 function clearHeight(el: HTMLElement) {
   el.style.transition = "";

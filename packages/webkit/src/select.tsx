@@ -694,7 +694,11 @@ export function Combobox<T extends string = string>({
       {name && (
         <input type="hidden" name={name} value={currentValue ?? ''} disabled={disabled} />
       )}
-      <div className={cx('lt-combobox-control', className)} data-slot="lt-combobox">
+      <div
+        className={cx('lt-combobox-control', className)}
+        data-slot="lt-combobox"
+        data-clearable={clearable && Boolean(selectedOption) && !disabled ? 'true' : undefined}
+      >
         <button
           ref={triggerRef}
           id={triggerId}
@@ -770,7 +774,23 @@ export function Combobox<T extends string = string>({
             className="lt-floating-panel lt-combobox-popover"
             style={floatingStyle}
           >
-            <div className="lt-combobox-search-wrap" data-slot="lt-combobox-search-wrap">
+            <div
+              className="lt-combobox-search-wrap"
+              data-slot="lt-combobox-search-wrap"
+              onMouseDown={(event) => {
+                if (
+                  event.target !== searchInputRef.current &&
+                  document.activeElement === searchInputRef.current
+                ) {
+                  event.preventDefault();
+                }
+              }}
+              onClick={(event) => {
+                if (event.target !== searchInputRef.current) {
+                  searchInputRef.current?.focus({ preventScroll: true });
+                }
+              }}
+            >
               <svg
                 aria-hidden="true"
                 width="15"

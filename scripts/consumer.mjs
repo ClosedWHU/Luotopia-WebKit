@@ -115,7 +115,7 @@ await checkConsumer(dependencies, (cwd, run) => {
       DataTableHead, DataTableHeaderCell, DataTableRow, Dialog, DimensionBar,
       DistributionBars, Drawer, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
       DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, EmptyState,
-      Feedback, Field, FilterChips, FormRow, IconButton, ImageLightbox, Kbd, LinkButton,
+      Feedback, Field, FilterChips, FormRow, IconButton, ImageLightbox, Input, Kbd, LinkButton,
       LoadingIndicator, MediaGrid, Pagination, PasswordField, Popover, PopoverContent,
       PopoverTrigger, RadarChart, RadioGroup, RadioGroupItem, RatingInput, RatingStars,
       RetryNotice, ScoreHero, SegmentedControl, Select, SelectField, SelectGroup,
@@ -124,8 +124,13 @@ await checkConsumer(dependencies, (cwd, run) => {
       TabsTrigger, TagGroup, TagInput, TextField, TextareaField, ThemeScript,
       Timeline, TimelineItem, Toast, Toaster, Tooltip, Verbatim, toast,
       type BrandMarkProps, type ButtonProps, type ChoiceMenuProps, type IconButtonProps,
-      type RadarChartProps, type SelectFieldProps, type SkeletonProps, type TabsProps,
+      type InputProps, type RadarChartProps, type SelectFieldProps, type SkeletonProps, type TabsProps,
     } from '@closedwhu/luotopia-webkit';
+    import {
+      PRODUCT_DURATION_MS,
+      PRODUCT_RADIUS_VARS,
+      SPACE_PX,
+    } from '@closedwhu/luotopia-tokens';
     import {
       BrandMark as PrimitiveBrandMark,
       Button as PrimitiveButton,
@@ -139,6 +144,7 @@ await checkConsumer(dependencies, (cwd, run) => {
       Button as CompatControlsButton,
       Card as CompatControlsCard,
       IconButton as CompatControlsIconButton,
+      Input as CompatControlsInput,
       LinkButton as CompatControlsLinkButton,
       LoadingIndicator as CompatControlsLoading,
       Skeleton as CompatControlsSkeleton,
@@ -154,6 +160,7 @@ await checkConsumer(dependencies, (cwd, run) => {
       children:'English', options:[{value:'en', label:'English', lang:'en'}], value:'en', onSelect(){} };
     const props: ButtonProps = {busy:true, variant:'soft', size:'sm'};
     const iconProps: IconButtonProps = {'aria-label':'Copy API path', variant:'subtle'};
+    const inputProps: InputProps = {'aria-label':'Search courses', startAdornment:'/', endAdornment:'⌘K', size:'sm', invalid:false};
     const brandProps: BrandMarkProps = {size: 28, variant: 'squircle'};
     const selectProps: SelectFieldProps<'a' | 'b'> = {
       label: 'Sector',
@@ -177,7 +184,7 @@ await checkConsumer(dependencies, (cwd, run) => {
       DimensionBar, DistributionBars, Drawer, SubpathDrawer, DropdownMenu,
       DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
       DropdownMenuTrigger, EmptyState, Feedback, Field, FilterChips, FormRow,
-      IconButton, ImageLightbox, Kbd, LinkButton, LoadingIndicator, MediaGrid,
+      IconButton, ImageLightbox, Input, CompatControlsInput, Kbd, LinkButton, LoadingIndicator, MediaGrid,
       Pagination, SubpathPagination, PasswordField, Popover, PopoverContent, PopoverTrigger,
       PrimitiveBrandMark, PrimitiveSkeletonBlock, RadarChart, SubpathRadarChart,
       RadioGroup, RadioGroupItem, RatingInput, RatingStars, RetryNotice, ScoreHero,
@@ -188,7 +195,8 @@ await checkConsumer(dependencies, (cwd, run) => {
       ThemeScript, SubpathThemeScript, ThemeSelector, Timeline, TimelineItem, Toast,
       Toaster, Tooltip, SubpathTooltip, Verbatim, LanguageSelector, LocaleProvider,
       toast, useTheme, useDialog, usePreference, useLocale, choice, props, iconProps,
-      brandProps, selectProps, skeletonProps, tabsProps, radarProps,
+      inputProps, brandProps, selectProps, skeletonProps, tabsProps, radarProps,
+      SPACE_PX, PRODUCT_RADIUS_VARS, PRODUCT_DURATION_MS,
     ];
   `,
   );
@@ -216,14 +224,19 @@ await checkConsumer(dependencies, (cwd, run) => {
       ComboboxField, ConfirmDialog, DataTable, DataTableBody, DataTableCell,
       DataTableRow, DimensionBar, DistributionBars, Drawer, DropdownMenu,
       DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, EmptyState,
-      Field, FilterChips, FormRow, IconButton, Kbd, LinkButton, LoadingIndicator,
+      Field, FilterChips, FormRow, IconButton, Input, Kbd, LinkButton, LoadingIndicator,
       MediaGrid, Pagination, Popover, PopoverContent, PopoverTrigger, RadarChart,
       RadioGroup, RadioGroupItem, RatingInput, RatingStars, ScoreHero,
       SegmentedControl, SelectField, Skeleton, SkeletonAvatar, SkeletonBlock,
       SkeletonText, StatCard, StatusBanner, Surface, SwitchField, Tabs,
-      TabsContent, TabsList, TabsTrigger, TagInput, ThemeScript, Timeline,
+      TabsContent, TabsList, TabsTrigger, TagInput, TextField, ThemeScript, Timeline,
       TimelineItem, Toaster, Tooltip, Verbatim,
     } from '@closedwhu/luotopia-webkit';
+    import {
+      PRODUCT_DURATION_MS,
+      PRODUCT_RADIUS_VARS,
+      SPACE_PX,
+    } from '@closedwhu/luotopia-tokens';
     import { ThemeProvider, ThemeSelector } from '@closedwhu/luotopia-webkit/theme';
     import { LocaleProvider, LanguageSelector } from '@closedwhu/luotopia-webkit/i18n';
     import {
@@ -235,6 +248,37 @@ await checkConsumer(dependencies, (cwd, run) => {
     assert.equal(ControlsButton, Button);
     assert.equal(ControlsCard, Card);
     assert.equal(ControlsSkeleton, Skeleton);
+    assert.equal(SPACE_PX['4'], 16);
+    assert.equal(PRODUCT_RADIUS_VARS.md, 'var(--lt-radius-md)');
+    assert.equal(PRODUCT_DURATION_MS.normal, 160);
+
+    const inputHtml = renderToStaticMarkup(h(Input, {
+      'aria-label': 'Search courses',
+      size: 'sm',
+      invalid: true,
+      startAdornment: h('span', null, '/'),
+      endAdornment: h(Kbd, {keys: ['⌘', 'K']}),
+    }));
+    assert.ok(
+      inputHtml.includes('data-slot="lt-input-group"') &&
+      inputHtml.includes('data-slot="lt-input-start"') &&
+      inputHtml.includes('data-slot="lt-input-end"') &&
+      inputHtml.includes('data-control-focused="false"') &&
+      inputHtml.includes('data-invalid="true"') &&
+      inputHtml.includes('data-size="sm"'),
+      inputHtml,
+    );
+
+    const adornedFieldHtml = renderToStaticMarkup(h(TextField, {
+      label: 'Webhook',
+      startAdornment: 'https://',
+      error: 'Invalid host',
+    }));
+    assert.ok(
+      adornedFieldHtml.includes('data-slot="lt-input-start"') &&
+      adornedFieldHtml.includes('data-invalid="true"'),
+      adornedFieldHtml,
+    );
 
     const brandHtml = renderToStaticMarkup(h(BrandMark, {size: 28, label: 'Luotopia'}));
     assert.ok(brandHtml.includes('viewBox="151 120 720 720"') && brandHtml.includes('data-slot="lt-brand-mark"'), brandHtml);

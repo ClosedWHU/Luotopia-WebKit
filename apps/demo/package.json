@@ -1,6 +1,12 @@
 {
   "name": "@closedwhu/luotopia-webkit-demo",
   "private": true,
+  "browserslist": [
+    "chrome 66",
+    "safari 12",
+    "firefox 68",
+    "edge 88"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build && astro build --root marketing",

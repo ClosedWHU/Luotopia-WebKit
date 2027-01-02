@@ -21,10 +21,21 @@ const secondaryClass = `lt-btn ${surface === "panel" ? "lt-inset-raised" : "glas
 </div>
 
 <style>
-  .lt-btn {
+  a.lt-btn {
+    text-decoration: none;
     transition:
-      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transform var(--lt-duration-normal) var(--lt-ease-emphasized),
+      box-shadow var(--lt-duration-normal) var(--lt-ease-emphasized);
+  }
+
+  a.lt-btn.filled-glass,
+  a.lt-btn.filled-glass :global(:is(span, svg)) {
+    color: var(--lt-btn-filled-fg);
+  }
+
+  a.lt-btn:not(.filled-glass),
+  a.lt-btn:not(.filled-glass) :global(:is(span, svg)) {
+    color: var(--lt-color-on-surface);
   }
 
   /* Never stack backdrop-filter when Actions sits inside an already blurred .glass card */
@@ -52,7 +63,7 @@ const secondaryClass = `lt-btn ${surface === "panel" ? "lt-inset-raised" : "glas
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .lt-btn,
+    a.lt-btn,
     .lt-btn-filled:hover,
     .lt-btn:not(.lt-btn-filled):hover {
       transition: none;

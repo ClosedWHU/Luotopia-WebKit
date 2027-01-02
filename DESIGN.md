@@ -79,28 +79,41 @@
   - Render HTTP methods, API paths, headers (`X-Api-Key`), permission scopes (`dining:read`), course codes, and commit hashes in `--lt-font-mono`.
 - **10+ Locale & RTL Defense**:
   - Never set fixed pixel widths on buttons or menus containing text. Add `min-width: 0` to flex/grid text children.
-  - Use CSS logical properties (`inset-inline-start`, `padding-inline-end`, `margin-inline-start`, `text-align: start`) so RTL locales (`dir="rtl"`) mirror automatically.
+  - Use CSS logical properties (`inset-inline-start`, `padding-inline-end`, `margin-inline-start`, `text-align: start`) so RTL locales (`dir="rtl"`) mirror automatically. When physical directional transforms are unavoidable (switches, chevrons, slide-over drawers), target `[dir='rtl']` attribute selectors — never `:dir(rtl)` in comma-separated rules.
   - Wrap brand names (`Luotopia`, `WHU.sb`), env keys, and protocol tokens in `<Verbatim>` (`translate="no"`). Render keyboard shortcuts with `<Kbd>` using non-breaking spaces (`⌘\u00A0K`, `10\u00A0MB`) and single-character ellipsis (`…`).
 
 ---
 
-## 4. Spacing, Concentric Radii, Focus & Motion
+## 4. Spacing, Concentric Radii, Focus, Motion & Engine Baseline
 
-- **4px Base Grid**: Align paddings, gaps, and control heights to `4px` multiples (`4, 8, 12, 16, 20, 24, 32, 48, 64`). Use `compact` density (`32px` header / `36px` row) for `DataTable` views and `comfortable` spacing for forms and identity verification.
-- **Concentric Radius Ladder**:
-  - `--lt-radius-xs`: `4px` (`<Kbd>`, inner segment pills)
-  - `--lt-radius-sm`: `6px` (`<Badge>`)
+- **4px Base Spacing Scale & Workspace Containers**:
+  - Resolve layout paddings, gaps, and offsets through canonical `--lt-space-*` tokens aligned to `4px` multiples (with `1px`/`2px`/`6px`/`10px`/`14px` micro-steps for optical control borders and compact rows): `--lt-space-0` (`0px`), `--lt-space-px` (`1px`), `--lt-space-0-5` (`2px`), `--lt-space-1` (`4px`), `--lt-space-1-5` (`6px`), `--lt-space-2` (`8px`), `--lt-space-2-5` (`10px`), `--lt-space-3` (`12px`), `--lt-space-3-5` (`14px`), `--lt-space-4` (`16px`), `--lt-space-5` (`20px`), `--lt-space-6` (`24px`), `--lt-space-7` (`28px`), `--lt-space-8` (`32px`), `--lt-space-9` (`36px`), `--lt-space-10` (`40px`), `--lt-space-12` (`48px`), and `--lt-space-16` (`64px`).
+  - Constrain page widths with ergonomic container tokens: `--lt-container-narrow` (`48rem` / forms & auth), `--lt-container-reading` (`56rem` / long-form & forum threads), `--lt-container-standard` (`72rem` / campus directories), and `--lt-container-workspace` (`82rem` / multi-pane data workbenches).
+  - Use `compact` density (`34px` header / `38px` row) for `DataTable` views and `comfortable` spacing for forms and identity verification.
+- **Concentric Radius Ladder & Border Geometry**:
+  - `--lt-border-width`: `1px`; `--lt-ring-width`: `2px`
+  - `--lt-radius-none`: `0px` (flush edges)
+  - `--lt-radius-xs`: `4px` (`<Kbd>`, checkboxes)
+  - `--lt-radius-sm`: `6px` (`<Badge>`, tooltips)
   - `--lt-radius-md`: `8px` (`--lt-control` — buttons, inputs, selects, code blocks, notices, toasts)
-  - `--lt-radius-lg`: `12px` (`--lt-card` — cards, dropdown menus, data tables, empty states)
-  - `--lt-radius-xl`: `16px` (`--lt-dialog-radius` — modal & alert dialogs)
-  - `--lt-radius-full`: `9999px` (avatars, status dots)
+  - `--lt-radius-lg`: `12px` (`--lt-card` — cards, floating menus, data tables, empty states)
+  - `--lt-radius-xl`: `16px` (`--lt-dialog-radius` — modal & alert dialogs, lightboxes)
+  - `--lt-radius-2xl`: `20px`; `--lt-radius-3xl`: `24px`
+  - `--lt-radius-full`: `9999px` (avatars, pills, switches, status dots)
+  - Component-specific concentric tokens: `--lt-radius-segment` (`max(4px, calc(var(--lt-control) - 3px))` for segmented & pill-tab triggers), `--lt-radius-medallion` (`10px` for `40px` `EmptyState` medallions), and `--lt-radius-squircle` (`28%` for `BrandMark` squircle plates).
   - Nested filled/bordered boxes MUST obey `R_inner = max(4px, R_outer - Padding)`.
-- **Double-Ring `:focus-visible` & Hit Targets**:
-  - Never strip focus outlines without replacing them with `--lt-focus-ring` (`0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring)`) on `:focus-visible` and `:focus-within` on `.lt-input-group` wrappers.
+- **Unified Composite Focus Ring & Hit Targets**:
+  - Never strip focus outlines without replacing them with `--lt-focus-ring` (`0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring)`) on `:focus-visible`.
+  - Composite input shells (`<Input>`, `<TextField>`, `<PasswordField>`, `<TextareaField>`, `<TagInput>`) track input focus via `data-control-focused="true" | "false"` on `.lt-input-group` so the outer container draws **one** unified `--lt-focus-ring` around adornments and text together, inner `<input>`/`<textarea>` reset both `outline: none` and `box-shadow: none`, and focusing inner action buttons (`.lt-password-toggle`, `.lt-tag-remove`, `.lt-combobox-clear`) or triggers inside `overflow: hidden`/`auto` tracks (`.lt-collapsible-trigger`, `.lt-tabs-trigger`, `.lt-segmented > button`, `.lt-combobox-search-wrap`) renders a clip-proof inset `2px` `--lt-ring` without double-ringing the outer shell.
   - Desktop fine-pointer icon controls minimum `32×32px`; touch coarse-pointer hit targets minimum `44×44px`.
   - Set `scroll-padding-top: var(--lt-scroll-offset)` on `<html>` and honor `env(safe-area-inset-*)` (`--lt-safe-*`) on sticky bars, dialogs, and root toasts.
 - **Motion Discipline**:
   - Never use `transition: all` or `transition-all`.
-  - Animate explicit paint/compositor properties using `--lt-duration-fast` (`100ms` for navigation/menu highlights), `--lt-duration-normal` (`160ms` for buttons/inputs), and `--lt-duration-overlay` (`200ms` for dialogs/popovers).
+  - Animate explicit paint/compositor properties using canonical durations (`--lt-duration-instant` `0ms`, `--lt-duration-fast` `100ms`, `--lt-duration-normal` `160ms`, `--lt-duration-overlay` `200ms`, `--lt-duration-moderate` `240ms`, `--lt-duration-slow` `320ms`, `--lt-duration-spin` `850ms`, `--lt-duration-pulse` `1600ms`), curves (`--lt-ease-out` / `--lt-ease`, `--lt-ease-emphasized`, `--lt-ease-in-out`, `--lt-ease-in`, `--lt-ease-spring`, `--lt-ease-linear`), and transition tokens (`--lt-transition-colors`, `--lt-transition-control`, `--lt-transition-transform`).
+- **Chromium 92 / Chrome 66 WebView Compatibility Baseline**:
+  - Declare explicit `"browserslist": ["chrome 66", "safari 12", "firefox 68", "edge 88"]` in web app manifests so bundlers transpile ES2022 `static {}` class blocks.
+  - Never write ungated `color-mix()` in component or app stylesheets; consume pre-computed semantic tokens (`--lt-tint-border`, `--lt-success-border`, `--lt-warning-border`, `--lt-error-border`, `--lt-ring-halo`, `--lt-chart-area-fill`).
+  - Never use `:has()` or `:dir()` outside forgiving `:where()` wrappers (where an unsupported selector poisons the entire comma-separated rule); bind explicit `data-disabled`, `data-invalid`, `data-clearable`, `data-expanded`, and `[dir='rtl']` state attributes instead.
+  - Precede every `dvh`/`svh`/`lvh`/`dvw` declaration with a matching `vh`/`vw` fallback line, pair HTML `inert` on closed collapsible regions with `visibility: hidden`, gate `transition-behavior: allow-discrete` inside `@supports (transition-behavior: allow-discrete)`, and guard `MediaQueryList.addEventListener` with `.addListener` fallback.
 - **Brand Mark Rules**:
   - Official flat SVG marks minimum height `24px` with `>= 1/4` height clear space. Use colored/dark mark on light surfaces and crisp light/white mark on dark surfaces; never stretch, recolor arbitrarily, or apply drop shadows in operational UI chrome.

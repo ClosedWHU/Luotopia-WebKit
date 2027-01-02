@@ -169,6 +169,97 @@ const CATEGORICAL_COURSES = [
   { step: 8, code: 'BI1020', name: 'Ecology & East Lake · 生态导论', gpa: '3.91', share: '53.9%' },
 ] as const;
 
+const RADIUS_SPECS = [
+  { token: '--lt-radius-none', value: '0px', role: 'Flush table edges' },
+  { token: '--lt-radius-xs', value: '4px', role: 'Kbd & checkboxes' },
+  { token: '--lt-radius-sm', value: '6px', role: 'Badges & tooltips' },
+  { token: '--lt-radius-md', value: '8px', role: '--lt-control · Buttons & inputs' },
+  { token: '--lt-radius-lg', value: '12px', role: '--lt-card · Cards & popovers' },
+  { token: '--lt-radius-xl', value: '16px', role: '--lt-dialog-radius · Modal dialogs' },
+  { token: '--lt-radius-2xl', value: '20px', role: 'Hero showcase cards' },
+  { token: '--lt-radius-3xl', value: '24px', role: 'Large feature stages' },
+  { token: '--lt-radius-full', value: '9999px', role: 'Avatars, pills & switches' },
+  { token: '--lt-radius-segment', value: '5px', role: 'Concentric pill segments' },
+  { token: '--lt-radius-medallion', value: '10px', role: 'EmptyState 40px medallion' },
+  { token: '--lt-radius-squircle', value: '28%', role: 'BrandMark squircle plate' },
+] as const;
+
+const SPACE_SPECS = [
+  { token: '--lt-space-0', px: '0px', usage: 'Reset' },
+  { token: '--lt-space-0-5', px: '2px', usage: 'Switch & password toggle inset' },
+  { token: '--lt-space-1', px: '4px', usage: 'Floating menu & segment track padding' },
+  { token: '--lt-space-1-5', px: '6px', usage: 'Field label stack & badge gap' },
+  { token: '--lt-space-2', px: '8px', usage: 'Button icon gap & compact stack' },
+  { token: '--lt-space-2-5', px: '10px', usage: 'Toast & option inline padding' },
+  { token: '--lt-space-3', px: '12px', usage: 'Control inline padding & row gap' },
+  { token: '--lt-space-3-5', px: '14px', usage: 'Form row & detail pane gap' },
+  { token: '--lt-space-4', px: '16px', usage: 'Compact card & surface padding' },
+  { token: '--lt-space-5', px: '20px', usage: 'Standard card & dialog padding' },
+  { token: '--lt-space-6', px: '24px', usage: 'Large surface & viewport gutter' },
+  { token: '--lt-space-8', px: '32px', usage: 'Section & modal viewport margin' },
+  { token: '--lt-space-10', px: '40px', usage: 'Medallion & mobile sheet clearance' },
+  { token: '--lt-space-12', px: '48px', usage: 'Major layout column gap' },
+  { token: '--lt-space-16', px: '64px', usage: 'Page hero vertical rhythm' },
+] as const;
+
+const CONTAINER_SPECS = [
+  { token: '--lt-container-narrow', value: '48rem (768px)', usage: 'Focused forms & auth' },
+  { token: '--lt-container-reading', value: '56rem (896px)', usage: 'Forum threads & docs' },
+  { token: '--lt-container-standard', value: '72rem (1152px)', usage: 'Standard campus views' },
+  { token: '--lt-container-workspace', value: '82rem (1312px)', usage: 'Multi-pane data workbench' },
+] as const;
+
+const MOTION_SPECS = [
+  {
+    durationToken: '--lt-duration-instant',
+    duration: '0ms',
+    easeToken: '--lt-ease-linear',
+    role: 'Reduced-motion & instant state snaps',
+  },
+  {
+    durationToken: '--lt-duration-fast',
+    duration: '100ms',
+    easeToken: '--lt-ease-out',
+    role: 'Menu highlights, tabs & active press',
+  },
+  {
+    durationToken: '--lt-duration-normal',
+    duration: '160ms',
+    easeToken: '--lt-ease',
+    role: 'Buttons, inputs, switches & focus rings',
+  },
+  {
+    durationToken: '--lt-duration-overlay',
+    duration: '200ms',
+    easeToken: '--lt-ease-emphasized',
+    role: 'Dialogs, drawers, popovers & collapsibles',
+  },
+  {
+    durationToken: '--lt-duration-moderate',
+    duration: '240ms',
+    easeToken: '--lt-ease-in-out',
+    role: 'Distribution bars & chart fills',
+  },
+  {
+    durationToken: '--lt-duration-slow',
+    duration: '320ms',
+    easeToken: '--lt-ease-spring',
+    role: 'Large layout disclosures & warm handoff',
+  },
+  {
+    durationToken: '--lt-duration-spin',
+    duration: '850ms',
+    easeToken: '--lt-ease-linear',
+    role: 'Busy button & inline loading spinners',
+  },
+  {
+    durationToken: '--lt-duration-pulse',
+    duration: '1600ms',
+    easeToken: '--lt-ease-in-out',
+    role: 'Zero-CLS skeleton shimmer cycle',
+  },
+] as const;
+
 const CAMPUS_OPTIONS = [
   { value: 'liberal-arts', label: '文理学部 · Arts & Sciences' },
   { value: 'engineering', label: '工学部 · Engineering' },
@@ -334,6 +425,7 @@ export function LivingStyleGuide() {
   const [sector, setSector] = useState('liberal-arts');
   const [secretVisible, setSecretVisible] = useState(false);
   const [revoking, setRevoking] = useState(false);
+  const [motionShifted, setMotionShifted] = useState(false);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -498,7 +590,7 @@ export function LivingStyleGuide() {
                     <Verbatim mono>{course.code}</Verbatim> ·{' '}
                     <span className="lt-tabular">GPA {course.gpa}</span>
                   </div>
-                  <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>{course.name}</div>
+                  <div style={{ fontSize: '0.75rem' }}>{course.name}</div>
                 </div>
                 <span className="lt-tabular" style={{ fontSize: '0.75rem' }}>
                   {r ? `${r.toFixed(1)}:1` : course.share}
@@ -509,7 +601,139 @@ export function LivingStyleGuide() {
         </div>
       </section>
 
-      {/* 3. Workspace Composition */}
+      {/* 3. Normalized Shape, Spacing, Container & Motion Tokens */}
+      <section
+        id="spatial-motion-tokens"
+        className="design-section"
+        aria-labelledby="heading-spatial-motion"
+      >
+        <div className="design-section-head">
+          <h2 id="heading-spatial-motion">Shape, Spacing &amp; Motion Scales</h2>
+          <p>
+            Concentric corner radii (<Verbatim mono>--lt-radius-*</Verbatim>), 4px spatial grid (
+            <Verbatim mono>--lt-space-*</Verbatim>), and explicit compositor motion curves (
+            <Verbatim mono>--lt-duration-*</Verbatim> / <Verbatim mono>--lt-ease-*</Verbatim>).
+          </p>
+        </div>
+
+        <div className="token-spec-grid">
+          {RADIUS_SPECS.map((spec) => (
+            <div className="radius-card" key={spec.token}>
+              <div
+                className="radius-preview"
+                style={{ borderRadius: `var(${spec.token})` }}
+              >
+                {spec.value}
+              </div>
+              <div className="slate-meta">
+                <Verbatim mono>{spec.token}</Verbatim>
+              </div>
+              <span className="slate-role">{spec.role}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="workspace-grid">
+          <DataTable density="compact" caption="4px spacing scale tokens">
+            <DataTableHead>
+              <DataTableRow>
+                <DataTableHeaderCell>Token</DataTableHeaderCell>
+                <DataTableHeaderCell numeric>Size</DataTableHeaderCell>
+                <DataTableHeaderCell>Scale</DataTableHeaderCell>
+                <DataTableHeaderCell>Primary Role</DataTableHeaderCell>
+              </DataTableRow>
+            </DataTableHead>
+            <DataTableBody>
+              {SPACE_SPECS.map((item) => (
+                <DataTableRow key={item.token}>
+                  <DataTableCell mono>
+                    <Verbatim mono>{item.token}</Verbatim>
+                  </DataTableCell>
+                  <DataTableCell numeric>{item.px}</DataTableCell>
+                  <DataTableCell>
+                    <span className="space-bar-track" aria-hidden="true">
+                      <span
+                        className="space-bar-fill"
+                        style={{ width: `var(${item.token})` }}
+                      />
+                    </span>
+                  </DataTableCell>
+                  <DataTableCell>{item.usage}</DataTableCell>
+                </DataTableRow>
+              ))}
+            </DataTableBody>
+          </DataTable>
+
+          <div className="bento-stack">
+            <DataTable density="compact" caption="Workspace container width tokens">
+              <DataTableHead>
+                <DataTableRow>
+                  <DataTableHeaderCell>Container Token</DataTableHeaderCell>
+                  <DataTableHeaderCell numeric>Max Width</DataTableHeaderCell>
+                  <DataTableHeaderCell>Layout Scope</DataTableHeaderCell>
+                </DataTableRow>
+              </DataTableHead>
+              <DataTableBody>
+                {CONTAINER_SPECS.map((item) => (
+                  <DataTableRow key={item.token}>
+                    <DataTableCell mono>
+                      <Verbatim mono>{item.token}</Verbatim>
+                    </DataTableCell>
+                    <DataTableCell numeric>{item.value}</DataTableCell>
+                    <DataTableCell>{item.usage}</DataTableCell>
+                  </DataTableRow>
+                ))}
+              </DataTableBody>
+            </DataTable>
+
+            <Card density="compact">
+              <CardHeader>
+                <div>
+                  <CardTitle>Motion Durations &amp; Easing Curves</CardTitle>
+                </div>
+                <CardAction>
+                  <Button
+                    size="sm"
+                    variant="soft"
+                    onClick={() => setMotionShifted((prev) => !prev)}
+                  >
+                    {motionShifted ? 'Reset motion' : 'Replay motion'}
+                  </Button>
+                </CardAction>
+              </CardHeader>
+              <CardContent>
+                <div className="motion-grid">
+                  {MOTION_SPECS.map((spec) => (
+                    <div className="motion-card" key={spec.durationToken}>
+                      <div className="slate-meta">
+                        <Verbatim mono>{spec.durationToken}</Verbatim>
+                        <span className="lt-tabular">{spec.duration}</span>
+                      </div>
+                      <div
+                        className="motion-track"
+                        data-shifted={motionShifted ? 'true' : undefined}
+                        aria-hidden="true"
+                      >
+                        <span
+                          className="motion-puck"
+                          style={{
+                            transition: `transform var(${spec.durationToken}) var(${spec.easeToken})`,
+                          }}
+                        />
+                      </div>
+                      <span className="slate-role">
+                        <Verbatim mono>{spec.easeToken}</Verbatim> · {spec.role}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Workspace Composition */}
       <section className="design-section" aria-labelledby="heading-workspace">
         <div className="design-section-head">
           <h2 id="heading-workspace">Workspace Composition</h2>

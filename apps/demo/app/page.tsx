@@ -54,7 +54,7 @@ export default function Page() {
               <div className="workbench-intro">
                 <div className="workbench-meta">
                   <Badge variant="primary" mono>
-                    @closedwhu/luotopia-webkit@0.8.1
+                    @closedwhu/luotopia-webkit@0.9.0
                   </Badge>
                   <span>React 19 · Astro</span>
                 </div>
@@ -200,9 +200,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </section>
 
           <section id="field" tabIndex={-1}>
-            <h2>TextField &amp; Validation</h2>
+            <h2>Input, TextField &amp; Adornments</h2>
             <p>
-              Clear the input or enter more than 28 characters to preview validation errors.
+              Use <code>Input</code> for standalone composite search or toolbar controls and{' '}
+              <code>TextField</code> for labeled form fields. Clear the key name or enter more than
+              28 characters to preview validation errors.
             </p>
             <FieldDemo />
           </section>

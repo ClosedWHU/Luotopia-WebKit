@@ -1,6 +1,7 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const tokensDir = join(rootDir, 'packages', 'tokens');
@@ -309,11 +310,48 @@ function resolveColor(name, map) {
   return null;
 }
 
-// ── 1. Package Manifest & Export Verification ──
+// ── 1. Package Manifest, Export & Chromium-92 CSS Syntax Verification ──
 
 const pkg = JSON.parse(readFileSync(join(tokensDir, 'package.json'), 'utf8'));
+if (pkg.type !== 'module') {
+  fail(`packages/tokens/package.json must declare "type": "module"`);
+}
+const rootExport = pkg.exports?.['.'];
+if (
+  !rootExport ||
+  typeof rootExport !== 'object' ||
+  rootExport.types !== './dist/index.d.ts' ||
+  rootExport.import !== './dist/index.js'
+) {
+  fail(
+    `packages/tokens/package.json must export "." as { "types": "./dist/index.d.ts", "import": "./dist/index.js" }`,
+  );
+} else {
+  const missingBuild = [rootExport.types, rootExport.import].some(
+    (relTarget) => !existsSync(join(tokensDir, relTarget.replace(/^\.\//, ''))),
+  );
+  if (missingBuild) {
+    execFileSync('pnpm', ['--filter', '@closedwhu/luotopia-tokens', 'build'], {
+      cwd: rootDir,
+      stdio: 'inherit',
+      shell: process.platform === 'win32',
+    });
+  }
+  for (const relTarget of [rootExport.types, rootExport.import]) {
+    const absTarget = join(tokensDir, relTarget.replace(/^\.\//, ''));
+    if (!existsSync(absTarget)) {
+      fail(`packages/tokens/package.json "." export target "${relTarget}" is missing (run build first)`);
+    }
+  }
+}
+
 const cssFiles = readdirSync(srcDir).filter((f) => f.endsWith('.css')).sort();
-const exportedTargets = new Set(Object.values(pkg.exports).map((p) => p.replace(/^\.\/src\//, '')));
+const cssExportEntries = Object.entries(pkg.exports).filter(([subpath]) => subpath !== '.');
+const exportedTargets = new Set(
+  cssExportEntries
+    .filter(([, target]) => typeof target === 'string')
+    .map(([, target]) => target.replace(/^\.\/src\//, '')),
+);
 
 for (const file of cssFiles) {
   if (!/^[a-z0-9-]+\.css$/.test(file)) {
@@ -324,8 +362,26 @@ for (const file of cssFiles) {
   }
   const fileBlocks = parseCssBlocks(readFileSync(join(srcDir, file), 'utf8'));
   checkPrefixOrder(`packages/tokens/src/${file}`, fileBlocks);
+  for (const block of fileBlocks) {
+    const inColorMixSupports = block.ancestors.some(
+      (a) => a.includes('@supports') && a.includes('color-mix'),
+    );
+    if (!inColorMixSupports) {
+      for (const [prop, val] of [...block.props.entries(), ...block.nonCustomProps]) {
+        if (val.includes('color-mix(')) {
+          fail(
+            `packages/tokens/src/${file} (${block.selector}) contains ungated color-mix() in ${prop}: ${val} (breaks Chromium 92)`,
+          );
+        }
+      }
+    }
+  }
 }
-for (const [subpath, target] of Object.entries(pkg.exports)) {
+for (const [subpath, target] of cssExportEntries) {
+  if (typeof target !== 'string') {
+    fail(`package.json CSS export "${subpath}" must map to a string path`);
+    continue;
+  }
   const rel = target.replace(/^\.\/src\//, '');
   if (!cssFiles.includes(rel)) {
     fail(`package.json export "${subpath}" -> "${target}" points to missing file`);
@@ -370,6 +426,10 @@ const lightInsetHex = new Map();
 const lightInsetOklch = new Map();
 const darkInsetHex = new Map();
 const darkInsetOklch = new Map();
+const darkRaisedExplicitHex = new Map();
+const darkRaisedMediaHex = new Map();
+const darkRaisedExplicitOklch = new Map();
+const darkRaisedMediaOklch = new Map();
 
 for (const block of [...brandBlocks, ...productBlocks]) {
   if (block.props.size === 0) continue;
@@ -393,10 +453,12 @@ for (const block of [...brandBlocks, ...productBlocks]) {
   }
 
   const isInset = block.selector.includes("[data-surface='inset']");
+  const isRaised = block.selector.includes("[data-elevation='raised']");
   const isDarkSelector =
     block.selector.includes("[data-theme='dark']") || block.selector.includes('.dark');
   const isRootLight =
     !isInset &&
+    !isRaised &&
     !isDarkSelector &&
     !inDarkMedia &&
     (block.selector === ':root' || block.selector.startsWith(':root,'));
@@ -410,6 +472,19 @@ for (const block of [...brandBlocks, ...productBlocks]) {
       for (const [k, v] of block.props) lightInsetHex.set(k, v);
     } else if (!isDarkSelector && !inDarkMedia && inOklchSupports) {
       for (const [k, v] of block.props) lightInsetOklch.set(k, v);
+    }
+    continue;
+  }
+
+  if (isRaised) {
+    if (isDarkSelector && !inDarkMedia && !inOklchSupports) {
+      for (const [k, v] of block.props) darkRaisedExplicitHex.set(k, v);
+    } else if (inDarkMedia && !inOklchSupports) {
+      for (const [k, v] of block.props) darkRaisedMediaHex.set(k, v);
+    } else if (isDarkSelector && !inDarkMedia && inOklchSupports) {
+      for (const [k, v] of block.props) darkRaisedExplicitOklch.set(k, v);
+    } else if (inDarkMedia && inOklchSupports) {
+      for (const [k, v] of block.props) darkRaisedMediaOklch.set(k, v);
     }
     continue;
   }
@@ -446,6 +521,8 @@ function checkMapParity(label, mapA, mapB) {
 
 checkMapParity('product.css dark sRGB parity', darkExplicitHex, darkMediaHex);
 checkMapParity('product.css dark OKLCH parity', darkExplicitOklch, darkMediaOklch);
+checkMapParity('product.css dark raised sRGB parity', darkRaisedExplicitHex, darkRaisedMediaHex);
+checkMapParity('product.css dark raised OKLCH parity', darkRaisedExplicitOklch, darkRaisedMediaOklch);
 
 const lightOklch = new Map([...lightHex, ...lightOklchOverlay]);
 const darkHex = new Map([...lightHex, ...darkExplicitHex]);
@@ -479,6 +556,30 @@ function verifyOklchConsistency(modeLabel, baseMap, overlayKeys, fullOklchMap) {
 
 verifyOklchConsistency('Light', lightHex, lightOklchOverlay.keys(), lightOklch);
 verifyOklchConsistency('Dark', darkHex, darkExplicitOklch.keys(), darkOklch);
+if (!darkRaisedExplicitHex.has('--lt-input') || !darkRaisedExplicitOklch.has('--lt-input')) {
+  fail(`[Dark Raised] Missing contextual --lt-input lift for raised overlays (sRGB + @supports oklch)`);
+}
+verifyOklchConsistency(
+  'Dark Raised',
+  new Map([...darkHex, ...darkRaisedExplicitHex]),
+  darkRaisedExplicitOklch.keys(),
+  new Map([...darkOklch, ...darkRaisedExplicitHex, ...darkRaisedExplicitOklch]),
+);
+
+const requiredDualModeOklchTokens = [
+  '--lt-tint-border',
+  '--lt-success-border',
+  '--lt-warning-border',
+  '--lt-error-border',
+  '--lt-ring-halo',
+  '--lt-chart-area-fill',
+];
+for (const token of requiredDualModeOklchTokens) {
+  if (!lightHex.has(token)) fail(`[Light sRGB] Missing ${token}`);
+  if (!lightOklchOverlay.has(token)) fail(`[Light OKLCH] Missing @supports oklch() override for ${token}`);
+  if (!darkExplicitHex.has(token)) fail(`[Dark sRGB] Missing ${token}`);
+  if (!darkExplicitOklch.has(token)) fail(`[Dark OKLCH] Missing @supports oklch() override for ${token}`);
+}
 
 // Surface lightness stepping check (FND-12, FND-13)
 {
@@ -549,6 +650,37 @@ if (!/--color-accent:\s*var\(--lt-accent\)\s*;/.test(productTailwindCss)) {
   fail(`product-tailwind.css must map --color-accent to var(--lt-accent) (REG-WK-08)`);
 }
 
+const requiredProductTailwindBridges = [
+  '--color-tint-border',
+  '--color-success-border',
+  '--color-warning-border',
+  '--color-error-border',
+  '--color-ring-halo',
+  '--color-chart-area-fill',
+  '--radius-none',
+  '--radius-2xl',
+  '--radius-3xl',
+  '--radius-dialog',
+  '--radius-segment',
+  '--radius-medallion',
+  '--radius-squircle',
+  '--container-narrow',
+  '--container-reading',
+  '--container-standard',
+  '--container-workspace',
+  '--ease-out',
+  '--ease-emphasized',
+  '--ease-in-out',
+  '--ease-in',
+  '--ease-spring',
+  '--ease-linear',
+];
+for (const bridge of requiredProductTailwindBridges) {
+  if (!productTailwindCss.includes(`${bridge}:`)) {
+    fail(`product-tailwind.css missing @theme inline bridge for ${bridge}`);
+  }
+}
+
 const requiredProductTokens = [
   '--lt-brand-blue',
   '--lt-brand-mountain',
@@ -585,12 +717,18 @@ const requiredProductTokens = [
   '--lt-line',
   '--lt-border-strong',
   '--lt-border-hover',
+  '--lt-tint-border',
+  '--lt-success-border',
+  '--lt-warning-border',
+  '--lt-error-border',
   '--lt-input',
   '--lt-stroke',
   '--lt-ring',
   '--lt-focus',
   '--lt-ring-offset',
   '--lt-focus-ring',
+  '--lt-ring-halo',
+  '--lt-chart-area-fill',
   '--lt-scrim',
   '--lt-scrollbar-thumb',
   '--lt-scrollbar-thumb-hover',
@@ -598,15 +736,45 @@ const requiredProductTokens = [
   '--lt-shade-sm',
   '--lt-shadow-overlay',
   '--lt-shade-lg',
+  '--lt-border-width',
+  '--lt-ring-width',
+  '--lt-radius-none',
   '--lt-radius-xs',
   '--lt-radius-sm',
   '--lt-radius-md',
   '--lt-radius-lg',
   '--lt-radius-xl',
+  '--lt-radius-2xl',
+  '--lt-radius-3xl',
   '--lt-radius-full',
   '--lt-control',
   '--lt-card',
   '--lt-dialog-radius',
+  '--lt-radius-segment',
+  '--lt-radius-medallion',
+  '--lt-radius-squircle',
+  '--lt-space-0',
+  '--lt-space-px',
+  '--lt-space-0-5',
+  '--lt-space-1',
+  '--lt-space-1-5',
+  '--lt-space-2',
+  '--lt-space-2-5',
+  '--lt-space-3',
+  '--lt-space-3-5',
+  '--lt-space-4',
+  '--lt-space-5',
+  '--lt-space-6',
+  '--lt-space-7',
+  '--lt-space-8',
+  '--lt-space-9',
+  '--lt-space-10',
+  '--lt-space-12',
+  '--lt-space-16',
+  '--lt-container-narrow',
+  '--lt-container-reading',
+  '--lt-container-standard',
+  '--lt-container-workspace',
   '--lt-weight-regular',
   '--lt-weight-medium',
   '--lt-weight-semibold',
@@ -619,13 +787,27 @@ const requiredProductTokens = [
   '--lt-leading-ui',
   '--lt-leading-prose',
   '--lt-measure-prose',
+  '--lt-duration-instant',
   '--lt-duration-fast',
   '--lt-duration-normal',
   '--lt-duration-overlay',
+  '--lt-duration-moderate',
+  '--lt-duration-slow',
+  '--lt-duration-spin',
+  '--lt-duration-pulse',
   '--lt-quick',
   '--lt-normal',
   '--lt-enter',
+  '--lt-ease-out',
   '--lt-ease',
+  '--lt-ease-emphasized',
+  '--lt-ease-in-out',
+  '--lt-ease-in',
+  '--lt-ease-spring',
+  '--lt-ease-linear',
+  '--lt-transition-colors',
+  '--lt-transition-control',
+  '--lt-transition-transform',
   '--lt-glass-bg',
   '--lt-glass-border',
   '--lt-safe-top',
@@ -677,6 +859,8 @@ const productContrastChecks = [
   ['--lt-input', '--lt-canvas', 3.0, 'form control --lt-input border vs canvas'],
   ['--lt-input', '--lt-surface', 3.1, 'form control --lt-input border vs surface'],
   ['--lt-input', '--lt-surface-subtle', 3.0, 'form control --lt-input border vs surface-subtle'],
+  ['--lt-star-fill', '--lt-surface', 3.0, 'star-fill glyph vs surface'],
+  ['--lt-star-fill', '--lt-tint', 3.0, 'star-fill glyph vs tint'],
   ['--lt-ring', '--lt-ring-offset', 3.0, 'focus ring vs ring-offset'],
   ...Array.from({ length: 8 }, (_, i) => [
     `--lt-cat-${i + 1}`,
@@ -731,6 +915,22 @@ for (const [modeLabel, map, insetOverlay] of [
       `[${modeLabel}] [data-surface='inset'] --lt-input vs --lt-surface-inset FAIL: ${insetRatio.toFixed(2)}:1 < 3.0:1`,
     );
   }
+
+  if (modeLabel.includes('Dark')) {
+    const raisedOverlay = modeLabel.includes('OKLCH')
+      ? new Map([...darkRaisedExplicitHex, ...darkRaisedExplicitOklch])
+      : darkRaisedExplicitHex;
+    const raisedMap = new Map([...map, ...raisedOverlay]);
+    const raisedInput = resolveColor('--lt-input', raisedMap);
+    const raisedBg = resolveColor('--lt-surface-raised', raisedMap);
+    const raisedRatio = raisedInput && raisedBg ? contrastRatio(raisedInput.rgba, raisedBg.rgba) : 0;
+    verifiedPairs++;
+    if (raisedRatio + 1e-6 < 3.0) {
+      fail(
+        `[${modeLabel}] [data-elevation='raised'] --lt-input vs --lt-surface-raised FAIL: ${raisedRatio.toFixed(2)}:1 < 3.0:1`,
+      );
+    }
+  }
 }
 
 // Verify floating glass chrome >= 80% opacity floor (0.84 target)
@@ -761,6 +961,7 @@ const mktDark = new Map([...mktLight, ...mktDarkOverrides]);
 const requiredMarketingTokens = [
   '--lt-color-canvas',
   '--lt-color-surface',
+  '--lt-color-surface-container',
   '--lt-color-on-surface',
   '--lt-color-on-surface-variant',
   '--lt-color-outline',
@@ -812,6 +1013,36 @@ const requiredMarketingTokens = [
   '--lt-showcase-tag-fg',
   '--lt-showcase-tag-border',
   '--lt-shot-spinner-track',
+  '--lt-btn-filled-base',
+  '--lt-btn-filled-bg',
+  '--lt-btn-filled-fg',
+  '--lt-hairline-glass',
+  '--lt-radius-xs',
+  '--lt-radius-sm',
+  '--lt-radius-md',
+  '--lt-radius-control',
+  '--lt-radius-nested',
+  '--lt-radius-bar',
+  '--lt-radius-card',
+  '--lt-radius-group',
+  '--lt-radius-full',
+  '--lt-radius-squircle',
+  '--lt-ease-emphasized',
+  '--lt-ease-standard',
+  '--lt-ease-in',
+  '--lt-ease-out',
+  '--lt-ease-in-out',
+  '--lt-ease-linear',
+  '--lt-duration-fast',
+  '--lt-duration-normal',
+  '--lt-duration-control',
+  '--lt-duration-moderate',
+  '--lt-duration-morph',
+  '--lt-duration-navbar',
+  '--lt-duration-lift',
+  '--lt-duration-fade',
+  '--lt-duration-reveal',
+  '--lt-duration-reveal-lift',
 ];
 
 for (const token of requiredMarketingTokens) {
@@ -822,33 +1053,43 @@ const auroraBackdrop = {
   light: parseColorLiteral('#cfe0f1').rgba,
   dark: parseColorLiteral('#0d1320').rgba,
 };
+const auroraPeakStop = {
+  light: parseColorLiteral('#bdd6ee').rgba,
+  dark: parseColorLiteral('#1a3a52').rgba,
+};
 
-for (const [modeLabel, map, aurora] of [
-  ['Marketing Light', mktLight, auroraBackdrop.light],
-  ['Marketing Dark', mktDark, auroraBackdrop.dark],
+for (const [modeLabel, map, aurora, peakStop] of [
+  ['Marketing Light', mktLight, auroraBackdrop.light, auroraPeakStop.light],
+  ['Marketing Dark', mktDark, auroraBackdrop.dark, auroraPeakStop.dark],
 ]) {
   const surface = resolveColor('--lt-color-surface', map).rgba;
+  const surfaceContainer = resolveColor('--lt-color-surface-container', map).rgba;
   const glassContent = composite(resolveColor('--lt-glass-content', map).rgba, aurora);
   const glassSubtle = composite(resolveColor('--lt-glass-subtle', map).rgba, glassContent);
   const glassNavbar = composite(resolveColor('--lt-glass-navbar', map).rgba, aurora);
   const readingPanel = composite(resolveColor('--lt-reading-panel-bg', map).rgba, aurora);
   const btnFilledBg = composite(resolveColor('--lt-btn-filled-bg', map).rgba, aurora);
+  const btnFilledBase = resolveColor('--lt-btn-filled-base', map).rgba;
 
   const pairs = [
     [resolveColor('--lt-color-on-surface', map).rgba, surface, 4.5, 'on-surface on surface'],
     [resolveColor('--lt-color-on-surface', map).rgba, glassContent, 4.5, 'on-surface on glass-content'],
     [resolveColor('--lt-color-on-surface', map).rgba, readingPanel, 4.5, 'on-surface on reading-panel'],
     [resolveColor('--lt-color-on-surface-variant', map).rgba, surface, 4.5, 'on-surface-variant on surface'],
+    [resolveColor('--lt-color-on-surface-variant', map).rgba, surfaceContainer, 4.5, 'on-surface-variant on surface-container'],
     [resolveColor('--lt-color-on-surface-variant', map).rgba, aurora, 4.5, 'on-surface-variant on aurora'],
     [resolveColor('--lt-color-on-surface-variant', map).rgba, glassContent, 4.5, 'on-surface-variant on glass-content'],
     [resolveColor('--lt-color-on-surface-variant', map).rgba, glassNavbar, 4.5, 'on-surface-variant on glass-navbar'],
     [resolveColor('--lt-color-outline', map).rgba, surface, 4.5, 'outline on surface'],
     [resolveColor('--lt-color-outline', map).rgba, aurora, 4.5, 'outline on aurora'],
+    [resolveColor('--lt-color-outline', map).rgba, peakStop, 4.5, 'outline on peak aurora stop (#bdd6ee / #1a3a52)'],
     [resolveColor('--lt-color-outline', map).rgba, glassContent, 4.5, 'outline (.lt-flink-off) on glass-content'],
     [resolveColor('--lt-color-primary', map).rgba, surface, 4.5, 'primary on surface'],
     [resolveColor('--lt-color-primary', map).rgba, aurora, 4.5, 'primary on aurora'],
+    [resolveColor('--lt-color-primary', map).rgba, peakStop, 4.5, 'primary on peak aurora stop (#bdd6ee / #1a3a52)'],
     [resolveColor('--lt-color-primary', map).rgba, glassContent, 4.5, 'primary on glass-content'],
     [resolveColor('--lt-color-on-primary', map).rgba, resolveColor('--lt-color-primary', map).rgba, 4.5, 'on-primary on primary'],
+    [resolveColor('--lt-btn-filled-fg', map).rgba, btnFilledBase, 4.5, 'btn-filled-fg on btn-filled-base'],
     [resolveColor('--lt-btn-filled-fg', map).rgba, btnFilledBg, 4.5, 'btn-filled-fg on btn-filled-bg'],
     [resolveColor('--lt-color-on-primary-container', map).rgba, resolveColor('--lt-color-primary-container', map).rgba, 4.5, 'primary-container pair'],
     [resolveColor('--lt-color-on-secondary-container', map).rgba, resolveColor('--lt-color-secondary-container', map).rgba, 4.5, 'secondary-container pair'],
@@ -906,6 +1147,171 @@ for (const file of componentSheets) {
   }
   if (/(?:^|[;{]\s*)inset\s*:/.test(raw)) {
     fail(`${file} uses CSS "inset:" shorthand (breaks Chrome 66-86 baseline)`);
+  }
+}
+
+// ── 9. TypeScript Runtime Exports & CSS Value Sync Verification ──
+
+const distEntry = join(tokensDir, 'dist', 'index.js');
+if (existsSync(distEntry)) {
+  const tokenModule = await import(pathToFileURL(distEntry).href);
+  const requiredExports = [
+    'BRAND_TOKENS',
+    'BRAND_VARS',
+    'PRODUCT_RADIUS_SCALE',
+    'PRODUCT_RADIUS_VARS',
+    'MARKETING_RADIUS_SCALE',
+    'MARKETING_RADIUS_VARS',
+    'SPACE_PX',
+    'SPACE_SCALE',
+    'SPACE_VARS',
+    'CONTAINER_SCALE',
+    'CONTAINER_VARS',
+    'PRODUCT_DURATION_MS',
+    'PRODUCT_DURATION_VARS',
+    'PRODUCT_EASE',
+    'PRODUCT_EASE_VARS',
+    'PRODUCT_TRANSITION_VARS',
+    'MARKETING_DURATION_MS',
+    'MARKETING_EASE',
+    'MARKETING_MOTION_VARS',
+  ];
+  for (const exp of requiredExports) {
+    if (!tokenModule[exp] || typeof tokenModule[exp] !== 'object') {
+      fail(`packages/tokens/src/index.ts is missing object export "${exp}"`);
+    }
+  }
+
+  const extractVarName = (expr) => expr?.match(/^var\(\s*(--[a-zA-Z0-9-]+)\s*\)$/)?.[1];
+
+  if (tokenModule.BRAND_TOKENS && tokenModule.BRAND_VARS) {
+    for (const [key, val] of Object.entries(tokenModule.BRAND_TOKENS)) {
+      const varName = extractVarName(tokenModule.BRAND_VARS[key]);
+      if (!varName || resolveVar(varName, lightHex)?.toLowerCase() !== String(val).toLowerCase()) {
+        fail(`BRAND_TOKENS.${key} ("${val}") is out of sync with CSS ${varName}`);
+      }
+    }
+    for (const [key, expr] of Object.entries(tokenModule.BRAND_VARS)) {
+      const varName = extractVarName(expr);
+      if (!varName || !lightHex.has(varName)) {
+        fail(`BRAND_VARS.${key} ("${expr}") references missing brand/product CSS variable`);
+      }
+    }
+  }
+
+  if (tokenModule.SPACE_SCALE && tokenModule.SPACE_PX && tokenModule.SPACE_VARS) {
+    for (const [key, cssVal] of Object.entries(tokenModule.SPACE_SCALE)) {
+      const varName = `--lt-space-${key}`;
+      if (lightHex.get(varName) !== cssVal) {
+        fail(`SPACE_SCALE["${key}"] ("${cssVal}") mismatches product.css ${varName} ("${lightHex.get(varName)}")`);
+      }
+      if (tokenModule.SPACE_VARS[key] !== `var(${varName})`) {
+        fail(`SPACE_VARS["${key}"] must equal "var(${varName})"`);
+      }
+      const expectedPx = String(cssVal).endsWith('rem')
+        ? parseFloat(cssVal) * 16
+        : parseFloat(cssVal);
+      if (tokenModule.SPACE_PX[key] !== expectedPx) {
+        fail(`SPACE_PX["${key}"] (${tokenModule.SPACE_PX[key]}) mismatches ${cssVal} (${expectedPx}px)`);
+      }
+    }
+  }
+
+  if (tokenModule.CONTAINER_SCALE && tokenModule.CONTAINER_VARS) {
+    for (const [key, cssVal] of Object.entries(tokenModule.CONTAINER_SCALE)) {
+      const varName = `--lt-container-${key}`;
+      if (lightHex.get(varName) !== cssVal) {
+        fail(`CONTAINER_SCALE.${key} ("${cssVal}") mismatches product.css ${varName}`);
+      }
+      if (tokenModule.CONTAINER_VARS[key] !== `var(${varName})`) {
+        fail(`CONTAINER_VARS.${key} must equal "var(${varName})"`);
+      }
+    }
+  }
+
+  if (tokenModule.PRODUCT_RADIUS_SCALE && tokenModule.PRODUCT_RADIUS_VARS) {
+    for (const [key, scaleVal] of Object.entries(tokenModule.PRODUCT_RADIUS_SCALE)) {
+      const varName = extractVarName(tokenModule.PRODUCT_RADIUS_VARS[key]);
+      if (!varName || !lightHex.has(varName)) {
+        fail(`PRODUCT_RADIUS_VARS["${key}"] references missing product.css variable`);
+        continue;
+      }
+      const resolved = resolveVar(varName, lightHex);
+      if (key === 'segment') {
+        const xsPx = parseFloat(resolveVar('--lt-radius-xs', lightHex));
+        const ctrlPx = parseFloat(resolveVar('--lt-control', lightHex));
+        const expected = `${Math.max(xsPx, ctrlPx - 3)}px`;
+        if (scaleVal !== expected) {
+          fail(`PRODUCT_RADIUS_SCALE.segment ("${scaleVal}") mismatches computed ${expected}`);
+        }
+      } else if (resolved !== scaleVal) {
+        fail(`PRODUCT_RADIUS_SCALE["${key}"] ("${scaleVal}") mismatches product.css ${varName} ("${resolved}")`);
+      }
+    }
+  }
+
+  if (tokenModule.MARKETING_RADIUS_SCALE && tokenModule.MARKETING_RADIUS_VARS) {
+    for (const [key, scaleVal] of Object.entries(tokenModule.MARKETING_RADIUS_SCALE)) {
+      const varName = `--lt-radius-${key}`;
+      if (mktLight.get(varName) !== scaleVal) {
+        fail(`MARKETING_RADIUS_SCALE.${key} ("${scaleVal}") mismatches marketing.css ${varName}`);
+      }
+      if (tokenModule.MARKETING_RADIUS_VARS[key] !== `var(${varName})`) {
+        fail(`MARKETING_RADIUS_VARS.${key} must equal "var(${varName})"`);
+      }
+    }
+  }
+
+  if (
+    tokenModule.PRODUCT_DURATION_MS &&
+    tokenModule.PRODUCT_DURATION_VARS &&
+    tokenModule.PRODUCT_EASE &&
+    tokenModule.PRODUCT_EASE_VARS &&
+    tokenModule.PRODUCT_TRANSITION_VARS
+  ) {
+    for (const [key, ms] of Object.entries(tokenModule.PRODUCT_DURATION_MS)) {
+      const varName = `--lt-duration-${key}`;
+      if (lightHex.get(varName) !== `${ms}ms`) {
+        fail(`PRODUCT_DURATION_MS.${key} (${ms}ms) mismatches product.css ${varName} ("${lightHex.get(varName)}")`);
+      }
+    }
+    for (const [key, expr] of Object.entries(tokenModule.PRODUCT_DURATION_VARS)) {
+      const varName = extractVarName(expr);
+      if (!varName || !lightHex.has(varName)) {
+        fail(`PRODUCT_DURATION_VARS.${key} ("${expr}") references missing product.css variable`);
+      }
+    }
+    for (const [key, curve] of Object.entries(tokenModule.PRODUCT_EASE)) {
+      const varName = extractVarName(tokenModule.PRODUCT_EASE_VARS[key]);
+      if (!varName || resolveVar(varName, lightHex) !== curve) {
+        fail(`PRODUCT_EASE.${key} ("${curve}") mismatches product.css ${varName}`);
+      }
+    }
+    for (const [key, expr] of Object.entries(tokenModule.PRODUCT_TRANSITION_VARS)) {
+      const varName = extractVarName(expr);
+      if (!varName || !lightHex.has(varName)) {
+        fail(`PRODUCT_TRANSITION_VARS.${key} ("${expr}") references missing product.css variable`);
+      }
+    }
+  }
+
+  if (
+    tokenModule.MARKETING_DURATION_MS &&
+    tokenModule.MARKETING_EASE &&
+    tokenModule.MARKETING_MOTION_VARS
+  ) {
+    for (const [key, ms] of Object.entries(tokenModule.MARKETING_DURATION_MS)) {
+      const varName = extractVarName(tokenModule.MARKETING_MOTION_VARS.duration?.[key]);
+      if (!varName || mktLight.get(varName) !== `${ms}ms`) {
+        fail(`MARKETING_DURATION_MS.${key} (${ms}ms) mismatches marketing.css ${varName}`);
+      }
+    }
+    for (const [key, curve] of Object.entries(tokenModule.MARKETING_EASE)) {
+      const varName = extractVarName(tokenModule.MARKETING_MOTION_VARS.ease?.[key]);
+      if (!varName || mktLight.get(varName) !== curve) {
+        fail(`MARKETING_EASE.${key} ("${curve}") mismatches marketing.css ${varName}`);
+      }
+    }
   }
 }
 

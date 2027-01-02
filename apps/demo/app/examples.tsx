@@ -45,6 +45,7 @@ import {
   FilterChips,
   FormRow,
   IconButton,
+  Input,
   Kbd,
   LinkButton,
   LoadingIndicator,
@@ -915,6 +916,8 @@ export function Profile() {
 }
 
 export function FieldDemo() {
+  const [query, setQuery] = useState('CS3021 Operating Systems');
+  const [webhookHost, setWebhookHost] = useState('hooks.whu.sb/v1/dining-sync');
   const [keyName, setKeyName] = useState('dining-collector-prod');
   const trimmed = keyName.trim();
   const error = !trimmed
@@ -924,17 +927,68 @@ export function FieldDemo() {
       : undefined;
 
   return (
-    <div className="stage">
-      <div className="stage-narrow">
-        <TextField
-          label="API key name"
-          value={keyName}
-          onChange={(event) => setKeyName(event.target.value)}
-          hint="Shown in audit logs alongside X-Api-Key prefix."
-          error={error}
-        />
+    <>
+      <div className="stage">
+        <div className="stage-narrow bento-stack">
+          <Input
+            aria-label="Search courses, dining stalls, or API scopes"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search courses, dining stalls, or scopes…"
+            startAdornment={
+              <svg
+                aria-hidden="true"
+                width="15"
+                height="15"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              >
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="m10.5 10.5 3.2 3.2" />
+              </svg>
+            }
+            endAdornment={<Kbd keys={['⌘', 'K']} />}
+          />
+          <TextField
+            label="Webhook delivery endpoint"
+            value={webhookHost}
+            onChange={(event) => setWebhookHost(event.target.value)}
+            startAdornment={<Verbatim mono>https://</Verbatim>}
+            endAdornment={
+              <Badge variant="neutral" mono>
+                TLS 1.3
+              </Badge>
+            }
+            hint="Receives signed X-Luotopia-Signature webhook deliveries."
+          />
+          <TextField
+            label="API key name"
+            value={keyName}
+            onChange={(event) => setKeyName(event.target.value)}
+            hint="Shown in audit logs alongside X-Api-Key prefix."
+            error={error}
+          />
+        </div>
       </div>
-    </div>
+      <Code>{`import { Badge, Input, Kbd, TextField, Verbatim } from '@closedwhu/luotopia-webkit';
+
+<Input
+  aria-label="Search courses or dining stalls"
+  placeholder="Search courses, dining stalls, or scopes…"
+  startAdornment={<SearchIcon />}
+  endAdornment={<Kbd keys={['⌘', 'K']} />}
+/>
+<TextField
+  label="Webhook delivery endpoint"
+  value={webhookHost}
+  onChange={(e) => setWebhookHost(e.target.value)}
+  startAdornment={<Verbatim mono>https://</Verbatim>}
+  endAdornment={<Badge variant="neutral" mono>TLS 1.3</Badge>}
+/>`}</Code>
+    </>
   );
 }
 

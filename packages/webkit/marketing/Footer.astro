@@ -39,7 +39,7 @@ const { nav, resources } = Astro.props;
               <li>
                 <a
                   href={item.href}
-                  class="text-on-surface-variant hover:text-primary no-underline transition-colors"
+                  class="lt-footer-link text-on-surface-variant hover:text-primary no-underline"
                   target={item.external ? "_blank" : undefined}
                   rel={item.external ? "noopener noreferrer" : undefined}
                 >
@@ -59,7 +59,7 @@ const { nav, resources } = Astro.props;
               <li>
                 <a
                   href={item.href}
-                  class="text-on-surface-variant hover:text-primary no-underline transition-colors"
+                  class="lt-footer-link text-on-surface-variant hover:text-primary no-underline"
                   target={item.external ? "_blank" : undefined}
                   rel={item.external ? "noopener noreferrer" : undefined}
                 >
@@ -77,3 +77,34 @@ const { nav, resources } = Astro.props;
     </div>
   </div>
 </footer>
+
+<style>
+  a.lt-footer-link,
+  a.lt-footer-link :global(:is(span, svg)) {
+    color: var(--lt-color-on-surface-variant);
+    text-decoration: none;
+  }
+
+  a.lt-footer-link {
+    transition: color var(--lt-duration-fast) var(--lt-ease-standard);
+  }
+
+  @media (hover: hover) {
+    a.lt-footer-link:hover,
+    a.lt-footer-link:hover :global(:is(span, svg)) {
+      color: var(--lt-color-primary);
+      text-decoration: none;
+    }
+  }
+
+  a.lt-footer-link:focus-visible,
+  a.lt-footer-link:focus-visible :global(:is(span, svg)) {
+    color: var(--lt-color-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    a.lt-footer-link {
+      transition: none;
+    }
+  }
+</style>

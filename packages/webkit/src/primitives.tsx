@@ -76,12 +76,13 @@ export function BrandMark({
 /* ── Surface (4-Tier Elevation Container) ── */
 
 export type SurfaceElevation = 'canvas' | 'surface' | 'subtle' | 'inset' | 'raised';
+export type SurfaceRadius = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
 
 export interface SurfaceProps extends ComponentProps<'div'> {
   elevation?: SurfaceElevation;
   bordered?: boolean;
   padding?: 'none' | 'sm' | 'md' | 'lg';
-  radius?: 'sm' | 'md' | 'lg' | 'xl';
+  radius?: SurfaceRadius;
   as?: 'div' | 'section' | 'article' | 'aside';
 }
 

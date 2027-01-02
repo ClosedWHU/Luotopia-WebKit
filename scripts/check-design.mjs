@@ -13,6 +13,9 @@ import { extname, join, relative, resolve } from 'node:path';
  * 6. no-native-tooltip    — zero native title= attributes on intrinsic HTML elements
  * 7. backdrop-prefix-order — -webkit-backdrop-filter must precede backdrop-filter (and -webkit-mask-image before
  *                            mask-image) across packages/tokens, packages/webkit, apps/demo, and compiled CSS in out/
+ * 8. no-color-mix         — zero ungated color-mix() calls across packages/webkit and apps/demo
+ * 9. chromium92-selector  — zero :has() or :dir() outside forgiving :where() wrappers across packages/webkit and apps/demo
+ * 10. viewport-unit-fallback — every dvh/svh/lvh/dvw/svw/lvw declaration must be immediately preceded by a matching vh/vw fallback line
  *
  * Exceptions live at the code site:
  *   /* design-gate: brand-artwork -- <mandatory reason> *\/
@@ -52,6 +55,9 @@ const NATIVE_SELECT_RE = /<(?:select|option)(?=[\s/>]|$)/g;
 const NATIVE_DISCLOSURE_RE = /<(?:details|summary)(?=[\s/>]|$)/g;
 const NATIVE_TOOLTIP_RE =
   /<(?:button|a|div|span|p|label|input|textarea|img|li|th|td|section|header|footer|nav|aside)\b[^>]*\btitle\s*=/g;
+const COLOR_MIX_RE = /\bcolor-mix\s*\(/gi;
+const DYNAMIC_VP_RE = /(?:\d+|\d*\.\d+)(dvh|svh|lvh|dvw|svw|lvw)\b/gi;
+const INLINE_DYNAMIC_VP_RE = /(?:^|['"`\s:(+-])((?:\d+|\d*\.\d+)(?:dvh|svh|lvh|dvw|svw|lvw))\b/gi;
 
 function walk(dir, out = [], allowOut = false) {
   if (!existsSync(dir)) return out;
@@ -285,13 +291,75 @@ function stripCssComments(css) {
 }
 
 /**
- * Walks CSS declaration blocks `{ ... }` and verifies vendor prefix ordering:
- * - `-webkit-backdrop-filter` must precede `backdrop-filter` in every declaration block
- * - `-webkit-mask-image` must precede `mask-image` in every declaration block
- * When `requireUnprefixedPair` is true (compiled output check), `-webkit-backdrop-filter` must also
- * retain its paired standard `backdrop-filter` declaration in the same compiled block.
+ * Scans a CSS selector prelude and reports any `:has(` or `:dir(` that is not nested inside `:where(...)`.
  */
-function checkCssPrefixOrder(file, source, isCompiledOutput = false) {
+function checkSelectorCompat(file, rawPrelude, startLine, sites) {
+  let selLine = startLine;
+  let quote = '';
+  const parenStack = [];
+
+  for (let i = 0; i < rawPrelude.length; i++) {
+    const ch = rawPrelude[i];
+    if (quote) {
+      if (ch === '\\') {
+        i++;
+        if (rawPrelude[i] === '\n') selLine++;
+      } else if (ch === quote) {
+        quote = '';
+      } else if (ch === '\n') {
+        selLine++;
+      }
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      quote = ch;
+      continue;
+    }
+    if (ch === '\n') {
+      selLine++;
+      continue;
+    }
+    if (ch === ':') {
+      const rest = rawPrelude.slice(i);
+      const whereMatch = /^:where(\s*)\(/i.exec(rest);
+      if (whereMatch) {
+        for (const ws of whereMatch[1]) if (ws === '\n') selLine++;
+        parenStack.push('where');
+        i += whereMatch[0].length - 1;
+        continue;
+      }
+      const unsafeMatch = /^:(has|dir)(\s*)\(/i.exec(rest);
+      if (unsafeMatch) {
+        const hitLine = selLine;
+        for (const ws of unsafeMatch[2]) if (ws === '\n') selLine++;
+        if (!parenStack.includes('where')) {
+          sites.push({
+            file,
+            line: hitLine,
+            rule: 'chromium92-selector',
+            snippet: `":${unsafeMatch[1]}()" outside forgiving :where() poisons Chromium 92 selector lists`,
+          });
+        }
+        parenStack.push('other');
+        i += unsafeMatch[0].length - 1;
+        continue;
+      }
+    }
+    if (ch === '(') {
+      parenStack.push('other');
+    } else if (ch === ')' && parenStack.length > 0) {
+      parenStack.pop();
+    }
+  }
+}
+
+/**
+ * Walks CSS declaration blocks `{ ... }` and verifies:
+ * - vendor prefix ordering (`-webkit-backdrop-filter` before `backdrop-filter`, `-webkit-mask-image` before `mask-image`)
+ * - Chromium 92 baseline rules when `checkCompat` is true (zero ungated `color-mix()`, zero non-`:where()` `:has()`/`:dir()`,
+ *   and mandatory preceding `vh`/`vw` fallback line before any `dvh`/`svh`/`lvh`/`dvw`/`svw`/`lvw` declaration)
+ */
+function checkCssBlocks(file, source, { isCompiledOutput = false, checkCompat = false } = {}) {
   const sites = [];
   for (const chunk of extractCssChunks(file, source)) {
     const clean = stripCssComments(chunk.css);
@@ -333,7 +401,14 @@ function checkCssPrefixOrder(file, source, isCompiledOutput = false) {
       if (parenDepth > 0) continue;
 
       if (ch === '{') {
-        stack.push({ declarations: [], startLine: line });
+        const rawPrelude = clean.slice(tokenStart, i);
+        const preludeTrimmed = rawPrelude.trim();
+        const preludeLine = chunk.startLine + clean.slice(0, tokenStart).split('\n').length - 1;
+        const inKeyframes = stack.some((b) => /^@(?:-[a-z]+-)?keyframes\b/i.test(b.prelude));
+        if (checkCompat && preludeTrimmed && !preludeTrimmed.startsWith('@') && !inKeyframes) {
+          checkSelectorCompat(file, rawPrelude, preludeLine, sites);
+        }
+        stack.push({ declarations: [], startLine: line, prelude: preludeTrimmed });
         tokenStart = i + 1;
       } else if (ch === ';' && stack.length > 0) {
         const rawDecl = clean.slice(tokenStart, i).trim();
@@ -348,23 +423,34 @@ function checkCssPrefixOrder(file, source, isCompiledOutput = false) {
           const declLine = chunk.startLine + clean.slice(0, tokenStart).split('\n').length - 1;
           stack[stack.length - 1].declarations.push({ raw: rawDecl, line: declLine });
         }
+        const enclosingPreludes = stack.map((b) => b.prelude);
         const block = stack.pop();
         tokenStart = i + 1;
-        validateDeclarationBlock(file, block.declarations, sites, isCompiledOutput);
+        validateDeclarationBlock(file, block.declarations, enclosingPreludes, sites, {
+          isCompiledOutput,
+          checkCompat,
+        });
       }
     }
   }
   return sites;
 }
 
-function validateDeclarationBlock(file, declarations, sites, isCompiledOutput) {
+function validateDeclarationBlock(
+  file,
+  declarations,
+  enclosingPreludes,
+  sites,
+  { isCompiledOutput = false, checkCompat = false } = {},
+) {
   const props = [];
   for (const decl of declarations) {
     const colon = decl.raw.indexOf(':');
     if (colon === -1) continue;
     const prop = decl.raw.slice(0, colon).trim().toLowerCase();
     if (!prop || prop.startsWith('@') || prop.includes('{')) continue;
-    props.push({ prop, line: decl.line, raw: decl.raw });
+    const val = decl.raw.slice(colon + 1).trim();
+    props.push({ prop, val, line: decl.line, raw: decl.raw });
   }
 
   const requireDualVendorPair = !isCompiledOutput || !file.includes('/marketing/');
@@ -397,6 +483,57 @@ function validateDeclarationBlock(file, declarations, sites, isCompiledOutput) {
         rule: 'backdrop-prefix-order',
         snippet: `CSS block retained "${prefixed}" without standard "${standard}"`,
       });
+    }
+  }
+
+  if (!checkCompat) return;
+
+  const colorMixSupported = enclosingPreludes.some(
+    (p) => /^@supports\b/i.test(p) && !/^@supports\s+not\b/i.test(p) && /\bcolor-mix\s*\(/i.test(p),
+  );
+  const dynamicVpSupported = enclosingPreludes.some(
+    (p) =>
+      /^@supports\b/i.test(p) &&
+      !/^@supports\s+not\b/i.test(p) &&
+      /\b(?:\d+|\d*\.\d+)(?:dvh|svh|lvh|dvw|svw|lvw)\b/i.test(p),
+  );
+
+  for (let idx = 0; idx < props.length; idx++) {
+    const curr = props[idx];
+    if (!colorMixSupported) {
+      for (const m of curr.val.matchAll(COLOR_MIX_RE)) {
+        sites.push({
+          file,
+          line: curr.line,
+          rule: 'no-color-mix',
+          snippet: `Ungated "${m[0]}...)" in "${curr.prop}"`,
+        });
+      }
+    }
+
+    if (!dynamicVpSupported) {
+      const vpHits = [...curr.val.matchAll(DYNAMIC_VP_RE)];
+      if (vpHits.length > 0) {
+        const needsVh = vpHits.some((m) => m[1].toLowerCase().endsWith('vh'));
+        const needsVw = vpHits.some((m) => m[1].toLowerCase().endsWith('vw'));
+        const prev = idx > 0 ? props[idx - 1] : null;
+        const prevHasDynamic =
+          prev !== null && /(?:\d+|\d*\.\d+)(?:dvh|svh|lvh|dvw|svw|lvw)\b/i.test(prev.val);
+        const hasFallback =
+          prev !== null &&
+          prev.prop === curr.prop &&
+          !prevHasDynamic &&
+          (!needsVh || /(?:\d+|\d*\.\d+)vh\b/i.test(prev.val)) &&
+          (!needsVw || /(?:\d+|\d*\.\d+)vw\b/i.test(prev.val));
+        if (!hasFallback) {
+          sites.push({
+            file,
+            line: curr.line,
+            rule: 'viewport-unit-fallback',
+            snippet: `"${curr.prop}: ${curr.val}" missing preceding vh/vw fallback declaration`,
+          });
+        }
+      }
     }
   }
 }
@@ -434,6 +571,15 @@ function findSites(file, source, codeLines, syntaxLines) {
           sites.push({ file, line: lineNo, rule: 'transition-all', snippet: m[0].trim() });
         }
       }
+
+      if (/\.(?:ts|tsx)$/.test(file)) {
+        for (const m of line.matchAll(COLOR_MIX_RE)) {
+          sites.push({ file, line: lineNo, rule: 'no-color-mix', snippet: m[0] });
+        }
+        for (const m of line.matchAll(INLINE_DYNAMIC_VP_RE)) {
+          sites.push({ file, line: lineNo, rule: 'viewport-unit-fallback', snippet: m[1] });
+        }
+      }
     }
 
     if (isMarkupOrCode && syntaxLine.trim()) {
@@ -449,7 +595,7 @@ function findSites(file, source, codeLines, syntaxLines) {
     }
   }
 
-  sites.push(...checkCssPrefixOrder(file, source, false));
+  sites.push(...checkCssBlocks(file, source, { isCompiledOutput: false, checkCompat: true }));
   return sites;
 }
 
@@ -501,7 +647,7 @@ for (const absPath of files) {
 for (const absPath of prefixOnlyFiles) {
   const relPath = relative(ROOT, absPath).replaceAll('\\', '/');
   const source = readFileSync(absPath, 'utf8');
-  for (const site of checkCssPrefixOrder(relPath, source, false)) {
+  for (const site of checkCssBlocks(relPath, source, { isCompiledOutput: false, checkCompat: false })) {
     errors.push(`${site.file}:${site.line} [${site.rule}] Forbidden ${site.rule}: ${site.snippet}`);
   }
 }
@@ -509,7 +655,7 @@ for (const absPath of prefixOnlyFiles) {
 for (const absPath of compiledOutFiles) {
   const relPath = relative(ROOT, absPath).replaceAll('\\', '/');
   const source = readFileSync(absPath, 'utf8');
-  for (const site of checkCssPrefixOrder(relPath, source, true)) {
+  for (const site of checkCssBlocks(relPath, source, { isCompiledOutput: true, checkCompat: false })) {
     errors.push(`${site.file}:${site.line} [${site.rule}] ${site.snippet}`);
   }
 }

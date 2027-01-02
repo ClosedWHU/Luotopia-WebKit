@@ -16,7 +16,7 @@
   height: 100%;
   display: block;
   opacity: 0;
-  transition: opacity 0.6s ease;
+  transition: opacity var(--lt-duration-fade) var(--lt-ease-standard);
   touch-action: pan-y;
 }
 
@@ -29,7 +29,7 @@
   object-fit: contain;
   transform: translate(-50%, -50%);
   opacity: 0.9;
-  transition: opacity 0.5s ease;
+  transition: opacity var(--lt-duration-fade) var(--lt-ease-standard);
   filter: drop-shadow(var(--lt-showcase-poster-shadow));
 }
 
@@ -45,13 +45,13 @@
   color: var(--lt-showcase-tag-fg);
   background: var(--lt-showcase-tag-bg);
   border: 1px solid var(--lt-showcase-tag-border);
-  border-radius: 999px;
+  border-radius: var(--lt-radius-full);
   padding: 3px 10px;
   pointer-events: none;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(var(--lt-glass-blur-control));
+  backdrop-filter: blur(var(--lt-glass-blur-control));
   opacity: 0;
-  transition: opacity 0.5s ease;
+  transition: opacity var(--lt-duration-fade) var(--lt-ease-standard);
 }
 .brand3d.is-live .tag { opacity: 1; }
 
@@ -65,7 +65,7 @@
 .brand3d .lt-btn {
   border: none;
   font: inherit;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--lt-duration-moderate) var(--lt-ease-emphasized);
 }
 @media (hover: hover) {
   .brand3d .lt-btn:hover { transform: translateY(-1px); }

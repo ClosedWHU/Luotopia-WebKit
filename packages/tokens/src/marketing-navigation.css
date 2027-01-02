@@ -4,36 +4,30 @@
   right: 12px;
   max-width: 1152px;
   margin-inline: auto;
-  border-radius: 24px;
+  border-radius: var(--lt-radius-bar);
   border: 1px solid var(--lt-glass-edge);
-  background-color: var(--lt-glass-control);
+  background-color: var(--lt-glass-navbar);
   background-image: var(--lt-glass-sheen);
   box-shadow: var(--lt-shadow-glass);
   -webkit-backdrop-filter: blur(var(--lt-glass-blur-navbar)) saturate(var(--lt-glass-saturate));
   backdrop-filter: blur(var(--lt-glass-blur-navbar)) saturate(var(--lt-glass-saturate));
   transition:
-    background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    -webkit-backdrop-filter 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    backdrop-filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    background-color var(--lt-duration-navbar) var(--lt-ease-emphasized),
+    border-color var(--lt-duration-navbar) var(--lt-ease-emphasized),
+    box-shadow var(--lt-duration-navbar) var(--lt-ease-emphasized),
+    -webkit-backdrop-filter var(--lt-duration-navbar) var(--lt-ease-emphasized),
+    backdrop-filter var(--lt-duration-navbar) var(--lt-ease-emphasized);
 }
 
 /*
- * `data-menu-open` shares the scrolled treatment on purpose. At rest the bar
- * is transparent, so an open sheet was compositing its own 0.8 tint over
- * nothing but the hero — the page showed straight through both layers and the
- * menu read as under-frosted. Forcing the bar's glass whenever the sheet is
- * open stacks the two tints (~96% opaque) and the pair reads as one object.
+ * Resting bar already uses `--lt-glass-navbar` so links stay WCAG 2.2 AA
+ * legible at `scrollY === 0` over bright Hero/PageHeader washes; scrolling or
+ * opening the sheet elevates the border and drop shadow.
  */
 .lt-navbar[data-scrolled="true"],
 .lt-navbar[data-menu-open="true"] {
-  /* Only the fill and the elevation actually differ from the resting bar.
-   * The border color and backdrop-filter this rule used to restate were
-   * byte-identical to the base declarations — dead weight. (The base
-   * `transition` still lists backdrop-filter, and that entry is not dead:
-   * it carries the saturate token change across a theme flip.) */
   background-color: var(--lt-glass-navbar);
+  border-color: var(--lt-color-outline-variant);
   box-shadow: var(--lt-shadow-glass-raised);
 }
 
@@ -46,20 +40,24 @@
   color: var(--lt-color-on-surface-variant);
 }
 
+.lt-navlink :is(span, svg) {
+  color: inherit;
+}
+
 /* Pointer-gated: on touch, `:hover` would stick to the last tapped link
  * until something else is tapped — a permanent wrong "active" tint. */
 @media (hover: hover) {
-  .lt-navlink:hover {
+  .lt-navlink:not([aria-current="page"]):hover {
     color: var(--lt-color-primary);
   }
 }
 
 .lt-navlink[aria-current="page"] {
-  color: var(--lt-color-primary);
+  color: var(--lt-color-on-primary-container);
   font-weight: 500;
-  background-color: var(--lt-glass-control);
-  background-image: var(--lt-glass-sheen);
-  box-shadow: var(--lt-glass-optics), inset 0 0 0 1px var(--lt-glass-edge);
+  background-color: var(--lt-color-primary-container);
+  background-image: none;
+  box-shadow: inset 0 0 0 1px var(--lt-glass-edge);
 }
 
 /*
@@ -145,7 +143,7 @@
   min-width: 11rem;
   overflow: hidden;
   background-color: var(--lt-color-surface);
-  border: 1px solid var(--lt-glass-edge);
+  border: 1px solid var(--lt-color-outline-variant);
   box-shadow: var(--lt-shadow-glass-raised);
 }
 
@@ -173,9 +171,9 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.5rem 0.75rem;
-  border-radius: 10px;
+  border-radius: var(--lt-radius-md);
   color: var(--lt-color-on-surface-variant);
-  transition: color 0.2s ease;
+  transition: color var(--lt-duration-normal) var(--lt-ease-standard);
 }
 
 .lt-lang-option[aria-current="true"] {
@@ -191,7 +189,7 @@
 .lt-lang-tick {
   width: 0.4rem;
   height: 0.4rem;
-  border-radius: 999px;
+  border-radius: var(--lt-radius-full);
   background-color: currentColor;
   flex: none;
 }
@@ -206,7 +204,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--lt-color-on-surface-variant);
-  transition: color 0.2s ease;
+  transition: color var(--lt-duration-normal) var(--lt-ease-standard);
 }
 
 .lt-lang-chip[aria-current="true"] {
@@ -259,7 +257,7 @@
   height: calc(100vh - 100px);
   height: calc(100dvh - 100px);
   max-height: calc(100vh - 100px);
-  border-radius: 24px;
+  border-radius: var(--lt-radius-bar);
   /*
    * Clips the child scroller's scrollbar to the 24px corners — the whole
    * reason the scroll moved inward. `hidden` rather than the `overflow-y: auto`
@@ -276,9 +274,9 @@
   -webkit-backdrop-filter: blur(var(--lt-glass-blur-navbar)) saturate(var(--lt-glass-saturate));
   backdrop-filter: blur(var(--lt-glass-blur-navbar)) saturate(var(--lt-glass-saturate));
   transition:
-    clip-path 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-    visibility 0s linear 0.32s;
+    clip-path var(--lt-duration-moderate) var(--lt-ease-in-out),
+    transform var(--lt-duration-moderate) var(--lt-ease-in-out),
+    visibility 0s var(--lt-ease-linear) var(--lt-duration-moderate);
 }
 
 /*
@@ -300,7 +298,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--lt-duration-normal) var(--lt-ease-standard);
 }
 
 .lt-mobile-menu[data-open="true"] {
@@ -308,14 +306,14 @@
   clip-path: inset(0 0 0 0);
   transform: none;
   transition:
-    clip-path 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path var(--lt-duration-navbar) var(--lt-ease-emphasized),
+    transform var(--lt-duration-navbar) var(--lt-ease-emphasized),
     visibility 0s;
 }
 
 .lt-mobile-menu[data-open="true"] .lt-mobile-menu-scroll {
   opacity: 1;
-  transition: opacity 0.22s ease;
+  transition: opacity var(--lt-duration-normal) var(--lt-ease-standard);
 }
 
 /* Items trail the sheet by a few frames each, so opening reads as one gesture
@@ -330,9 +328,9 @@
   opacity: 0;
   transform: translateY(-8px);
   transition:
-    opacity 0.26s ease var(--lt-nav-stagger, 0s),
-    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) var(--lt-nav-stagger, 0s),
-    color 0.2s ease;
+    opacity var(--lt-duration-control) var(--lt-ease-standard) var(--lt-nav-stagger, 0s),
+    transform var(--lt-duration-morph) var(--lt-ease-emphasized) var(--lt-nav-stagger, 0s),
+    color var(--lt-duration-normal) var(--lt-ease-standard);
 }
 
 .lt-mobile-menu[data-open="true"] .lt-navlink {
@@ -357,8 +355,8 @@
 .lt-burger path {
   transform-box: view-box;
   transition:
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.18s ease;
+    transform var(--lt-duration-navbar) var(--lt-ease-emphasized),
+    opacity var(--lt-duration-fast) var(--lt-ease-standard);
 }
 
 .lt-burger-l { transform-origin: 12px 6px; }

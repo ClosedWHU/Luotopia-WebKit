@@ -15,7 +15,7 @@ const sections = [
   ['overlays', 'Overlays & Drawer'],
   ['button', 'Buttons & Links'],
   ['profile', 'Card & Avatar'],
-  ['field', 'TextField'],
+  ['field', 'Input & TextField'],
   ['controls', 'Selection Controls'],
   ['table', 'DataTable'],
   ['dialog', 'Dialog & Toast'],
@@ -74,10 +74,16 @@ export function DemoHeader({ active }: { active: 'guide' | 'design' }) {
 export function Index() {
   const [current, setCurrent] = useState<string>('overview');
   const [expanded, setExpanded] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!expanded) return;
+    document.documentElement.classList.toggle('index-open', expanded);
+    if (!expanded) {
+      return () => {
+        document.documentElement.classList.remove('index-open');
+      };
+    }
     const mobile = window.matchMedia('(max-width: 840px)');
     function collapse() {
       setExpanded(false);
@@ -87,11 +93,28 @@ export function Index() {
       collapse();
       toggle.current?.focus({ preventScroll: true });
     }
-    mobile.addEventListener('change', collapse);
+    function onPointerDown(event: PointerEvent) {
+      const target = event.target;
+      if (target instanceof Node && !navRef.current?.contains(target)) {
+        collapse();
+      }
+    }
+    if (mobile.addEventListener) {
+      mobile.addEventListener('change', collapse);
+    } else {
+      mobile.addListener(collapse);
+    }
     document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
     return () => {
-      mobile.removeEventListener('change', collapse);
+      document.documentElement.classList.remove('index-open');
+      if (mobile.removeEventListener) {
+        mobile.removeEventListener('change', collapse);
+      } else {
+        mobile.removeListener(collapse);
+      }
       document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
     };
   }, [expanded]);
 
@@ -116,8 +139,10 @@ export function Index() {
 
   return (
     <nav
+      ref={navRef}
       className="index lt-scroll-area"
       aria-label="Demo sections"
+      data-expanded={expanded}
       onBlur={(event) => {
         if (
           event.relatedTarget instanceof Node &&

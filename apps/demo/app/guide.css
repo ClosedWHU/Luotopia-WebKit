@@ -33,7 +33,7 @@ a:hover {
   text-decoration-thickness: 1.5px;
 }
 
-:focus-visible {
+:where(:focus-visible:not(.lt-input):not(.lt-textarea):not(.lt-combobox-search)) {
   outline: 2px solid transparent;
   outline-offset: 2px;
   box-shadow: var(--lt-focus-ring);
@@ -117,10 +117,11 @@ main:focus {
 
 .index {
   position: sticky;
-  top: calc(var(--lt-header-height) + 20px);
+  top: calc(var(--lt-header-height) + var(--lt-space-5));
+  max-height: calc(100vh - var(--lt-header-height) - 36px);
   max-height: calc(100dvh - var(--lt-header-height) - 36px);
   overflow: auto;
-  padding: 4px;
+  padding: var(--lt-space-1);
 }
 .index h2,
 .source-head > span,
@@ -604,7 +605,6 @@ p code {
 .contrast-card-tokens {
   font-family: var(--lt-font-mono);
   font-size: 0.72rem;
-  opacity: 0.84;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -619,12 +619,88 @@ p code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: var(--lt-space-2);
+  padding: var(--lt-space-2-5) var(--lt-space-3);
   border-radius: var(--lt-radius-md);
-  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border: 1px solid var(--lt-border-strong);
   font-size: 0.8125rem;
   font-weight: var(--lt-weight-medium);
+}
+
+.token-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
+  gap: var(--lt-space-3);
+}
+.radius-card {
+  display: grid;
+  gap: var(--lt-space-2);
+  padding: var(--lt-space-3);
+  border: var(--lt-border-width) solid var(--lt-border);
+  border-radius: var(--lt-radius-md);
+  background-color: var(--lt-surface);
+  color: var(--lt-surface-foreground);
+}
+.radius-preview {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border: var(--lt-border-width) solid var(--lt-tint-border);
+  background-color: var(--lt-tint);
+  color: var(--lt-tint-foreground);
+  font-family: var(--lt-font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.space-bar-track {
+  display: flex;
+  align-items: center;
+  min-height: 20px;
+}
+.space-bar-fill {
+  display: inline-block;
+  height: 10px;
+  min-width: 2px;
+  border-radius: var(--lt-radius-xs);
+  background-color: var(--lt-primary);
+}
+.motion-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 1fr));
+  gap: var(--lt-space-3);
+}
+.motion-card {
+  display: grid;
+  gap: var(--lt-space-2);
+  padding: var(--lt-space-3);
+  border: var(--lt-border-width) solid var(--lt-border);
+  border-radius: var(--lt-radius-md);
+  background-color: var(--lt-surface);
+  color: var(--lt-surface-foreground);
+}
+.motion-track {
+  position: relative;
+  height: 22px;
+  padding: 3px;
+  border-radius: var(--lt-radius-full);
+  border: var(--lt-border-width) solid var(--lt-border);
+  background-color: var(--lt-surface-inset);
+  color: var(--lt-surface-inset-foreground);
+  overflow: hidden;
+}
+.motion-puck {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--lt-radius-full);
+  background-color: var(--lt-primary);
+  transform: translateX(0);
+}
+.motion-track[data-shifted='true'] > .motion-puck {
+  transform: translateX(96px);
+}
+[dir='rtl'] .motion-track[data-shifted='true'] > .motion-puck {
+  transform: translateX(-96px);
 }
 
 .workspace-grid {
@@ -685,7 +761,7 @@ footer {
     --toggle-height: 44px;
     scroll-padding-top: calc(var(--lt-header-height) + var(--toggle-height) + var(--lt-safe-top) + 18px);
   }
-  html:has(#contents[data-expanded='true']) {
+  html.index-open {
     overflow: hidden;
     overscroll-behavior: none;
   }
@@ -708,7 +784,7 @@ footer {
     background-color: var(--lt-surface);
     color: var(--lt-surface-foreground);
   }
-  .index:has(#contents[data-expanded='true']) {
+  .index[data-expanded='true'] {
     bottom: 0;
     align-self: stretch;
   }
@@ -727,6 +803,10 @@ footer {
     font-size: 0.875rem;
     font-weight: var(--lt-weight-medium);
     cursor: pointer;
+  }
+  .index-toggle:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--lt-ring);
   }
   .index-toggle span:first-child {
     margin-inline-end: auto;

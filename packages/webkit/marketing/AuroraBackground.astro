@@ -25,15 +25,15 @@
     bottom: 0;
     left: 0;
     background:
-      radial-gradient(56rem 34rem at 14% 10%, var(--lt-aurora-orb-1), transparent 68%),
+      radial-gradient(56rem 34rem at 14% 10%, var(--lt-aurora-orb-1), transparent 70%),
       radial-gradient(44rem 30rem at 88% 6%, var(--lt-aurora-orb-2), transparent 66%),
       radial-gradient(58rem 38rem at 54% 94%, var(--lt-aurora-orb-3), transparent 70%),
       radial-gradient(40rem 28rem at 76% 62%, var(--lt-aurora-orb-2), transparent 68%),
       linear-gradient(
         168deg,
-        var(--lt-color-canvas) 0%,
-        var(--lt-color-surface) 48%,
-        var(--lt-color-canvas) 100%
+        var(--lt-aurora-stop-1, var(--lt-color-canvas)) 0%,
+        var(--lt-color-surface) 52%,
+        var(--lt-aurora-stop-3, var(--lt-color-canvas)) 100%
       );
   }
 
@@ -93,7 +93,7 @@
     z-index: -1;
     width: 100%;
     height: 100%;
-    animation: lt-aurora-in 0.7s ease backwards;
+    animation: lt-aurora-in var(--lt-duration-reveal) var(--lt-ease-standard) backwards;
   }
 
   @keyframes lt-aurora-in {

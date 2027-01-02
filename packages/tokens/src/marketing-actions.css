@@ -11,8 +11,8 @@
   background-image: var(--lt-glass-sheen);
   box-shadow: var(--lt-shadow-action);
   transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transform var(--lt-duration-morph) var(--lt-ease-emphasized),
+    box-shadow var(--lt-duration-morph) var(--lt-ease-emphasized);
 }
 
 @media (hover: hover) {
@@ -53,7 +53,7 @@
 }
 
 .lt-dl-caret {
-  transition: transform 0.2s ease;
+  transition: transform var(--lt-duration-normal) var(--lt-ease-standard);
 }
 
 @media (prefers-reduced-motion: reduce) {

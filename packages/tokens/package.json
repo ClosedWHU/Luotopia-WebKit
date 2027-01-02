@@ -1,8 +1,9 @@
 {
   "name": "@closedwhu/luotopia-tokens",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Independent marketing and product themes for Luotopia",
   "license": "MIT",
+  "type": "module",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ClosedWHU/Luotopia-WebKit.git",
@@ -12,13 +13,22 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
   "files": [
+    "dist",
     "src/*.css",
     "LICENSE",
     "NOTICE",
     "THIRD_PARTY_NOTICES.md"
   ],
   "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
     "./brand.css": "./src/brand.css",
     "./interaction.css": "./src/interaction.css",
     "./marketing.css": "./src/marketing.css",

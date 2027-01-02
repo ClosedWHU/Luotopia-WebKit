@@ -99,6 +99,7 @@ export {
   type StatusBannerVariant,
   type SurfaceElevation,
   type SurfaceProps,
+  type SurfaceRadius,
 } from './primitives.js';
 export * from './select.js';
 export * from './navigation.js';
@@ -269,16 +270,128 @@ export function AvatarGroup({
   );
 }
 
-/* ── TextField, TextareaField & PasswordField (Zero Floating White Patch) ── */
+/* ── Input, TextField, TextareaField & PasswordField (Composite Shell Focus Discipline) ── */
 
-export interface TextFieldProps extends ComponentProps<'input'> {
+export type InputProps = Omit<ComponentProps<'input'>, 'size'> & {
+  startAdornment?: ReactNode;
+  endAdornment?: ReactNode;
+  invalid?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+  wrapperClassName?: string;
+};
+
+export function Input({
+  startAdornment,
+  endAdornment,
+  invalid,
+  size = 'md',
+  wrapperClassName,
+  className,
+  disabled,
+  ref: externalRef,
+  onFocus,
+  onBlur,
+  ...input
+}: InputProps) {
+  const [focused, setFocused] = useState(false);
+  const internalRef = useRef<HTMLInputElement | null>(null);
+  const ariaInvalid = input['aria-invalid'];
+  const isInvalid =
+    Boolean(invalid) ||
+    (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== 'false');
+  const hasStart =
+    startAdornment !== undefined && startAdornment !== null && startAdornment !== false;
+  const hasEnd =
+    endAdornment !== undefined && endAdornment !== null && endAdornment !== false;
+
+  const setRefs = (node: HTMLInputElement | null) => {
+    internalRef.current = node;
+    if (typeof externalRef === 'function') {
+      const cleanup = externalRef(node);
+      if (typeof cleanup === 'function') {
+        return () => {
+          internalRef.current = null;
+          cleanup();
+        };
+      }
+      return;
+    }
+    if (externalRef && typeof externalRef === 'object') {
+      (externalRef as { current: HTMLInputElement | null }).current = node;
+    }
+  };
+
+  return (
+    <div
+      className={cx('lt-input-group', wrapperClassName)}
+      data-slot="lt-input-group"
+      data-control-focused={focused && !disabled ? 'true' : 'false'}
+      data-disabled={disabled ? 'true' : undefined}
+      data-invalid={isInvalid ? 'true' : undefined}
+      data-size={size !== 'md' ? size : undefined}
+      data-has-start={hasStart ? 'true' : undefined}
+      data-has-end={hasEnd ? 'true' : undefined}
+      onMouseDown={(event) => {
+        if (disabled) return;
+        const target = event.target;
+        if (
+          target instanceof Element &&
+          target.closest('input, textarea, button, a, select, [role="button"]')
+        ) {
+          return;
+        }
+        if (document.activeElement === internalRef.current) {
+          event.preventDefault();
+        }
+      }}
+      onClick={(event) => {
+        if (disabled) return;
+        const target = event.target;
+        if (
+          target instanceof Element &&
+          target.closest('input, textarea, button, a, select, [role="button"]')
+        ) {
+          return;
+        }
+        internalRef.current?.focus();
+      }}
+    >
+      {hasStart && (
+        <span className="lt-input-adornment" data-slot="lt-input-start">
+          {startAdornment}
+        </span>
+      )}
+      <input
+        {...input}
+        ref={setRefs}
+        disabled={disabled}
+        aria-invalid={invalid ? true : ariaInvalid}
+        data-slot="lt-input"
+        className={cx('lt-input', className)}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
+      />
+      {hasEnd && (
+        <span className="lt-input-adornment" data-slot="lt-input-end">
+          {endAdornment}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export interface TextFieldProps extends Omit<InputProps, 'wrapperClassName'> {
   label: ReactNode;
   floating?: boolean;
   hint?: ReactNode;
   error?: ReactNode;
   wrapperClassName?: string;
-  startAdornment?: ReactNode;
-  endAdornment?: ReactNode;
 }
 
 export function TextField({
@@ -287,10 +400,8 @@ export function TextField({
   hint,
   error,
   id,
-  className,
+  invalid,
   wrapperClassName,
-  startAdornment,
-  endAdornment,
   ...input
 }: TextFieldProps) {
   const generated = useId();
@@ -313,18 +424,13 @@ export function TextField({
       errorId={error ? `${generated}-error` : undefined}
       className={wrapperClassName}
     >
-      <div className="lt-input-group" data-slot="lt-input-group">
-        {startAdornment}
-        <input
-          {...input}
-          id={field}
-          data-slot="lt-input"
-          className={cx('lt-input', className)}
-          aria-invalid={error ? true : input['aria-invalid']}
-          aria-describedby={describedBy || undefined}
-        />
-        {endAdornment}
-      </div>
+      <Input
+        {...input}
+        id={field}
+        invalid={Boolean(error) || invalid}
+        aria-invalid={error ? true : input['aria-invalid']}
+        aria-describedby={describedBy || undefined}
+      />
     </Field>
   );
 }
@@ -333,6 +439,7 @@ export interface TextareaFieldProps extends ComponentProps<'textarea'> {
   label: ReactNode;
   hint?: ReactNode;
   error?: ReactNode;
+  invalid?: boolean;
   wrapperClassName?: string;
 }
 
@@ -340,14 +447,26 @@ export function TextareaField({
   label,
   hint,
   error,
+  invalid,
   id,
   className,
   wrapperClassName,
   rows = 3,
+  disabled,
+  ref: externalRef,
+  onFocus,
+  onBlur,
   ...textarea
 }: TextareaFieldProps) {
   const generated = useId();
   const field = id ?? generated;
+  const [focused, setFocused] = useState(false);
+  const internalRef = useRef<HTMLTextAreaElement | null>(null);
+  const ariaInvalid = textarea['aria-invalid'];
+  const isInvalid =
+    Boolean(error) ||
+    Boolean(invalid) ||
+    (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== 'false');
   const describedBy = [
     textarea['aria-describedby'],
     hint ? `${generated}-hint` : undefined,
@@ -355,6 +474,23 @@ export function TextareaField({
   ]
     .filter(Boolean)
     .join(' ');
+
+  const setRefs = (node: HTMLTextAreaElement | null) => {
+    internalRef.current = node;
+    if (typeof externalRef === 'function') {
+      const cleanup = externalRef(node);
+      if (typeof cleanup === 'function') {
+        return () => {
+          internalRef.current = null;
+          cleanup();
+        };
+      }
+      return;
+    }
+    if (externalRef && typeof externalRef === 'object') {
+      (externalRef as { current: HTMLTextAreaElement | null }).current = node;
+    }
+  };
 
   return (
     <Field
@@ -367,15 +503,42 @@ export function TextareaField({
       errorId={error ? `${generated}-error` : undefined}
       className={wrapperClassName}
     >
-      <div className="lt-input-group" data-slot="lt-input-group">
+      <div
+        className="lt-input-group"
+        data-slot="lt-input-group"
+        data-control-focused={focused && !disabled ? 'true' : 'false'}
+        data-disabled={disabled ? 'true' : undefined}
+        data-invalid={isInvalid ? 'true' : undefined}
+        onClick={(event) => {
+          if (disabled) return;
+          const target = event.target;
+          if (
+            target instanceof Element &&
+            target.closest('input, textarea, button, a, select, [role="button"]')
+          ) {
+            return;
+          }
+          internalRef.current?.focus();
+        }}
+      >
         <textarea
           {...textarea}
+          ref={setRefs}
           id={field}
           rows={rows}
+          disabled={disabled}
           data-slot="lt-textarea"
           className={cx('lt-textarea', className)}
-          aria-invalid={error ? true : textarea['aria-invalid']}
+          aria-invalid={error || invalid ? true : ariaInvalid}
           aria-describedby={describedBy || undefined}
+          onFocus={(event) => {
+            setFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
         />
       </div>
     </Field>
@@ -383,7 +546,7 @@ export function TextareaField({
 }
 
 export interface PasswordFieldProps
-  extends Omit<TextFieldProps, 'type' | 'endAdornment' | 'startAdornment'> {
+  extends Omit<TextFieldProps, 'type' | 'endAdornment'> {
   visible: boolean;
   onVisibleChange: (visible: boolean) => void;
   showLabel: string;
@@ -1008,7 +1171,12 @@ export function TagInput({
   const [uncontrolled, setUncontrolled] = useState<readonly string[]>(defaultValue);
   const tags = controlledValue !== undefined ? controlledValue : uncontrolled;
   const [draft, setDraft] = useState('');
+  const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const ariaInvalid = props['aria-invalid'];
+  const isInvalid =
+    Boolean(error) ||
+    (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== 'false');
 
   const commitTags = (next: string[]) => {
     if (controlledValue === undefined) setUncontrolled(next);
@@ -1037,7 +1205,20 @@ export function TagInput({
     <div
       className="lt-input-group lt-tag-input-group"
       data-slot="lt-tag-input"
-      onClick={() => inputRef.current?.focus()}
+      data-control-focused={focused && !disabled ? 'true' : 'false'}
+      data-disabled={disabled ? 'true' : undefined}
+      data-invalid={isInvalid ? 'true' : undefined}
+      onClick={(event) => {
+        if (disabled) return;
+        const target = event.target;
+        if (
+          target instanceof Element &&
+          target.closest('button, a, select, [role="button"]')
+        ) {
+          return;
+        }
+        inputRef.current?.focus();
+      }}
     >
       {name &&
         tags.map((tag) => (
@@ -1102,7 +1283,9 @@ export function TagInput({
             removeTag(tags[tags.length - 1]);
           }
         }}
+        onFocus={() => setFocused(true)}
         onBlur={() => {
+          setFocused(false);
           if (draft.trim()) addTag(draft);
         }}
       />

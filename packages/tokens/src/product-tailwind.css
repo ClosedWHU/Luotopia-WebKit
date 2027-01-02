@@ -77,19 +77,46 @@
   --color-border: var(--lt-border);
   --color-border-strong: var(--lt-border-strong);
   --color-border-hover: var(--lt-border-hover);
+  --color-tint-border: var(--lt-tint-border);
+  --color-success-border: var(--lt-success-border);
+  --color-warning-border: var(--lt-warning-border);
+  --color-error-border: var(--lt-error-border);
+  --color-brand-mark-border: var(--lt-brand-mark-border);
+  --color-glass-border: var(--lt-glass-border);
   --color-line: var(--lt-line);
   --color-input: var(--lt-input);
   --color-stroke: var(--lt-stroke);
   --color-ring: var(--lt-ring);
+  --color-ring-halo: var(--lt-ring-halo);
+  --color-chart-area-fill: var(--lt-chart-area-fill);
 
+  --radius-none: var(--lt-radius-none);
   --radius-xs: var(--lt-radius-xs);
   --radius-sm: var(--lt-radius-sm);
   --radius-md: var(--lt-radius-md);
   --radius-lg: var(--lt-radius-lg);
   --radius-xl: var(--lt-radius-xl);
+  --radius-2xl: var(--lt-radius-2xl);
+  --radius-3xl: var(--lt-radius-3xl);
   --radius-full: var(--lt-radius-full);
   --radius-control: var(--lt-control);
   --radius-card: var(--lt-card);
+  --radius-dialog: var(--lt-dialog-radius);
+  --radius-segment: var(--lt-radius-segment);
+  --radius-medallion: var(--lt-radius-medallion);
+  --radius-squircle: var(--lt-radius-squircle);
+
+  --container-narrow: var(--lt-container-narrow);
+  --container-reading: var(--lt-container-reading);
+  --container-standard: var(--lt-container-standard);
+  --container-workspace: var(--lt-container-workspace);
+
+  --ease-out: var(--lt-ease-out);
+  --ease-emphasized: var(--lt-ease-emphasized);
+  --ease-in-out: var(--lt-ease-in-out);
+  --ease-in: var(--lt-ease-in);
+  --ease-spring: var(--lt-ease-spring);
+  --ease-linear: var(--lt-ease-linear);
 
   --shadow-card: var(--lt-shadow-card);
   --shadow-overlay: var(--lt-shadow-overlay);

@@ -42,7 +42,7 @@ const { id, titleId, closeLabel, zoomLabel } = Astro.props;
     margin: auto;
     padding: 0;
     overflow: hidden;
-    border: 1px solid var(--lt-glass-edge);
+    border: 1px solid var(--lt-color-outline-variant);
     border-radius: var(--lt-radius-card);
     background: var(--lt-color-surface);
     color: var(--lt-color-on-surface);
@@ -67,5 +67,23 @@ const { id, titleId, closeLabel, zoomLabel } = Astro.props;
   .lt-shot-dialog-image { display: block; flex: none; width: 100%; height: 100%; max-width: none; user-select: none; object-fit: contain; }
   .lt-shot-dialog[data-zoomed="true"] .lt-shot-dialog-body { cursor: grab; }
   .lt-shot-dialog .lt-shot-dialog-body[data-dragging] { cursor: grabbing; }
-  .lt-pause { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; flex-shrink: 0; border: 0; border-radius: 50%; background: var(--lt-glass-overlay); box-shadow: inset 0 0 0 0.6px var(--lt-glass-edge); color: var(--lt-color-on-surface-variant); cursor: pointer; }
+  .lt-shot-dialog .lt-pause {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: var(--lt-radius-full);
+    background: var(--lt-color-surface-container);
+    box-shadow: inset 0 0 0 1px var(--lt-color-outline-variant);
+    color: var(--lt-color-on-surface-variant);
+    cursor: pointer;
+  }
+  .lt-shot-dialog .lt-pause[aria-pressed="true"] {
+    background: var(--lt-color-primary-container);
+    color: var(--lt-color-on-primary-container);
+    box-shadow: inset 0 0 0 1px var(--lt-color-primary);
+  }
 </style>

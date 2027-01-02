@@ -4,11 +4,11 @@
  */
 .lt-flink {
   background-color: var(--lt-glass-subtle);
-  box-shadow: inset 0 0 0 0.6px var(--lt-glass-edge);
+  box-shadow: inset 0 0 0 var(--lt-hairline-glass) var(--lt-glass-edge);
   /* Rows also enter/leave hover while scrolling beneath a stationary cursor.
    * Switch paint-only fills and inset shadows directly; keep the small lift
    * composited instead of repainting the glass list throughout a color fade. */
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--lt-duration-moderate) var(--lt-ease-emphasized);
 }
 
 /* Pointer-gated: hover styles stick after taps on touch devices. */
@@ -17,19 +17,16 @@
     background-color: var(--lt-glass-control);
     box-shadow:
       inset 0 1px 0 0 var(--lt-glass-rim),
-      inset 0 0 0 0.6px var(--lt-glass-edge);
+      inset 0 0 0 var(--lt-hairline-glass) var(--lt-glass-edge);
     transform: translateY(-1px);
   }
 }
 
 /* Deliberately not `opacity`: washing text below 1.0 over glass drops below
- * WCAG 2.2 AA 4.5:1; `--lt-color-outline` already reads as muted (>= 5.93:1). */
+ * WCAG 2.2 AA 4.5:1; `--lt-color-outline` already reads as muted. Set on the
+ * row root rather than `*` so child status badges keep their own foregrounds. */
 .lt-flink-off {
   --lt-glass-subtle: transparent;
-  color: var(--lt-color-outline);
-}
-
-.lt-flink-off * {
   color: var(--lt-color-outline);
 }
 
@@ -139,19 +136,19 @@ dialog.lt-dialog .lt-dialog-actions > * {
 }
 
 dialog.lt-dialog[open]::backdrop {
-  animation: lt-modal-backdrop-in 240ms ease backwards;
+  animation: lt-modal-backdrop-in var(--lt-duration-control) var(--lt-ease-standard) backwards;
 }
 
 dialog.lt-dialog[open] .lt-dialog-card {
-  animation: lt-modal-card-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: lt-modal-card-in var(--lt-duration-moderate) var(--lt-ease-emphasized) backwards;
 }
 
 dialog.lt-dialog[open][data-closing="true"]::backdrop {
-  animation: lt-modal-backdrop-out 180ms ease both;
+  animation: lt-modal-backdrop-out var(--lt-duration-fast) var(--lt-ease-standard) both;
 }
 
 dialog.lt-dialog[open][data-closing="true"] .lt-dialog-card {
-  animation: lt-modal-card-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: lt-modal-card-out var(--lt-duration-fast) var(--lt-ease-in) both;
 }
 
 @keyframes lt-modal-backdrop-in {
@@ -195,8 +192,8 @@ dialog.lt-dialog[open][data-closing="true"] .lt-dialog-card {
  */
 dialog.lt-dialog .lt-dialog-cta {
   transition:
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transform var(--lt-duration-moderate) var(--lt-ease-emphasized),
+    box-shadow var(--lt-duration-moderate) var(--lt-ease-emphasized);
 }
 
 @media (hover: hover) {

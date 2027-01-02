@@ -21,12 +21,13 @@
  * and the app agree on what "Luotopia glass" measures.
  */
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
   /* ── Color ── */
   --color-canvas: var(--lt-color-canvas);
   --color-surface: var(--lt-color-surface);
+  --color-surface-container: var(--lt-color-surface-container);
   --color-on-surface: var(--lt-color-on-surface);
   --color-on-surface-variant: var(--lt-color-on-surface-variant);
   --color-outline: var(--lt-color-outline);
@@ -131,10 +132,21 @@
   /* ── Shape: aliases onto the raw ladder above ── */
   --radius-xs: var(--lt-radius-xs);
   --radius-sm: var(--lt-radius-sm);
+  --radius-md: var(--lt-radius-md);
   --radius-control: var(--lt-radius-control);
   --radius-nested: var(--lt-radius-nested);
+  --radius-bar: var(--lt-radius-bar);
   --radius-card: var(--lt-radius-card);
   --radius-group: var(--lt-radius-group);
+  --radius-full: var(--lt-radius-full);
+  --radius-squircle: var(--lt-radius-squircle);
+
+  --ease-emphasized: var(--lt-ease-emphasized);
+  --ease-standard: var(--lt-ease-standard);
+  --ease-in: var(--lt-ease-in);
+  --ease-out: var(--lt-ease-out);
+  --ease-in-out: var(--lt-ease-in-out);
+  --ease-linear: var(--lt-ease-linear);
 
   /* ── Blur: kAppGlassBlurSigma / appGlassStyle(blur:) ──
    * Raw tokens only. There is no `--blur-*` alias layer: nothing on the site
@@ -313,14 +325,14 @@ html[lang="ko"] {
  */
 .lt-inset {
   background-color: var(--lt-glass-subtle);
-  box-shadow: inset 0 0 0 0.6px var(--lt-glass-edge);
+  box-shadow: inset 0 0 0 var(--lt-hairline-glass) var(--lt-glass-edge);
 }
 
 .lt-inset-raised {
   background-color: var(--lt-glass-control);
   box-shadow:
     inset 0 1px 0 0 var(--lt-glass-rim),
-    inset 0 0 0 0.6px var(--lt-glass-edge);
+    inset 0 0 0 var(--lt-hairline-glass) var(--lt-glass-edge);
 }
 
 /* ── Scrollbars ──
@@ -360,7 +372,7 @@ html::-webkit-scrollbar-track {
 
 html::-webkit-scrollbar-thumb {
   background-color: var(--lt-scrollbar-thumb);
-  border-radius: 9999px;
+  border-radius: var(--lt-radius-full);
   /* Transparent border + padding-box clip: the thumb floats with 2px of
      breathing room instead of filling the 12px strip edge to edge. */
   border: 2px solid transparent;
@@ -386,7 +398,7 @@ pre::-webkit-scrollbar-track,
 pre::-webkit-scrollbar-thumb,
 .overflow-x-auto::-webkit-scrollbar-thumb {
   background-color: var(--lt-scrollbar-thumb);
-  border-radius: 9999px;
+  border-radius: var(--lt-radius-full);
 }
 
 pre::-webkit-scrollbar-thumb:hover,
@@ -445,7 +457,7 @@ pre::-webkit-scrollbar-corner,
 
 .lt-scroll-y::-webkit-scrollbar-thumb {
   background-color: var(--lt-scrollbar-thumb);
-  border-radius: 9999px;
+  border-radius: var(--lt-radius-full);
 }
 
 .lt-scroll-y::-webkit-scrollbar-thumb:hover {
@@ -475,44 +487,60 @@ pre::-webkit-scrollbar-corner,
  * `background-color` opacity on hover flattens glass into a solid panel — the
  * exact failure mode this design exists to avoid.
  *
- * The lift rides the independent `translate` property, not `transform`. This
- * class is stacked on the same element as `.lt-reveal-lift` (download platform
- * cards, community cards), and there `transform` is a losing game: the reveal's
- * `[data-revealed="true"] { transform: none }` has the same specificity as
- * `:hover` but comes later in source order, so it silently cancelled the hover
- * lift for good. `translate` composes with `transform` instead of competing,
- * and the merged transition list below keeps both animations smooth.
- * The two shadow states switch directly: scrolling cards pass under a stationary
- * cursor too, and interpolating box-shadow repaints each whole blurred card.
+ * Chrome 104+ uses the standalone `translate` property so hover composes cleanly
+ * with `.lt-reveal-lift`'s `transform`. Chromium 92 / pre-104 engines fall back
+ * via `@supports not (translate: 0 0)` to `transform: translateY(-3px)`, gated
+ * on `[data-revealed="true"]` when stacked with `.lt-reveal-lift` so the reveal
+ * entrance is never preempted and hover outranks `[data-revealed="true"]`.
  */
-.lt-lift {
-  transition: translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+@supports (translate: 0 0) {
+  .lt-lift {
+    transition: translate var(--lt-duration-lift) var(--lt-ease-emphasized);
+  }
+
+  .lt-reveal-lift.lt-lift {
+    transition:
+      transform var(--lt-duration-reveal-lift) var(--lt-ease-emphasized) var(--lt-reveal-delay, 0ms),
+      translate var(--lt-duration-lift) var(--lt-ease-emphasized);
+  }
+
+  @media (hover: hover) {
+    .lt-lift:hover {
+      box-shadow: var(--lt-shadow-glass-raised);
+      translate: 0 -3px;
+    }
+  }
 }
 
-/*
- * Stacked case. Neither base rule's `transition` shorthand can win outright —
- * the reveal's would drop the hover motion, the hover's
- * would drop the reveal's transform and delay (entrance snaps and loses its
- * stagger). Higher specificity than both, so the merged list takes over.
- */
-.lt-reveal-lift.lt-lift {
-  transition:
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--lt-reveal-delay, 0ms),
-    translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
+@supports not (translate: 0 0) {
+  .lt-lift {
+    transition: transform var(--lt-duration-lift) var(--lt-ease-emphasized);
+  }
 
-/* Hover effects are gated on real pointers site-wide: on touch, `:hover`
- * sticks after a tap and leaves surfaces in a state the user cannot undo. */
-@media (hover: hover) {
-  .lt-lift:hover {
-    box-shadow: var(--lt-shadow-glass-raised);
-    translate: 0 -3px;
+  .lt-reveal-lift.lt-lift {
+    transition: transform var(--lt-duration-reveal-lift) var(--lt-ease-emphasized) var(--lt-reveal-delay, 0ms);
+  }
+
+  @media (hover: hover) {
+    .lt-lift:hover {
+      box-shadow: var(--lt-shadow-glass-raised);
+    }
+
+    .lt-lift:not(.lt-reveal-lift):hover,
+    .lt-reveal-lift[data-revealed="true"].lt-lift:hover {
+      transform: translateY(-3px);
+      transition-duration: var(--lt-duration-lift);
+      transition-delay: 0ms;
+    }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .lt-lift,
-  .lt-lift:hover {
+  .lt-reveal-lift.lt-lift,
+  .lt-lift:hover,
+  .lt-lift:not(.lt-reveal-lift):hover,
+  .lt-reveal-lift[data-revealed="true"].lt-lift:hover {
     transition: none;
     transform: none;
     translate: none;
@@ -545,7 +573,10 @@ pre::-webkit-scrollbar-corner,
     --lt-modal-surface: hsl(0 0% 100% / 0.98);
   }
 
-  :root.dark {
+  :root.dark,
+  :root[data-theme='dark'],
+  .dark,
+  [data-theme='dark'] {
     --lt-glass-navbar: hsl(220 20% 13% / 0.98);
     --lt-glass-content: hsl(220 20% 17% / 0.96);
     --lt-glass-overlay: hsl(220 20% 13% / 0.98);
@@ -625,14 +656,14 @@ body {
   opacity: 0;
   transform: translateY(24px);
   transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity var(--lt-duration-reveal) var(--lt-ease-emphasized),
+    transform var(--lt-duration-reveal) var(--lt-ease-emphasized);
   transition-delay: var(--lt-reveal-delay, 0ms);
 }
 
 .lt-reveal-lift {
   transform: translateY(28px);
-  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--lt-reveal-delay, 0ms);
+  transition: transform var(--lt-duration-reveal-lift) var(--lt-ease-emphasized) var(--lt-reveal-delay, 0ms);
 }
 
 .lt-reveal[data-revealed="true"] {
@@ -681,7 +712,7 @@ body {
   .lt-reveal-lift {
     --lt-reveal-delay: 0ms !important;
     transform: translateY(12px);
-    transition-duration: 0.45s !important;
+    transition-duration: var(--lt-duration-lift) !important;
   }
 }
 
@@ -718,7 +749,7 @@ body {
   background-color: var(--lt-glass-subtle);
   box-shadow:
     inset 0 1px 0 0 var(--lt-glass-rim),
-    inset 0 0 0 0.6px var(--lt-glass-edge);
+    inset 0 0 0 var(--lt-hairline-glass) var(--lt-glass-edge);
 }
 
 .state-layer {
@@ -737,7 +768,7 @@ body {
   border-radius: inherit;
   background-color: currentColor;
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity var(--lt-duration-fast) var(--lt-ease-standard);
   pointer-events: none;
 }
 
@@ -781,6 +812,7 @@ body {
  * applies drew the link unstyled for a frame and then slid it out over 200 ms,
  * which read as a flash in the header on every load (reported on phones).
  */
+a.lt-skip,
 .lt-skip {
   position: fixed;
   top: 0;
@@ -795,12 +827,18 @@ body {
   transform: translate(-50%, -120%);
 }
 
+a.lt-skip :is(span, svg),
+.lt-skip :is(span, svg) {
+  color: inherit;
+}
+
+a.lt-skip:focus-visible,
 .lt-skip:focus-visible {
   /* Override the shared ring: on a solid primary fill the primary-coloured
    * outline is invisible, so invert it against the fill instead. */
   outline-color: var(--lt-color-on-primary);
   transform: translate(-50%, 0);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--lt-duration-normal) var(--lt-ease-emphasized);
 }
 
 /* The skip target is focused programmatically, not by the user; a ring around
@@ -811,6 +849,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  a.lt-skip:focus-visible,
   .lt-skip:focus-visible {
     transition: none;
   }
