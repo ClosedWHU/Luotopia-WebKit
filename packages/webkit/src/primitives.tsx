@@ -113,6 +113,7 @@ export function Surface({
 
 export type ButtonVariant = 'primary' | 'soft' | 'subtle' | 'danger';
 export type ControlSize = 'sm' | 'md' | 'lg';
+export type ControlTone = 'default' | 'warning' | 'danger' | 'success';
 
 export interface ButtonProps extends ComponentProps<'button'> {
   variant?: ButtonVariant;
@@ -836,29 +837,43 @@ export interface FieldProps extends Omit<ComponentProps<'div'>, 'title'> {
   label?: ReactNode;
   htmlFor?: string;
   hint?: ReactNode;
+  warning?: ReactNode;
   error?: ReactNode;
+  tone?: ControlTone;
   action?: ReactNode;
   hintId?: string;
+  warningId?: string;
   errorId?: string;
 }
 export function Field({
   label,
   htmlFor,
   hint,
+  warning,
   error,
+  tone,
   action,
   hintId,
+  warningId,
   errorId,
   className,
   children,
   ...props
 }: FieldProps) {
   const generated = useId();
+  const resolvedTone = error
+    ? 'danger'
+    : tone && tone !== 'default'
+      ? tone
+      : warning
+        ? 'warning'
+        : undefined;
   return (
     <div
       {...props}
       data-slot="lt-field"
       data-invalid={error ? 'true' : undefined}
+      data-tone={resolvedTone}
       className={cx('lt-field', className)}
     >
       {(label || action) && (
@@ -883,6 +898,30 @@ export function Field({
           id={hintId ?? `${generated}-hint`}
         >
           {hint}
+        </span>
+      )}
+      {warning && !error && (
+        <span
+          className="lt-field-warning"
+          data-slot="lt-field-warning"
+          id={warningId ?? `${generated}-warning`}
+        >
+          <svg
+            className="lt-status-icon"
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M8 2.2 14.3 13H1.7L8 2.2Z" />
+            <path d="M8 6.3v3M8 11.3h.01" />
+          </svg>
+          <span>{warning}</span>
         </span>
       )}
       {error && (

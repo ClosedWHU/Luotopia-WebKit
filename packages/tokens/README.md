@@ -29,7 +29,7 @@ The product theme follows `prefers-color-scheme` by default. Set `data-theme="li
 | Dual-track brand & fills | `--lt-primary`, `--lt-primary-hover`, `--lt-primary-foreground`, `--lt-accent-link` (`--lt-accent`), `--lt-secondary`, `--lt-secondary-hover`, `--lt-secondary-foreground`, `--lt-tint`, `--lt-tint-foreground`, `--lt-tint-border` |
 | Status & destructive | `--lt-success` / `-foreground` / `-subtle` / `-subtle-foreground` / `-border`, `--lt-warning` / `-foreground` / `-ink` / `-subtle` / `-subtle-foreground` / `-border`, `--lt-error` / `-foreground` / `-subtle` / `-subtle-foreground` / `-border`, `--lt-danger-fill`, `--lt-danger-hover`, `--lt-danger-foreground` |
 | Categorical & chart fills | `--lt-cat-1`..`--lt-cat-8` paired with `--lt-cat-1-subtle`..`--lt-cat-8-subtle`, `--lt-chart-area-fill` |
-| Borders, focus & elevation | `--lt-border-width`, `--lt-ring-width`, `--lt-border-subtle`, `--lt-border` (`--lt-line`), `--lt-border-strong`, `--lt-border-hover`, `--lt-input` (`--lt-stroke`, `3.1:1–3.35:1` AA on surface), `--lt-ring` (`--lt-focus`), `--lt-ring-offset`, `--lt-focus-ring`, `--lt-ring-halo`, `--lt-scrim`, `--lt-shadow-card` (`--lt-shade-sm`), `--lt-shadow-overlay` (`--lt-shade-lg`) |
+| Borders, focus & elevation | `--lt-border-width`, `--lt-ring-width`, `--lt-border-subtle`, `--lt-border` (`--lt-line`), `--lt-border-strong`, `--lt-border-hover`, `--lt-input` (`--lt-stroke`, `3.1:1–3.35:1` AA on surface), `--lt-ring` (`--lt-focus`), `--lt-ring-warning`, `--lt-ring-danger`, `--lt-ring-success`, `--lt-ring-offset`, `--lt-focus-ring`, `--lt-focus-ring-warning`, `--lt-focus-ring-danger`, `--lt-focus-ring-success`, `--lt-ring-halo`, `--lt-ring-halo-warning`, `--lt-ring-halo-danger`, `--lt-ring-halo-success`, `--lt-scrim`, `--lt-shadow-card` (`--lt-shade-sm`), `--lt-shadow-overlay` (`--lt-shade-lg`) |
 | Concentric radii | `--lt-radius-none`, `--lt-radius-xs`..`--lt-radius-3xl`, `--lt-radius-full`, `--lt-radius-segment`, `--lt-radius-medallion`, `--lt-radius-squircle` (`--lt-control`, `--lt-card`, `--lt-dialog-radius`) |
 | 4px spacing & containers | `--lt-space-0`, `--lt-space-px`, `--lt-space-0-5`..`--lt-space-16`, `--lt-container-narrow` (`48rem`), `--lt-container-reading` (`56rem`), `--lt-container-standard` (`72rem`), `--lt-container-workspace` (`82rem`) |
 | Typography | `--lt-font`, `--lt-font-mono`, `--lt-weight-regular`/`-medium`/`-semibold`, `--lt-text-xs`..`--lt-text-xl`, `--lt-leading-ui`, `--lt-leading-prose`, `--lt-measure-prose` |
@@ -66,6 +66,8 @@ import {
   PRODUCT_EASE,
   PRODUCT_EASE_VARS,
   PRODUCT_TRANSITION_VARS,
+  PRODUCT_FOCUS_VARS,
+  INTERACTION_VARS,
   MARKETING_DURATION_MS,
   MARKETING_EASE,
   MARKETING_MOTION_VARS,
@@ -74,6 +76,15 @@ import {
 
 ## Tap feedback
 
-WebKit product styles, `product-tailwind.css`, and `marketing-tailwind.css` include `@closedwhu/luotopia-tokens/interaction.css`. Links and buttons suppress the browser tap overlay by default. Set `--lt-tap-highlight: rgba(0, 91, 172, 0.16)` on a container or control to choose a color, or `data-lt-tap-highlight="native"` to restore the browser overlay. Keyboard focus indicators are independent.
+WebKit product styles, `product-tailwind.css`, and `marketing-tailwind.css` include `@closedwhu/luotopia-tokens/interaction.css`. All interactive elements and `[data-slot]` WebKit components hide the browser tap highlight by default (`--lt-tap-highlight: transparent`).
+
+Opt in declaratively on `<html>`, any container subtree, or an individual control:
+
+- `data-tap-highlight="true"` (or `data-lt-tap-highlight="true"`) — enables themed subtle tap feedback (`--lt-tap-highlight-color`, defaulting to `--lt-ring-halo` in Product and `--lt-state-hover` in Marketing).
+- `data-tap-highlight="false"` (or `data-lt-tap-highlight="false"`) — suppresses tap feedback inside an opted-in parent subtree.
+- `data-tap-highlight="native"` (or `data-lt-tap-highlight="native"`) — restores the browser's native OS tap overlay.
+- Custom color override — set `--lt-tap-highlight: rgba(0, 91, 172, 0.16)` (or override `--lt-tap-highlight-color`) on any scope.
+
+Keyboard `:focus-visible` indicators are independent and adapt semantically via `--lt-focus-ring`, `--lt-focus-ring-warning`, `--lt-focus-ring-danger`, and `--lt-focus-ring-success`.
 
 Applications supply and license their own fonts and artwork. The MIT license covers the code and grants no trademark rights.

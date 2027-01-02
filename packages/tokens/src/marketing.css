@@ -111,6 +111,10 @@
   --lt-scrollbar-thumb: hsl(220 15% 40% / 0.3);
   --lt-scrollbar-thumb-hover: hsl(220 15% 40% / 0.48);
 
+  --lt-state-hover: rgba(0, 91, 172, 0.14);
+  --lt-tap-highlight: transparent;
+  --lt-tap-highlight-color: var(--lt-state-hover);
+
   --lt-glass-blur: 10px;
   --lt-glass-blur-control: 8px;
   --lt-glass-blur-navbar: 24px;
@@ -335,6 +339,10 @@
 
   --lt-scrollbar-thumb: hsl(220 15% 78% / 0.26);
   --lt-scrollbar-thumb-hover: hsl(220 15% 78% / 0.42);
+
+  --lt-state-hover: rgba(153, 208, 255, 0.16);
+  --lt-tap-highlight: transparent;
+  --lt-tap-highlight-color: var(--lt-state-hover);
 
   --lt-shadow-glass:
     var(--lt-glass-optics),

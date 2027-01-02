@@ -54,7 +54,7 @@ export default function Page() {
               <div className="workbench-intro">
                 <div className="workbench-meta">
                   <Badge variant="primary" mono>
-                    @closedwhu/luotopia-webkit@0.9.0
+                    @closedwhu/luotopia-webkit@0.9.1
                   </Badge>
                   <span>React 19 · Astro</span>
                 </div>
@@ -200,11 +200,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </section>
 
           <section id="field" tabIndex={-1}>
-            <h2>Input, TextField &amp; Adornments</h2>
+            <h2>Input, TextField &amp; Adaptive Focus Tones</h2>
             <p>
-              Use <code>Input</code> for standalone composite search or toolbar controls and{' '}
-              <code>TextField</code> for labeled form fields. Clear the key name or enter more than
-              28 characters to preview validation errors.
+              Focus borders and outer rings adapt automatically to control tone (
+              <code>default</code> blue, <code>warning</code> amber, <code>danger</code> red, and{' '}
+              <code>success</code> emerald). Focus each field below or rename the duplicate key to
+              preview live validation transitions.
             </p>
             <FieldDemo />
           </section>

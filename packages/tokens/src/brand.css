@@ -11,6 +11,10 @@
   --lt-ice: #e5f0fd;
   --lt-white: #ffffff;
 
+  /* Default-hidden tap highlight & standalone opt-in fallback */
+  --lt-tap-highlight: transparent;
+  --lt-tap-highlight-color: rgba(0, 91, 172, 0.22);
+
   /* Script-ordered Sans & Facts/Code Monospace stacks */
   --lt-font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', MiSans, system-ui, -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
   --lt-font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monospace;

@@ -216,6 +216,27 @@ export const PRODUCT_TRANSITION_VARS = {
   transform: 'var(--lt-transition-transform)',
 } as const;
 
+export const PRODUCT_FOCUS_VARS = {
+  ring: 'var(--lt-ring)',
+  ringWarning: 'var(--lt-ring-warning)',
+  ringDanger: 'var(--lt-ring-danger)',
+  ringSuccess: 'var(--lt-ring-success)',
+  ringOffset: 'var(--lt-ring-offset)',
+  ringHalo: 'var(--lt-ring-halo)',
+  ringHaloWarning: 'var(--lt-ring-halo-warning)',
+  ringHaloDanger: 'var(--lt-ring-halo-danger)',
+  ringHaloSuccess: 'var(--lt-ring-halo-success)',
+  focusRing: 'var(--lt-focus-ring)',
+  focusRingWarning: 'var(--lt-focus-ring-warning)',
+  focusRingDanger: 'var(--lt-focus-ring-danger)',
+  focusRingSuccess: 'var(--lt-focus-ring-success)',
+} as const;
+
+export const INTERACTION_VARS = {
+  tapHighlight: 'var(--lt-tap-highlight)',
+  tapHighlightColor: 'var(--lt-tap-highlight-color)',
+} as const;
+
 export const MARKETING_DURATION_MS = {
   fast: 150,
   normal: 200,
@@ -293,6 +314,12 @@ export type ProductEaseVars = typeof PRODUCT_EASE_VARS;
 
 export type ProductTransitionVars = typeof PRODUCT_TRANSITION_VARS;
 export type ProductTransitionKey = keyof ProductTransitionVars;
+
+export type ProductFocusVars = typeof PRODUCT_FOCUS_VARS;
+export type ProductFocusKey = keyof ProductFocusVars;
+
+export type InteractionVars = typeof INTERACTION_VARS;
+export type InteractionVarKey = keyof InteractionVars;
 
 export type MarketingDurationMs = typeof MARKETING_DURATION_MS;
 export type MarketingDurationKey = keyof MarketingDurationMs;

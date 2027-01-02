@@ -1,11 +1,41 @@
-/* Preserve focus-visible and the control's own pressed state. */
-a, button {
+/* Default-hidden tap highlight across all interactive elements and WebKit slots. */
+:where(
+  [data-slot],
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  label,
+  summary,
+  [role='button'],
+  [role='tab'],
+  [role='radio'],
+  [role='checkbox'],
+  [role='switch'],
+  [role='option'],
+  [role='menuitem'],
+  [role='menuitemradio'],
+  [role='menuitemcheckbox'],
+  [tabindex]:not([tabindex='-1'])
+) {
   -webkit-tap-highlight-color: var(--lt-tap-highlight, transparent);
 }
 
-[data-lt-tap-highlight='native'] a,
-[data-lt-tap-highlight='native'] button,
-a[data-lt-tap-highlight='native'],
-button[data-lt-tap-highlight='native'] {
+/* Declarative opt-in / opt-out on <html>, any container subtree, or an individual element. */
+[data-tap-highlight='true'],
+[data-lt-tap-highlight='true'] {
+  --lt-tap-highlight: var(--lt-tap-highlight-color, var(--lt-ring-halo));
+}
+
+[data-tap-highlight='false'],
+[data-lt-tap-highlight='false'] {
+  --lt-tap-highlight: transparent;
+}
+
+[data-tap-highlight='native'],
+[data-lt-tap-highlight='native'],
+[data-tap-highlight='native'] *,
+[data-lt-tap-highlight='native'] * {
   -webkit-tap-highlight-color: initial;
 }

@@ -16,7 +16,7 @@ import {
 import { createPortal } from 'react-dom';
 import { cx } from './cx.js';
 import { useFloatingPosition } from './hooks.js';
-import { Field } from './primitives.js';
+import { Field, type ControlTone } from './primitives.js';
 
 export interface SelectOptionItem<T extends string = string> {
   value: T;
@@ -189,6 +189,7 @@ export interface SelectProps<T extends string = string>
   placeholder?: string;
   name?: string;
   invalid?: boolean;
+  tone?: ControlTone;
   align?: 'start' | 'end';
   size?: 'sm' | 'md' | 'lg';
   children?: ReactNode;
@@ -203,6 +204,7 @@ export function Select<T extends string = string>({
   placeholder = 'Select…',
   name,
   invalid,
+  tone,
   align = 'start',
   size = 'md',
   disabled,
@@ -377,6 +379,15 @@ export function Select<T extends string = string>({
 
   const activeOptionId =
     open && activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined;
+  const ariaInvalid = buttonProps['aria-invalid'];
+  const isInvalid =
+    Boolean(invalid) ||
+    (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== 'false');
+  const resolvedTone = isInvalid
+    ? 'danger'
+    : tone && tone !== 'default'
+      ? tone
+      : undefined;
 
   return (
     <>
@@ -402,6 +413,7 @@ export function Select<T extends string = string>({
         disabled={disabled}
         data-slot="lt-select-trigger"
         data-size={size}
+        data-tone={resolvedTone}
         data-placeholder={!selectedOption ? 'true' : undefined}
         className={cx('lt-select-trigger', className)}
         onClick={(event) => {
@@ -513,6 +525,7 @@ export interface SelectFieldProps<T extends string = string>
   label: ReactNode;
   floating?: boolean;
   hint?: ReactNode;
+  warning?: ReactNode;
   error?: ReactNode;
   wrapperClassName?: string;
 }
@@ -521,16 +534,27 @@ export function SelectField<T extends string = string>({
   label,
   floating: _floating,
   hint,
+  warning,
   error,
+  tone,
   id,
   wrapperClassName,
   ...selectProps
 }: SelectFieldProps<T>) {
   const generated = useId();
   const fieldId = id ?? generated;
+  const showWarning = Boolean(warning) && !error;
+  const resolvedTone: ControlTone | undefined = error
+    ? 'danger'
+    : tone && tone !== 'default'
+      ? tone
+      : warning
+        ? 'warning'
+        : undefined;
   const hintId = hint ? `${generated}-hint` : undefined;
+  const warningId = showWarning ? `${generated}-warning` : undefined;
   const errorId = error ? `${generated}-error` : undefined;
-  const describedBy = [selectProps['aria-describedby'], hintId, errorId]
+  const describedBy = [selectProps['aria-describedby'], hintId, warningId, errorId]
     .filter(Boolean)
     .join(' ');
 
@@ -540,14 +564,18 @@ export function SelectField<T extends string = string>({
       label={label}
       htmlFor={fieldId}
       hint={hint}
+      warning={warning}
       error={error}
+      tone={resolvedTone}
       hintId={hintId}
+      warningId={warningId}
       errorId={errorId}
       className={cx('lt-select-field', wrapperClassName)}
     >
       <Select<T>
         {...selectProps}
         id={fieldId}
+        tone={resolvedTone}
         invalid={Boolean(error)}
         aria-describedby={describedBy || undefined}
       />
@@ -569,6 +597,7 @@ export interface ComboboxProps<T extends string = string> {
   clearLabel?: string;
   disabled?: boolean;
   invalid?: boolean;
+  tone?: ControlTone;
   name?: string;
   id?: string;
   className?: string;
@@ -588,6 +617,7 @@ export function Combobox<T extends string = string>({
   clearLabel = 'Clear selection',
   disabled,
   invalid,
+  tone,
   name,
   id,
   className,
@@ -689,6 +719,12 @@ export function Combobox<T extends string = string>({
     }
   };
 
+  const resolvedTone = invalid
+    ? 'danger'
+    : tone && tone !== 'default'
+      ? tone
+      : undefined;
+
   return (
     <>
       {name && (
@@ -697,6 +733,7 @@ export function Combobox<T extends string = string>({
       <div
         className={cx('lt-combobox-control', className)}
         data-slot="lt-combobox"
+        data-tone={resolvedTone}
         data-clearable={clearable && Boolean(selectedOption) && !disabled ? 'true' : undefined}
       >
         <button
@@ -712,6 +749,7 @@ export function Combobox<T extends string = string>({
           aria-invalid={invalid ? true : undefined}
           disabled={disabled}
           data-slot="lt-combobox-trigger"
+          data-tone={resolvedTone}
           data-placeholder={!selectedOption ? 'true' : undefined}
           className="lt-select-trigger"
           onClick={() => {
@@ -777,6 +815,7 @@ export function Combobox<T extends string = string>({
             <div
               className="lt-combobox-search-wrap"
               data-slot="lt-combobox-search-wrap"
+              data-tone={resolvedTone}
               onMouseDown={(event) => {
                 if (
                   event.target !== searchInputRef.current &&
@@ -944,6 +983,7 @@ export interface ComboboxFieldProps<T extends string = string>
   extends Omit<ComboboxProps<T>, 'invalid'> {
   label: ReactNode;
   hint?: ReactNode;
+  warning?: ReactNode;
   error?: ReactNode;
   wrapperClassName?: string;
 }
@@ -951,16 +991,27 @@ export interface ComboboxFieldProps<T extends string = string>
 export function ComboboxField<T extends string = string>({
   label,
   hint,
+  warning,
   error,
+  tone,
   id,
   wrapperClassName,
   ...comboboxProps
 }: ComboboxFieldProps<T>) {
   const generated = useId();
   const fieldId = id ?? generated;
+  const showWarning = Boolean(warning) && !error;
+  const resolvedTone: ControlTone | undefined = error
+    ? 'danger'
+    : tone && tone !== 'default'
+      ? tone
+      : warning
+        ? 'warning'
+        : undefined;
   const hintId = hint ? `${generated}-hint` : undefined;
+  const warningId = showWarning ? `${generated}-warning` : undefined;
   const errorId = error ? `${generated}-error` : undefined;
-  const describedBy = [comboboxProps['aria-describedby'], hintId, errorId]
+  const describedBy = [comboboxProps['aria-describedby'], hintId, warningId, errorId]
     .filter(Boolean)
     .join(' ');
 
@@ -970,14 +1021,18 @@ export function ComboboxField<T extends string = string>({
       label={label}
       htmlFor={fieldId}
       hint={hint}
+      warning={warning}
       error={error}
+      tone={resolvedTone}
       hintId={hintId}
+      warningId={warningId}
       errorId={errorId}
       className={cx('lt-combobox-field', wrapperClassName)}
     >
       <Combobox<T>
         {...comboboxProps}
         id={fieldId}
+        tone={resolvedTone}
         invalid={Boolean(error)}
         aria-describedby={describedBy || undefined}
       />

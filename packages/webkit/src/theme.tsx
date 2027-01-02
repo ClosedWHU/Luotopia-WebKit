@@ -22,6 +22,7 @@ export interface ThemeProviderProps {
   cookieName?: string;
   cookieDomain?: string;
   defaultTheme?: Theme;
+  tapHighlight?: boolean | 'native';
 }
 
 interface ThemeState {
@@ -61,6 +62,7 @@ export function ThemeProvider({
   cookieName,
   cookieDomain,
   defaultTheme = 'auto',
+  tapHighlight,
 }: ThemeProviderProps) {
   const [theme, setTheme] = usePreference(storageKey, defaultTheme, modes, {
     cookieName,
@@ -98,6 +100,23 @@ export function ThemeProvider({
       root.style.colorScheme = previousScheme;
     };
   }, [theme, resolvedTheme]);
+
+  useLayoutEffect(() => {
+    if (tapHighlight === undefined) return;
+    const root = document.documentElement;
+    const previousTap = root.dataset.tapHighlight;
+    if (tapHighlight === 'native') {
+      root.dataset.tapHighlight = 'native';
+    } else if (tapHighlight === true) {
+      root.dataset.tapHighlight = 'true';
+    } else {
+      delete root.dataset.tapHighlight;
+    }
+    return () => {
+      if (previousTap === undefined) delete root.dataset.tapHighlight;
+      else root.dataset.tapHighlight = previousTap;
+    };
+  }, [tapHighlight]);
 
   return (
     <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme }}>

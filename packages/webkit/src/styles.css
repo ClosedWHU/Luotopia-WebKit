@@ -27,6 +27,51 @@ html {
   border: 0;
 }
 
+/* ── Default-Hidden Mobile Tap Highlight with Declarative Opt-In ── */
+:where(
+  [data-slot],
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  label,
+  summary,
+  [role='button'],
+  [role='tab'],
+  [role='radio'],
+  [role='checkbox'],
+  [role='switch'],
+  [role='option'],
+  [role='menuitem'],
+  [role='menuitemradio'],
+  [role='menuitemcheckbox'],
+  [tabindex]:not([tabindex='-1'])
+) {
+  -webkit-tap-highlight-color: var(--lt-tap-highlight, transparent);
+}
+
+[data-tap-highlight='true'],
+[data-lt-tap-highlight='true'],
+[data-tap-highlight='true'] *,
+[data-lt-tap-highlight='true'] * {
+  --lt-tap-highlight: var(--lt-tap-highlight-color, var(--lt-ring-halo));
+}
+
+[data-tap-highlight='false'],
+[data-lt-tap-highlight='false'],
+[data-tap-highlight='false'] *,
+[data-lt-tap-highlight='false'] * {
+  --lt-tap-highlight: transparent;
+}
+
+[data-tap-highlight='native'],
+[data-lt-tap-highlight='native'],
+[data-tap-highlight='native'] *,
+[data-lt-tap-highlight='native'] * {
+  -webkit-tap-highlight-color: initial;
+}
+
 /* ── Base Reset & Typography Discipline ── */
 :where(
   .lt-surface,
@@ -501,6 +546,12 @@ a.lt-link-button[data-variant='danger'],
   border-color: transparent;
 }
 
+:is(.lt-button, .lt-link-button, .lt-icon-button, .lt-floating-option)[data-variant='danger'] {
+  --lt-ring: var(--lt-ring-danger);
+  --lt-focus-ring: var(--lt-focus-ring-danger, 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring-danger));
+  --lt-tap-highlight-color: var(--lt-ring-halo-danger);
+}
+
 .lt-button[data-variant='soft'][aria-pressed='true'],
 .lt-button[data-slot][data-variant='soft'][aria-pressed='true'],
 .lt-icon-button[aria-pressed='true']:where(:not([data-variant='primary']):not([data-variant='danger'])),
@@ -872,6 +923,8 @@ a.lt-pagination-btn[aria-disabled='true'],
   background-color: var(--lt-tint);
   color: var(--lt-tint-foreground);
   font-size: 0.875rem;
+  --lt-ring-offset: var(--lt-tint);
+  --lt-focus-ring: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring);
 }
 .lt-status-banner[data-variant='success'] {
   background-color: var(--lt-success-subtle);
@@ -887,6 +940,30 @@ a.lt-pagination-btn[aria-disabled='true'],
   background-color: var(--lt-error-subtle);
   color: var(--lt-error-subtle-foreground);
   border-color: var(--lt-error-border);
+}
+.lt-status-banner[data-variant='success'],
+.lt-notice[data-tone='success'],
+.lt-toast[data-tone='success'] {
+  --lt-ring: var(--lt-ring-success);
+  --lt-ring-offset: var(--lt-success-subtle);
+  --lt-focus-ring: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring);
+  --lt-tap-highlight-color: var(--lt-ring-halo-success);
+}
+.lt-status-banner[data-variant='warning'],
+.lt-notice[data-tone='warning'],
+.lt-toast[data-tone='warning'] {
+  --lt-ring: var(--lt-ring-warning);
+  --lt-ring-offset: var(--lt-warning-subtle);
+  --lt-focus-ring: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring);
+  --lt-tap-highlight-color: var(--lt-ring-halo-warning);
+}
+.lt-status-banner[data-variant='danger'],
+.lt-notice[data-tone='error'],
+.lt-toast[data-tone='error'] {
+  --lt-ring: var(--lt-ring-danger);
+  --lt-ring-offset: var(--lt-error-subtle);
+  --lt-focus-ring: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring);
+  --lt-tap-highlight-color: var(--lt-ring-halo-danger);
 }
 .lt-status-banner :is(.lt-status-banner-title, .lt-status-banner-description, .lt-status-banner-icon),
 .lt-notice > :is([data-slot='lt-notice-message'], .lt-status-icon) {
@@ -1127,16 +1204,58 @@ a.lt-pagination-btn[aria-disabled='true'],
   }
 }
 
-.lt-field[data-invalid='true'] .lt-input-group,
+.lt-field[data-tone='warning'] :is(.lt-input-group, .lt-select-trigger, .lt-combobox-search-wrap),
+.lt-input-group[data-tone='warning'],
+.lt-select-trigger[data-tone='warning'],
+.lt-combobox-control[data-tone='warning'] > .lt-select-trigger,
+.lt-combobox-search-wrap[data-tone='warning'],
+.lt-checkbox-input[data-tone='warning'] {
+  border-color: var(--lt-ring-warning);
+  --lt-ring: var(--lt-ring-warning);
+  --lt-focus-ring: var(--lt-focus-ring-warning, 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring-warning));
+  --lt-tap-highlight-color: var(--lt-ring-halo-warning);
+}
+
+.lt-field[data-tone='success'] :is(.lt-input-group, .lt-select-trigger, .lt-combobox-search-wrap),
+.lt-input-group[data-tone='success'],
+.lt-select-trigger[data-tone='success'],
+.lt-combobox-control[data-tone='success'] > .lt-select-trigger,
+.lt-combobox-search-wrap[data-tone='success'],
+.lt-checkbox-input[data-tone='success'] {
+  border-color: var(--lt-ring-success);
+  --lt-ring: var(--lt-ring-success);
+  --lt-focus-ring: var(--lt-focus-ring-success, 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring-success));
+  --lt-tap-highlight-color: var(--lt-ring-halo-success);
+}
+
+.lt-field[data-invalid='true'] :is(.lt-input-group, .lt-select-trigger, .lt-combobox-search-wrap),
+.lt-field[data-tone='danger'] :is(.lt-input-group, .lt-select-trigger, .lt-combobox-search-wrap),
 .lt-input-group[data-invalid='true'],
-.lt-select-trigger[aria-invalid='true'] {
+.lt-input-group[data-tone='danger'],
+.lt-select-trigger[aria-invalid='true'],
+.lt-select-trigger[data-tone='danger'],
+.lt-combobox-control[data-tone='danger'] > .lt-select-trigger,
+.lt-combobox-search-wrap[data-tone='danger'],
+.lt-checkbox-input[aria-invalid='true'],
+.lt-checkbox-input[data-tone='danger'] {
   border-color: var(--lt-error);
+  --lt-ring: var(--lt-ring-danger);
+  --lt-focus-ring: var(--lt-focus-ring-danger, 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring-danger));
+  --lt-tap-highlight-color: var(--lt-ring-halo-danger);
 }
 
 .lt-field-hint {
   font-size: 0.8125rem;
   line-height: 1.45;
   color: var(--lt-muted);
+}
+.lt-field-warning {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--lt-warning-ink);
 }
 .lt-field-error,
 .lt-field > [role='alert']:not(.lt-status-banner):not(.lt-notice) {
@@ -2473,6 +2592,8 @@ p.lt-empty-state-description[data-slot='lt-empty-state-description'],
   background-color: var(--lt-tint);
   color: var(--lt-tint-foreground);
   text-wrap: pretty;
+  --lt-ring-offset: var(--lt-tint);
+  --lt-focus-ring: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring);
 }
 .lt-notice[data-tone='success'] {
   background-color: var(--lt-success-subtle);
@@ -3250,13 +3371,14 @@ html.lt-dialog-open {
 
 /* ── Hover & Focus Discipline ── */
 @media (hover: hover) {
-  .lt-input-group:not([data-disabled='true']):hover,
-  .lt-combobox-control:hover > .lt-select-trigger:enabled,
-  .lt-combobox-search-wrap:hover,
-  .lt-select-trigger:enabled:hover,
-  .lt-checkbox-input:enabled:hover,
-  .lt-radio-input:enabled:hover,
-  .lt-switch:enabled:hover {
+  .lt-input-group:where(:not([data-disabled='true']):not([data-invalid='true']):not([data-tone]):not([data-control-focused='true'])):hover,
+  .lt-combobox-control:where(:not([data-tone])):hover
+    > .lt-select-trigger:where(:not([aria-invalid='true']):not([data-tone])):enabled:not(:focus-visible),
+  .lt-combobox-search-wrap:where(:not([data-tone]):not(:focus-within)):hover,
+  .lt-select-trigger:where(:not([aria-invalid='true']):not([data-tone])):enabled:not(:focus-visible):hover,
+  .lt-checkbox-input:where(:not([aria-invalid='true']):not([data-tone])):enabled:not(:checked):not(:indeterminate):hover,
+  .lt-radio-input:enabled:not(:checked):hover,
+  .lt-switch:enabled:not([aria-checked='true']):hover {
     border-color: var(--lt-border-hover);
   }
   .lt-password-toggle:enabled:hover,
@@ -3305,7 +3427,9 @@ html.lt-dialog-open {
   outline: 2px solid transparent;
   outline-offset: 2px;
   border-color: var(--lt-ring);
-  box-shadow: var(--lt-focus-ring);
+  box-shadow:
+    0 0 0 2px var(--lt-ring-offset),
+    0 0 0 4px var(--lt-ring);
 }
 .lt-choice-menu.lt-selector-menu > [data-slot='lt-choice-trigger']:focus-visible,
 .lt-selector-menu > [data-slot='lt-choice-trigger']:focus-visible {
@@ -3330,7 +3454,9 @@ a.lt-link-button:focus-visible,
 .lt-dropdown-trigger:focus-visible {
   outline: 2px solid transparent;
   outline-offset: 2px;
-  box-shadow: var(--lt-focus-ring);
+  box-shadow:
+    0 0 0 2px var(--lt-ring-offset),
+    0 0 0 4px var(--lt-ring);
 }
 .lt-password-toggle:focus-visible,
 .lt-tag-remove:focus-visible,

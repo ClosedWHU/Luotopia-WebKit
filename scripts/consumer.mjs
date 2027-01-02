@@ -123,7 +123,7 @@ await checkConsumer(dependencies, (cwd, run) => {
       StatusBanner, Surface, Switch, SwitchField, Tabs, TabsContent, TabsList,
       TabsTrigger, TagGroup, TagInput, TextField, TextareaField, ThemeScript,
       Timeline, TimelineItem, Toast, Toaster, Tooltip, Verbatim, toast,
-      type BrandMarkProps, type ButtonProps, type ChoiceMenuProps, type IconButtonProps,
+      type BrandMarkProps, type ButtonProps, type ChoiceMenuProps, type ControlTone, type IconButtonProps,
       type InputProps, type RadarChartProps, type SelectFieldProps, type SkeletonProps, type TabsProps,
     } from '@closedwhu/luotopia-webkit';
     import {
@@ -152,7 +152,7 @@ await checkConsumer(dependencies, (cwd, run) => {
     import { Select as SubpathSelect, Combobox as SubpathCombobox } from '@closedwhu/luotopia-webkit/select';
     import { Tabs as SubpathTabs, Pagination as SubpathPagination } from '@closedwhu/luotopia-webkit/navigation';
     import { Drawer as SubpathDrawer, Tooltip as SubpathTooltip } from '@closedwhu/luotopia-webkit/overlays';
-    import { ThemeProvider, ThemeSelector, useTheme, ThemeScript as SubpathThemeScript } from '@closedwhu/luotopia-webkit/theme';
+    import { ThemeProvider, ThemeSelector, useTheme, ThemeScript as SubpathThemeScript, type ThemeProviderProps } from '@closedwhu/luotopia-webkit/theme';
     import { useDialog, usePreference } from '@closedwhu/luotopia-webkit/hooks';
     import { LanguageSelector, LocaleProvider, useLocale } from '@closedwhu/luotopia-webkit/i18n';
 
@@ -160,11 +160,15 @@ await checkConsumer(dependencies, (cwd, run) => {
       children:'English', options:[{value:'en', label:'English', lang:'en'}], value:'en', onSelect(){} };
     const props: ButtonProps = {busy:true, variant:'soft', size:'sm'};
     const iconProps: IconButtonProps = {'aria-label':'Copy API path', variant:'subtle'};
-    const inputProps: InputProps = {'aria-label':'Search courses', startAdornment:'/', endAdornment:'⌘K', size:'sm', invalid:false};
+    const toneSample: ControlTone = 'warning';
+    const inputProps: InputProps = {'aria-label':'Search courses', startAdornment:'/', endAdornment:'⌘K', size:'sm', invalid:false, tone: toneSample};
+    const themeProvProps: ThemeProviderProps = {children: null, tapHighlight: true};
     const brandProps: BrandMarkProps = {size: 28, variant: 'squircle'};
     const selectProps: SelectFieldProps<'a' | 'b'> = {
       label: 'Sector',
       value: 'a',
+      warning: 'Check campus sector',
+      tone: 'warning',
       options: [{value: 'a', label: 'Arts'}],
       onValueChange() {},
       onChange(e) { const v: 'a' | 'b' = e.target.value; void v; },
@@ -195,7 +199,7 @@ await checkConsumer(dependencies, (cwd, run) => {
       ThemeScript, SubpathThemeScript, ThemeSelector, Timeline, TimelineItem, Toast,
       Toaster, Tooltip, SubpathTooltip, Verbatim, LanguageSelector, LocaleProvider,
       toast, useTheme, useDialog, usePreference, useLocale, choice, props, iconProps,
-      inputProps, brandProps, selectProps, skeletonProps, tabsProps, radarProps,
+      inputProps, themeProvProps, brandProps, selectProps, skeletonProps, tabsProps, radarProps,
       SPACE_PX, PRODUCT_RADIUS_VARS, PRODUCT_DURATION_MS,
     ];
   `,
@@ -276,9 +280,27 @@ await checkConsumer(dependencies, (cwd, run) => {
     }));
     assert.ok(
       adornedFieldHtml.includes('data-slot="lt-input-start"') &&
-      adornedFieldHtml.includes('data-invalid="true"'),
+      adornedFieldHtml.includes('data-invalid="true"') &&
+      adornedFieldHtml.includes('data-tone="danger"'),
       adornedFieldHtml,
     );
+
+    const warningFieldHtml = renderToStaticMarkup(h(TextField, {
+      label: 'Callback URI',
+      warning: 'Loopback HTTP only',
+      tone: 'warning',
+    }));
+    assert.ok(
+      warningFieldHtml.includes('data-tone="warning"') &&
+      warningFieldHtml.includes('data-slot="lt-field-warning"'),
+      warningFieldHtml,
+    );
+
+    const successInputHtml = renderToStaticMarkup(h(Input, {
+      'aria-label': 'Verified domain',
+      tone: 'success',
+    }));
+    assert.ok(successInputHtml.includes('data-tone="success"'), successInputHtml);
 
     const brandHtml = renderToStaticMarkup(h(BrandMark, {size: 28, label: 'Luotopia'}));
     assert.ok(brandHtml.includes('viewBox="151 120 720 720"') && brandHtml.includes('data-slot="lt-brand-mark"'), brandHtml);
@@ -313,7 +335,7 @@ await checkConsumer(dependencies, (cwd, run) => {
     assert.ok(comboHtml.includes('role="combobox"') && !comboHtml.includes('<select'), comboHtml);
 
     const prefsHtml = renderToStaticMarkup(
-      h(ThemeProvider, {storageKey: 'lt-theme', cookieName: 'lt-theme'},
+      h(ThemeProvider, {storageKey: 'lt-theme', cookieName: 'lt-theme', tapHighlight: true},
         h(LocaleProvider, {locales: [{value: 'zh-CN', label: '简体中文'}, {value: 'en', label: 'English'}], storageKey: 'lt-locale', cookieName: 'lt-locale'},
           h(ThemeSelector, {variant: 'field'}),
           h(ThemeSelector, {variant: 'pill'}),

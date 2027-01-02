@@ -572,6 +572,9 @@ const requiredDualModeOklchTokens = [
   '--lt-warning-border',
   '--lt-error-border',
   '--lt-ring-halo',
+  '--lt-ring-halo-warning',
+  '--lt-ring-halo-danger',
+  '--lt-ring-halo-success',
   '--lt-chart-area-fill',
 ];
 for (const token of requiredDualModeOklchTokens) {
@@ -579,6 +582,41 @@ for (const token of requiredDualModeOklchTokens) {
   if (!lightOklchOverlay.has(token)) fail(`[Light OKLCH] Missing @supports oklch() override for ${token}`);
   if (!darkExplicitHex.has(token)) fail(`[Dark sRGB] Missing ${token}`);
   if (!darkExplicitOklch.has(token)) fail(`[Dark OKLCH] Missing @supports oklch() override for ${token}`);
+}
+
+// Strict deltaE_OK <= 0.002 parity on semantic focus ring & halo tokens
+for (const token of [
+  '--lt-ring-warning',
+  '--lt-ring-halo-warning',
+  '--lt-ring-halo-danger',
+  '--lt-ring-halo-success',
+]) {
+  const lHex = resolveColor(token, lightHex);
+  const lOk = resolveColor(token, lightOklch);
+  if (!lHex || !lOk || !lightOklchOverlay.has(token)) {
+    fail(`[Light] Missing sRGB/OKLCH pair for ${token}`);
+  } else {
+    const labA = rgbToOklab(lHex.rgba);
+    const labB = rgbToOklab(lOk.rgba);
+    const dE = Math.hypot(labA[0] - labB[0], labA[1] - labB[1], labA[2] - labB[2]);
+    if (dE > 0.002 || Math.abs(lHex.rgba[3] - lOk.rgba[3]) > 0.01) {
+      fail(`[Light] ${token} exceeds strict deltaE_OK <= 0.002 (${dE.toFixed(5)})`);
+    }
+  }
+  if (token.startsWith('--lt-ring-halo-')) {
+    const dHex = resolveColor(token, darkHex);
+    const dOk = resolveColor(token, darkOklch);
+    if (!dHex || !dOk) {
+      fail(`[Dark] Missing sRGB/OKLCH pair for ${token}`);
+    } else {
+      const labA = rgbToOklab(dHex.rgba);
+      const labB = rgbToOklab(dOk.rgba);
+      const dE = Math.hypot(labA[0] - labB[0], labA[1] - labB[1], labA[2] - labB[2]);
+      if (dE > 0.002 || Math.abs(dHex.rgba[3] - dOk.rgba[3]) > 0.01) {
+        fail(`[Dark] ${token} exceeds strict deltaE_OK <= 0.002 (${dE.toFixed(5)})`);
+      }
+    }
+  }
 }
 
 // Surface lightness stepping check (FND-12, FND-13)
@@ -655,7 +693,13 @@ const requiredProductTailwindBridges = [
   '--color-success-border',
   '--color-warning-border',
   '--color-error-border',
+  '--color-ring-warning',
+  '--color-ring-danger',
+  '--color-ring-success',
   '--color-ring-halo',
+  '--color-ring-halo-warning',
+  '--color-ring-halo-danger',
+  '--color-ring-halo-success',
   '--color-chart-area-fill',
   '--radius-none',
   '--radius-2xl',
@@ -725,9 +769,20 @@ const requiredProductTokens = [
   '--lt-stroke',
   '--lt-ring',
   '--lt-focus',
+  '--lt-ring-warning',
+  '--lt-ring-danger',
+  '--lt-ring-success',
   '--lt-ring-offset',
   '--lt-focus-ring',
+  '--lt-focus-ring-warning',
+  '--lt-focus-ring-danger',
+  '--lt-focus-ring-success',
   '--lt-ring-halo',
+  '--lt-ring-halo-warning',
+  '--lt-ring-halo-danger',
+  '--lt-ring-halo-success',
+  '--lt-tap-highlight',
+  '--lt-tap-highlight-color',
   '--lt-chart-area-fill',
   '--lt-scrim',
   '--lt-scrollbar-thumb',
@@ -862,6 +917,13 @@ const productContrastChecks = [
   ['--lt-star-fill', '--lt-surface', 3.0, 'star-fill glyph vs surface'],
   ['--lt-star-fill', '--lt-tint', 3.0, 'star-fill glyph vs tint'],
   ['--lt-ring', '--lt-ring-offset', 3.0, 'focus ring vs ring-offset'],
+  ['--lt-ring', '--lt-canvas', 3.0, 'focus ring vs canvas'],
+  ['--lt-ring-warning', '--lt-ring-offset', 3.0, 'warning focus ring vs ring-offset'],
+  ['--lt-ring-warning', '--lt-canvas', 3.0, 'warning focus ring vs canvas'],
+  ['--lt-ring-danger', '--lt-ring-offset', 3.0, 'danger focus ring vs ring-offset'],
+  ['--lt-ring-danger', '--lt-canvas', 3.0, 'danger focus ring vs canvas'],
+  ['--lt-ring-success', '--lt-ring-offset', 3.0, 'success focus ring vs ring-offset'],
+  ['--lt-ring-success', '--lt-canvas', 3.0, 'success focus ring vs canvas'],
   ...Array.from({ length: 8 }, (_, i) => [
     `--lt-cat-${i + 1}`,
     `--lt-cat-${i + 1}-subtle`,
@@ -1043,6 +1105,9 @@ const requiredMarketingTokens = [
   '--lt-duration-fade',
   '--lt-duration-reveal',
   '--lt-duration-reveal-lift',
+  '--lt-state-hover',
+  '--lt-tap-highlight',
+  '--lt-tap-highlight-color',
 ];
 
 for (const token of requiredMarketingTokens) {
@@ -1172,6 +1237,8 @@ if (existsSync(distEntry)) {
     'PRODUCT_EASE',
     'PRODUCT_EASE_VARS',
     'PRODUCT_TRANSITION_VARS',
+    'PRODUCT_FOCUS_VARS',
+    'INTERACTION_VARS',
     'MARKETING_DURATION_MS',
     'MARKETING_EASE',
     'MARKETING_MOTION_VARS',
@@ -1291,6 +1358,24 @@ if (existsSync(distEntry)) {
       const varName = extractVarName(expr);
       if (!varName || !lightHex.has(varName)) {
         fail(`PRODUCT_TRANSITION_VARS.${key} ("${expr}") references missing product.css variable`);
+      }
+    }
+  }
+
+  if (tokenModule.PRODUCT_FOCUS_VARS) {
+    for (const [key, expr] of Object.entries(tokenModule.PRODUCT_FOCUS_VARS)) {
+      const varName = extractVarName(expr);
+      if (!varName || !lightHex.has(varName)) {
+        fail(`PRODUCT_FOCUS_VARS.${key} ("${expr}") references missing product.css variable`);
+      }
+    }
+  }
+
+  if (tokenModule.INTERACTION_VARS) {
+    for (const [key, expr] of Object.entries(tokenModule.INTERACTION_VARS)) {
+      const varName = extractVarName(expr);
+      if (!varName || !lightHex.has(varName) || !mktLight.has(varName)) {
+        fail(`INTERACTION_VARS.${key} ("${expr}") missing from product.css or marketing.css`);
       }
     }
   }

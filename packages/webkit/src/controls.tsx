@@ -39,6 +39,7 @@ import {
   SkeletonText,
   StatusBanner,
   Surface,
+  type ControlTone,
 } from './primitives.js';
 
 // REG-WK-01: Restore 100% backwards-compatible re-exports from ./controls
@@ -83,6 +84,7 @@ export {
   type CardProps,
   type CardTitleProps,
   type ControlSize,
+  type ControlTone,
   type EmptyStateProps,
   type FieldProps,
   type FormRowProps,
@@ -276,6 +278,7 @@ export type InputProps = Omit<ComponentProps<'input'>, 'size'> & {
   startAdornment?: ReactNode;
   endAdornment?: ReactNode;
   invalid?: boolean;
+  tone?: ControlTone;
   size?: 'sm' | 'md' | 'lg';
   wrapperClassName?: string;
 };
@@ -284,6 +287,7 @@ export function Input({
   startAdornment,
   endAdornment,
   invalid,
+  tone,
   size = 'md',
   wrapperClassName,
   className,
@@ -299,6 +303,11 @@ export function Input({
   const isInvalid =
     Boolean(invalid) ||
     (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== 'false');
+  const resolvedTone = isInvalid
+    ? 'danger'
+    : tone && tone !== 'default'
+      ? tone
+      : undefined;
   const hasStart =
     startAdornment !== undefined && startAdornment !== null && startAdornment !== false;
   const hasEnd =
@@ -328,6 +337,7 @@ export function Input({
       data-control-focused={focused && !disabled ? 'true' : 'false'}
       data-disabled={disabled ? 'true' : undefined}
       data-invalid={isInvalid ? 'true' : undefined}
+      data-tone={resolvedTone}
       data-size={size !== 'md' ? size : undefined}
       data-has-start={hasStart ? 'true' : undefined}
       data-has-end={hasEnd ? 'true' : undefined}
@@ -390,6 +400,7 @@ export interface TextFieldProps extends Omit<InputProps, 'wrapperClassName'> {
   label: ReactNode;
   floating?: boolean;
   hint?: ReactNode;
+  warning?: ReactNode;
   error?: ReactNode;
   wrapperClassName?: string;
 }
@@ -398,17 +409,29 @@ export function TextField({
   label,
   floating: _floating,
   hint,
+  warning,
   error,
   id,
   invalid,
+  tone,
   wrapperClassName,
   ...input
 }: TextFieldProps) {
   const generated = useId();
   const field = id ?? generated;
+  const showWarning = Boolean(warning) && !error;
+  const resolvedTone: ControlTone | undefined =
+    error || invalid
+      ? 'danger'
+      : tone && tone !== 'default'
+        ? tone
+        : warning
+          ? 'warning'
+          : undefined;
   const describedBy = [
     input['aria-describedby'],
     hint ? `${generated}-hint` : undefined,
+    showWarning ? `${generated}-warning` : undefined,
     error ? `${generated}-error` : undefined,
   ]
     .filter(Boolean)
@@ -419,14 +442,18 @@ export function TextField({
       label={label}
       htmlFor={field}
       hint={hint}
+      warning={warning}
       error={error}
+      tone={resolvedTone}
       hintId={hint ? `${generated}-hint` : undefined}
+      warningId={showWarning ? `${generated}-warning` : undefined}
       errorId={error ? `${generated}-error` : undefined}
       className={wrapperClassName}
     >
       <Input
         {...input}
         id={field}
+        tone={resolvedTone}
         invalid={Boolean(error) || invalid}
         aria-invalid={error ? true : input['aria-invalid']}
         aria-describedby={describedBy || undefined}
@@ -438,16 +465,20 @@ export function TextField({
 export interface TextareaFieldProps extends ComponentProps<'textarea'> {
   label: ReactNode;
   hint?: ReactNode;
+  warning?: ReactNode;
   error?: ReactNode;
   invalid?: boolean;
+  tone?: ControlTone;
   wrapperClassName?: string;
 }
 
 export function TextareaField({
   label,
   hint,
+  warning,
   error,
   invalid,
+  tone,
   id,
   className,
   wrapperClassName,
@@ -467,9 +498,18 @@ export function TextareaField({
     Boolean(error) ||
     Boolean(invalid) ||
     (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== 'false');
+  const showWarning = Boolean(warning) && !error;
+  const resolvedTone: ControlTone | undefined = isInvalid
+    ? 'danger'
+    : tone && tone !== 'default'
+      ? tone
+      : warning
+        ? 'warning'
+        : undefined;
   const describedBy = [
     textarea['aria-describedby'],
     hint ? `${generated}-hint` : undefined,
+    showWarning ? `${generated}-warning` : undefined,
     error ? `${generated}-error` : undefined,
   ]
     .filter(Boolean)
@@ -498,8 +538,11 @@ export function TextareaField({
       label={label}
       htmlFor={field}
       hint={hint}
+      warning={warning}
       error={error}
+      tone={resolvedTone}
       hintId={hint ? `${generated}-hint` : undefined}
+      warningId={showWarning ? `${generated}-warning` : undefined}
       errorId={error ? `${generated}-error` : undefined}
       className={wrapperClassName}
     >
@@ -509,6 +552,7 @@ export function TextareaField({
         data-control-focused={focused && !disabled ? 'true' : 'false'}
         data-disabled={disabled ? 'true' : undefined}
         data-invalid={isInvalid ? 'true' : undefined}
+        data-tone={resolvedTone}
         onClick={(event) => {
           if (disabled) return;
           const target = event.target;
@@ -1142,7 +1186,9 @@ export interface TagInputProps extends Omit<ComponentProps<'div'>, 'defaultValue
   label?: ReactNode;
   placeholder?: string;
   hint?: ReactNode;
+  warning?: ReactNode;
   error?: ReactNode;
+  tone?: ControlTone;
   maxTags?: number;
   disabled?: boolean;
   name?: string;
@@ -1157,7 +1203,9 @@ export function TagInput({
   label,
   placeholder = 'Add tag…',
   hint,
+  warning,
   error,
+  tone,
   maxTags,
   disabled,
   name,
@@ -1177,6 +1225,20 @@ export function TagInput({
   const isInvalid =
     Boolean(error) ||
     (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== 'false');
+  const showWarning = Boolean(warning) && !error;
+  const resolvedTone: ControlTone | undefined = isInvalid
+    ? 'danger'
+    : tone && tone !== 'default'
+      ? tone
+      : warning
+        ? 'warning'
+        : undefined;
+  const hintId = hint ? `${generated}-hint` : undefined;
+  const warningId = showWarning ? `${generated}-warning` : undefined;
+  const errorId = error ? `${generated}-error` : undefined;
+  const describedBy = [props['aria-describedby'], hintId, warningId, errorId]
+    .filter(Boolean)
+    .join(' ');
 
   const commitTags = (next: string[]) => {
     if (controlledValue === undefined) setUncontrolled(next);
@@ -1208,6 +1270,7 @@ export function TagInput({
       data-control-focused={focused && !disabled ? 'true' : 'false'}
       data-disabled={disabled ? 'true' : undefined}
       data-invalid={isInvalid ? 'true' : undefined}
+      data-tone={resolvedTone}
       onClick={(event) => {
         if (disabled) return;
         const target = event.target;
@@ -1261,6 +1324,7 @@ export function TagInput({
         disabled={disabled || Boolean(maxTags && tags.length >= maxTags)}
         placeholder={tags.length === 0 ? placeholder : undefined}
         aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy || undefined}
         className="lt-input lt-tag-text-input"
         data-slot="lt-tag-input-field"
         onChange={(event) => {
@@ -1292,14 +1356,19 @@ export function TagInput({
     </div>
   );
 
-  if (label || hint || error) {
+  if (label || hint || warning || error) {
     return (
       <Field
         {...props}
         label={label}
         htmlFor={inputId}
         hint={hint}
+        warning={warning}
         error={error}
+        tone={resolvedTone}
+        hintId={hintId}
+        warningId={warningId}
+        errorId={errorId}
         className={className}
       >
         {control}

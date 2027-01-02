@@ -87,7 +87,13 @@
   --color-input: var(--lt-input);
   --color-stroke: var(--lt-stroke);
   --color-ring: var(--lt-ring);
+  --color-ring-warning: var(--lt-ring-warning);
+  --color-ring-danger: var(--lt-ring-danger);
+  --color-ring-success: var(--lt-ring-success);
   --color-ring-halo: var(--lt-ring-halo);
+  --color-ring-halo-warning: var(--lt-ring-halo-warning);
+  --color-ring-halo-danger: var(--lt-ring-halo-danger);
+  --color-ring-halo-success: var(--lt-ring-halo-success);
   --color-chart-area-fill: var(--lt-chart-area-fill);
 
   --radius-none: var(--lt-radius-none);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   Accordion,
   AccordionContent,
@@ -917,14 +917,18 @@ export function Profile() {
 
 export function FieldDemo() {
   const [query, setQuery] = useState('CS3021 Operating Systems');
-  const [webhookHost, setWebhookHost] = useState('hooks.whu.sb/v1/dining-sync');
+  const [callbackUri, setCallbackUri] = useState('http://localhost:3000/api/auth/callback');
   const [keyName, setKeyName] = useState('dining-collector-prod');
+  const [verifiedDomain, setVerifiedDomain] = useState('hooks.whu.sb/v1/dining-sync');
   const trimmed = keyName.trim();
+  const isHttpCallback = callbackUri.trim().startsWith('http://');
   const error = !trimmed
     ? 'Enter an API key name.'
-    : trimmed.length > 28
-      ? 'Use 28 characters or fewer.'
-      : undefined;
+    : trimmed === 'dining-collector-prod'
+      ? 'Key prefix "dining-collector-prod" already exists in this workspace.'
+      : trimmed.length > 28
+        ? 'Use 28 characters or fewer.'
+        : undefined;
 
   return (
     <>
@@ -953,16 +957,14 @@ export function FieldDemo() {
             endAdornment={<Kbd keys={['⌘', 'K']} />}
           />
           <TextField
-            label="Webhook delivery endpoint"
-            value={webhookHost}
-            onChange={(event) => setWebhookHost(event.target.value)}
-            startAdornment={<Verbatim mono>https://</Verbatim>}
-            endAdornment={
-              <Badge variant="neutral" mono>
-                TLS 1.3
-              </Badge>
+            label="OAuth callback URI"
+            value={callbackUri}
+            onChange={(event) => setCallbackUri(event.target.value)}
+            warning={
+              isHttpCallback
+                ? 'Loopback HTTP is restricted to local development; production clients require HTTPS.'
+                : undefined
             }
-            hint="Receives signed X-Luotopia-Signature webhook deliveries."
           />
           <TextField
             label="API key name"
@@ -971,22 +973,42 @@ export function FieldDemo() {
             hint="Shown in audit logs alongside X-Api-Key prefix."
             error={error}
           />
+          <TextField
+            label="Verified webhook endpoint"
+            value={verifiedDomain}
+            onChange={(event) => setVerifiedDomain(event.target.value)}
+            tone="success"
+            startAdornment={<Verbatim mono>https://</Verbatim>}
+            endAdornment={
+              <Badge variant="success" dot>
+                DNS Verified
+              </Badge>
+            }
+            hint="Receives signed X-Luotopia-Signature webhook deliveries."
+          />
         </div>
       </div>
       <Code>{`import { Badge, Input, Kbd, TextField, Verbatim } from '@closedwhu/luotopia-webkit';
 
 <Input
   aria-label="Search courses or dining stalls"
-  placeholder="Search courses, dining stalls, or scopes…"
   startAdornment={<SearchIcon />}
   endAdornment={<Kbd keys={['⌘', 'K']} />}
 />
 <TextField
-  label="Webhook delivery endpoint"
-  value={webhookHost}
-  onChange={(e) => setWebhookHost(e.target.value)}
+  label="OAuth callback URI"
+  value={callbackUri}
+  onChange={(e) => setCallbackUri(e.target.value)}
+  warning="Loopback HTTP is restricted to local development; production clients require HTTPS."
+/>
+<TextField label="API key name" value={keyName} onChange={onChange} error={error} />
+<TextField
+  label="Verified webhook endpoint"
+  value={verifiedDomain}
+  onChange={(e) => setVerifiedDomain(e.target.value)}
+  tone="success"
   startAdornment={<Verbatim mono>https://</Verbatim>}
-  endAdornment={<Badge variant="neutral" mono>TLS 1.3</Badge>}
+  endAdornment={<Badge variant="success" dot>DNS Verified</Badge>}
 />`}</Code>
     </>
   );
@@ -1364,6 +1386,21 @@ export function Retry() {
 
 export function ThemeSample() {
   const { theme, resolvedTheme, setTheme } = useTheme();
+  const [tapOn, setTapOn] = useState(false);
+
+  useEffect(() => {
+    setTapOn(document.documentElement.dataset.tapHighlight === 'true');
+  }, []);
+
+  const handleTapChange = (enabled: boolean) => {
+    setTapOn(enabled);
+    if (enabled) {
+      document.documentElement.dataset.tapHighlight = 'true';
+    } else {
+      delete document.documentElement.dataset.tapHighlight;
+    }
+  };
+
   return (
     <div className="stage">
       <FormRow columns={2}>
@@ -1376,6 +1413,12 @@ export function ThemeSample() {
           </output>
         </div>
       </FormRow>
+      <SwitchField
+        label="Touch tap highlight (data-tap-highlight)"
+        description="Hidden by default across all WebKit controls; enable to show tone-matched touch halos."
+        checked={tapOn}
+        onCheckedChange={handleTapChange}
+      />
       <div>
         <Button variant="subtle" size="sm" onClick={() => setTheme('auto')}>
           Reset to System

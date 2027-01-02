@@ -36,7 +36,9 @@ a:hover {
 :where(:focus-visible:not(.lt-input):not(.lt-textarea):not(.lt-combobox-search)) {
   outline: 2px solid transparent;
   outline-offset: 2px;
-  box-shadow: var(--lt-focus-ring);
+  box-shadow:
+    0 0 0 2px var(--lt-ring-offset),
+    0 0 0 4px var(--lt-ring);
 }
 
 section:focus,

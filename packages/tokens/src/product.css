@@ -104,9 +104,20 @@
   --lt-stroke: var(--lt-input);
   --lt-ring: var(--lt-accent-link);
   --lt-focus: var(--lt-ring);
+  --lt-ring-warning: #c26106;
+  --lt-ring-danger: var(--lt-error);
+  --lt-ring-success: var(--lt-success);
   --lt-ring-offset: var(--lt-surface);
   --lt-focus-ring: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring);
+  --lt-focus-ring-warning: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring-warning);
+  --lt-focus-ring-danger: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring-danger);
+  --lt-focus-ring-success: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring-success);
   --lt-ring-halo: rgba(0, 91, 172, 0.22);
+  --lt-ring-halo-warning: rgba(194, 97, 6, 0.22);
+  --lt-ring-halo-danger: rgba(185, 34, 34, 0.22);
+  --lt-ring-halo-success: rgba(11, 103, 78, 0.22);
+  --lt-tap-highlight: transparent;
+  --lt-tap-highlight-color: var(--lt-ring-halo);
 
   /* Tier 2: Chromium 92-Safe Tonal Borders & Chart Area Fill */
   --lt-tint-border: rgba(0, 91, 172, 0.24);
@@ -299,7 +310,11 @@
     --lt-border: oklch(0.208 0.040 265.8 / 0.09);
     --lt-border-strong: oklch(0.208 0.040 265.8 / 0.15);
     --lt-border-hover: oklch(0.208 0.040 265.8 / 0.26);
+    --lt-ring-warning: oklch(0.598 0.150 53.1);
     --lt-ring-halo: oklch(0.4735 0.1487 253.6 / 0.22);
+    --lt-ring-halo-warning: oklch(0.598 0.150 53.1 / 0.22);
+    --lt-ring-halo-danger: oklch(0.510 0.186 27.0 / 0.22);
+    --lt-ring-halo-success: oklch(0.458 0.089 168.2 / 0.22);
     --lt-tint-border: oklch(0.4735 0.1487 253.6 / 0.24);
     --lt-success-border: oklch(0.458 0.089 168.2 / 0.24);
     --lt-warning-border: oklch(0.517 0.132 51.7 / 0.26);
@@ -414,9 +429,20 @@
   --lt-stroke: var(--lt-input);
   --lt-ring: var(--lt-accent-link);
   --lt-focus: var(--lt-ring);
+  --lt-ring-warning: var(--lt-warning);
+  --lt-ring-danger: var(--lt-error);
+  --lt-ring-success: var(--lt-success);
   --lt-ring-offset: var(--lt-surface);
   --lt-focus-ring: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring);
+  --lt-focus-ring-warning: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring-warning);
+  --lt-focus-ring-danger: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring-danger);
+  --lt-focus-ring-success: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring-success);
   --lt-ring-halo: rgba(92, 164, 247, 0.25);
+  --lt-ring-halo-warning: rgba(245, 182, 56, 0.25);
+  --lt-ring-halo-danger: rgba(241, 107, 102, 0.25);
+  --lt-ring-halo-success: rgba(56, 184, 143, 0.25);
+  --lt-tap-highlight: transparent;
+  --lt-tap-highlight-color: var(--lt-ring-halo);
   --lt-tint-border: rgba(92, 164, 247, 0.28);
   --lt-success-border: rgba(56, 184, 143, 0.28);
   --lt-warning-border: rgba(245, 182, 56, 0.28);
@@ -541,9 +567,20 @@
     --lt-stroke: var(--lt-input);
     --lt-ring: var(--lt-accent-link);
     --lt-focus: var(--lt-ring);
+    --lt-ring-warning: var(--lt-warning);
+    --lt-ring-danger: var(--lt-error);
+    --lt-ring-success: var(--lt-success);
     --lt-ring-offset: var(--lt-surface);
     --lt-focus-ring: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring);
+    --lt-focus-ring-warning: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring-warning);
+    --lt-focus-ring-danger: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring-danger);
+    --lt-focus-ring-success: 0 0 0 2px var(--lt-ring-offset), 0 0 0 4px var(--lt-ring-success);
     --lt-ring-halo: rgba(92, 164, 247, 0.25);
+    --lt-ring-halo-warning: rgba(245, 182, 56, 0.25);
+    --lt-ring-halo-danger: rgba(241, 107, 102, 0.25);
+    --lt-ring-halo-success: rgba(56, 184, 143, 0.25);
+    --lt-tap-highlight: transparent;
+    --lt-tap-highlight-color: var(--lt-ring-halo);
     --lt-tint-border: rgba(92, 164, 247, 0.28);
     --lt-success-border: rgba(56, 184, 143, 0.28);
     --lt-warning-border: rgba(245, 182, 56, 0.28);
@@ -636,6 +673,9 @@
     --lt-border-strong: oklch(0.968 0.007 247.9 / 0.16);
     --lt-border-hover: oklch(0.968 0.007 247.9 / 0.28);
     --lt-ring-halo: oklch(0.708 0.142 253.3 / 0.25);
+    --lt-ring-halo-warning: oklch(0.814 0.152 80.2 / 0.25);
+    --lt-ring-halo-danger: oklch(0.690 0.166 24.5 / 0.25);
+    --lt-ring-halo-success: oklch(0.703 0.126 167.3 / 0.25);
     --lt-tint-border: oklch(0.708 0.142 253.3 / 0.28);
     --lt-success-border: oklch(0.703 0.126 167.3 / 0.28);
     --lt-warning-border: oklch(0.814 0.152 80.2 / 0.28);
@@ -716,6 +756,9 @@
       --lt-border-strong: oklch(0.968 0.007 247.9 / 0.16);
       --lt-border-hover: oklch(0.968 0.007 247.9 / 0.28);
       --lt-ring-halo: oklch(0.708 0.142 253.3 / 0.25);
+      --lt-ring-halo-warning: oklch(0.814 0.152 80.2 / 0.25);
+      --lt-ring-halo-danger: oklch(0.690 0.166 24.5 / 0.25);
+      --lt-ring-halo-success: oklch(0.703 0.126 167.3 / 0.25);
       --lt-tint-border: oklch(0.708 0.142 253.3 / 0.28);
       --lt-success-border: oklch(0.703 0.126 167.3 / 0.28);
       --lt-warning-border: oklch(0.814 0.152 80.2 / 0.28);
@@ -824,6 +867,9 @@
   .dark {
     --lt-ring: Highlight;
     --lt-focus: Highlight;
+    --lt-ring-warning: Highlight;
+    --lt-ring-danger: Highlight;
+    --lt-ring-success: Highlight;
     --lt-ring-offset: Canvas;
   }
 }
