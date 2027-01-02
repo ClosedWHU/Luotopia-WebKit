@@ -1017,3 +1017,35 @@ export function ThemeScript({
   const code = `(()=>{try{const r=document.documentElement,k=${JSON.stringify(storageKey ?? '')},c=${JSON.stringify(cookieName ?? '')},d=${JSON.stringify(defaultTheme)};let v='';if(k){try{v=localStorage.getItem(k)||''}catch{}}if(!v&&c){const m=document.cookie.split(/;\\s*/).find(p=>p.startsWith(c+'='));if(m)v=decodeURIComponent(m.slice(c.length+1))}if(v==='system')v='auto';if(!v){const s=r.dataset.theme;if(s==='light'||s==='dark'||s==='auto')v=s}const pref=(v==='auto'||v==='light'||v==='dark')?v:(d==='light'||d==='dark')?d:'auto';const res=pref==='auto'?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):pref;r.dataset.theme=res;r.dataset.themePreference=pref;r.classList.toggle('dark',res==='dark');r.style.colorScheme=res}catch{}})()`;
   return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: code }} />;
 }
+
+export interface LocaleScriptOption {
+  value: string;
+  dir?: 'ltr' | 'rtl';
+}
+
+export interface LocaleScriptProps {
+  locales: readonly LocaleScriptOption[];
+  defaultLocale?: string;
+  detectBrowserLocale?: boolean;
+  storageKey?: string;
+  cookieName?: string;
+  fallbackCookieNames?: readonly string[];
+  nonce?: string;
+}
+
+export function LocaleScript({
+  locales,
+  defaultLocale,
+  detectBrowserLocale = false,
+  storageKey,
+  cookieName,
+  fallbackCookieNames,
+  nonce,
+}: LocaleScriptProps) {
+  const entries = locales.map((item) => [item.value, item.dir ?? ''] as const);
+  const cookies = [cookieName, ...(fallbackCookieNames ?? [])].filter(
+    (item): item is string => Boolean(item),
+  );
+  const code = `(()=>{try{const r=document.documentElement,L=${JSON.stringify(entries)},V=L.map(x=>x[0]),k=${JSON.stringify(storageKey ?? '')},C=${JSON.stringify(cookies)},d=${JSON.stringify(defaultLocale ?? '')},auto=${detectBrowserLocale ? 'true' : 'false'};const match=raw=>{if(!raw||!V.length)return'';const t=String(raw).trim().replace(/_/g,'-'),lo=t.toLowerCase();for(let i=0;i<V.length;i++)if(V[i].toLowerCase()===lo)return V[i];if(/^zh-(hant|tw|hk|mo)/.test(lo)){for(let i=0;i<V.length;i++)if(/^zh-(hant|tw|hk)$/i.test(V[i]))return V[i]}if(lo==='zh'||/^zh-(hans|cn|sg|my)/.test(lo)){for(let i=0;i<V.length;i++)if(/^(zh-hans|zh-cn|zh)$/i.test(V[i]))return V[i]}const seg=lo.split('-');while(seg.length>1){seg.pop();const p=seg.join('-');for(let i=0;i<V.length;i++)if(V[i].toLowerCase()===p)return V[i]}const b=lo.split('-')[0];for(let i=0;i<V.length;i++)if(V[i].toLowerCase().split('-')[0]===b)return V[i];return''};let chosen='';if(k){try{chosen=match(localStorage.getItem(k))}catch{}}if(!chosen&&C.length){const parts=document.cookie.split(/;\\s*/);for(let i=0;i<C.length&&!chosen;i++){const pref=C[i]+'=';const hit=parts.find(p=>p.startsWith(pref));if(hit)chosen=match(decodeURIComponent(hit.slice(pref.length)))}}if(!chosen&&auto&&typeof navigator!=='undefined'){const nav=Array.isArray(navigator.languages)&&navigator.languages.length?navigator.languages:navigator.language?[navigator.language]:[];for(let i=0;i<nav.length&&!chosen;i++)chosen=match(nav[i])}if(!chosen)chosen=match(d)||V[0]||'';if(!chosen)return;r.lang=chosen;const entry=L.find(x=>x[0]===chosen);const dir=entry&&entry[1];if(dir)r.dir=dir;else r.removeAttribute('dir')}catch{}})()`;
+  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: code }} />;
+}

@@ -1,8 +1,17 @@
-import { Verbatim } from '@closedwhu/luotopia-webkit';
-import { getBuildInfo } from '../lib/build-info';
+'use client';
 
-export function DemoFooter({ active }: { active: 'guide' | 'design' }) {
-  const build = getBuildInfo();
+import { Verbatim } from '@closedwhu/luotopia-webkit';
+import { useDemoCopy } from '../i18n/client';
+import type { BuildInfo } from '../lib/build-info';
+
+export function DemoFooter({
+  active,
+  build,
+}: {
+  active: 'guide' | 'design';
+  build: BuildInfo;
+}) {
+  const { copy } = useDemoCopy();
   const topHref = active === 'guide' ? '#overview' : '#design-main';
 
   return (
@@ -36,19 +45,19 @@ export function DemoFooter({ active }: { active: 'guide' | 'design' }) {
           </time>
         </span>
       </p>
-      <nav className="demo-footer-links" aria-label="Footer">
+      <nav className="demo-footer-links" aria-label={copy.common.footerAria}>
         <a href={active === 'guide' ? '/design/' : '/'}>
-          {active === 'guide' ? 'Design Tokens' : 'Components'}
+          {active === 'guide' ? copy.common.navDesignTokens : copy.common.navComponents}
         </a>
-        <a href="/marketing/">Marketing Surfaces</a>
+        <a href="/marketing/">{copy.common.marketingSurfaces}</a>
         <a
           href="https://github.com/ClosedWHU/Luotopia-WebKit"
           target="_blank"
           rel="noopener noreferrer"
         >
-          GitHub
+          <Verbatim>{copy.common.github}</Verbatim>
         </a>
-        <a href={topHref}>Back to top</a>
+        <a href={topHref}>{copy.common.backToTop}</a>
       </nav>
     </footer>
   );

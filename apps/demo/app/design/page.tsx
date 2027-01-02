@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
+import { getBuildInfo } from '../../lib/build-info';
 import { DemoFooter } from '../footer';
-import { DemoHeader } from '../guide';
+import { DemoHeader, SkipLink } from '../guide';
 import { LivingStyleGuide } from './inspector';
 
 export const metadata: Metadata = {
@@ -10,14 +11,13 @@ export const metadata: Metadata = {
 };
 
 export default function DesignPage() {
+  const build = getBuildInfo();
   return (
     <>
-      <a className="skip" href="#design-main">
-        Skip to main content
-      </a>
+      <SkipLink href="#design-main" />
       <DemoHeader active="design" />
       <LivingStyleGuide />
-      <DemoFooter active="design" />
+      <DemoFooter active="design" build={build} />
     </>
   );
 }

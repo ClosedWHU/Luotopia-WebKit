@@ -14,7 +14,7 @@ const { id, label, deviceLabel, tabs, Icon } = Astro.props;
   {tabs.map((tab, index) => (
     <button type="button" role="tab" id={`${id}-tab-${tab.id}`} aria-controls={`${id}-panel-${tab.id}`} aria-selected={index === 0 ? "true" : "false"} tabindex={index === 0 ? 0 : -1} data-tab={tab.id} data-devices={tab.devices?.join(" ")} class:list={[
       "state-layer inline-flex shrink-0 whitespace-nowrap cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-label-large",
-      index === 0 ? "bg-primary-container text-on-primary-container" : "bg-transparent text-on-surface-variant",
+      index === 0 ? "lt-inset-raised text-primary" : "bg-transparent text-on-surface-variant",
     ]}>
       <Icon name={tab.icon} class="text-lg" />
       <span>{tab.name}</span>
@@ -24,25 +24,11 @@ const { id, label, deviceLabel, tabs, Icon } = Astro.props;
 </div>
 
 <style>
-  [data-platform-tabs] button[role="tab"][aria-selected="false"] {
-    background-color: transparent;
-    color: var(--lt-color-on-surface-variant);
-    box-shadow: none;
-  }
-
-  [data-platform-tabs] button[role="tab"][aria-selected="true"] {
-    background-color: var(--lt-color-primary-container);
-    color: var(--lt-color-on-primary-container);
-    box-shadow: inset 0 0 0 1px var(--lt-glass-edge);
-  }
-
   [data-platform-tabs] button[role="tab"] :global(:is(span, svg)) {
     color: inherit;
   }
 
   [data-platform-tabs] button[role="tab"] [data-device] {
-    background-color: var(--lt-color-surface);
-    color: var(--lt-color-on-surface);
-    box-shadow: inset 0 0 0 1px var(--lt-color-outline-variant);
+    color: var(--lt-color-on-primary-container);
   }
 </style>

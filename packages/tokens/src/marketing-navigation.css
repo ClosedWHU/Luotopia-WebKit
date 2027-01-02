@@ -27,7 +27,7 @@
 .lt-navbar[data-scrolled="true"],
 .lt-navbar[data-menu-open="true"] {
   background-color: var(--lt-glass-navbar);
-  border-color: var(--lt-color-outline-variant);
+  border-color: var(--lt-glass-edge);
   box-shadow: var(--lt-shadow-glass-raised);
 }
 
@@ -53,11 +53,11 @@
 }
 
 .lt-navlink[aria-current="page"] {
-  color: var(--lt-color-on-primary-container);
+  color: var(--lt-color-primary);
   font-weight: 500;
-  background-color: var(--lt-color-primary-container);
-  background-image: none;
-  box-shadow: inset 0 0 0 1px var(--lt-glass-edge);
+  background-color: var(--lt-glass-control);
+  background-image: var(--lt-glass-sheen);
+  box-shadow: var(--lt-glass-optics), inset 0 0 0 1px var(--lt-glass-edge);
 }
 
 /*

@@ -1,9 +1,18 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { ThemeScript, Toaster } from '@closedwhu/luotopia-webkit';
+import { LocaleScript, ThemeScript } from '@closedwhu/luotopia-webkit';
 import { ThemeProvider } from '@closedwhu/luotopia-webkit/theme';
 import '@closedwhu/luotopia-webkit/styles.css';
-import { DemoLocale } from './examples';
+import {
+  DEMO_DEFAULT_LOCALE,
+  DEMO_FALLBACK_LOCALE_COOKIES,
+  DEMO_LOCALES,
+  DEMO_LOCALE_COOKIE,
+  DEMO_LOCALE_STORAGE_KEY,
+  DEMO_THEME_COOKIE,
+  DEMO_THEME_STORAGE_KEY,
+} from '../i18n';
+import { DemoLocale, DemoToaster } from '../i18n/client';
 import './guide.css';
 
 export const metadata: Metadata = {
@@ -14,15 +23,29 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={DEMO_DEFAULT_LOCALE} suppressHydrationWarning>
       <head>
-        <ThemeScript storageKey="webkit.guide.theme" />
+        <ThemeScript
+          storageKey={DEMO_THEME_STORAGE_KEY}
+          cookieName={DEMO_THEME_COOKIE}
+        />
+        <LocaleScript
+          locales={DEMO_LOCALES}
+          defaultLocale={DEMO_DEFAULT_LOCALE}
+          detectBrowserLocale
+          storageKey={DEMO_LOCALE_STORAGE_KEY}
+          cookieName={DEMO_LOCALE_COOKIE}
+          fallbackCookieNames={DEMO_FALLBACK_LOCALE_COOKIES}
+        />
       </head>
       <body>
-        <ThemeProvider storageKey="webkit.guide.theme">
+        <ThemeProvider
+          storageKey={DEMO_THEME_STORAGE_KEY}
+          cookieName={DEMO_THEME_COOKIE}
+        >
           <DemoLocale>
             {children}
-            <Toaster />
+            <DemoToaster />
           </DemoLocale>
         </ThemeProvider>
       </body>

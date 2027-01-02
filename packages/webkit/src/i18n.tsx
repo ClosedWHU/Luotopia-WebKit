@@ -2,8 +2,10 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useLayoutEffect,
+  useMemo,
   type ComponentProps,
   type ReactNode,
 } from 'react';
@@ -17,12 +19,80 @@ export interface LocaleOption {
   dir?: 'ltr' | 'rtl';
 }
 
+export function matchLocaleTag(
+  rawTag: string | null | undefined,
+  supported: readonly string[],
+): string | undefined {
+  if (!rawTag || supported.length === 0) return undefined;
+  const tag = rawTag.trim().replace(/_/g, '-');
+  if (!tag) return undefined;
+  const lower = tag.toLowerCase();
+
+  const exact = supported.find((item) => item.toLowerCase() === lower);
+  if (exact) return exact;
+
+  if (
+    lower.startsWith('zh-hant') ||
+    lower.startsWith('zh-tw') ||
+    lower.startsWith('zh-hk') ||
+    lower.startsWith('zh-mo')
+  ) {
+    const hant = supported.find((item) => {
+      const l = item.toLowerCase();
+      return l === 'zh-hant' || l === 'zh-tw' || l === 'zh-hk';
+    });
+    if (hant) return hant;
+  }
+
+  if (
+    lower === 'zh' ||
+    lower.startsWith('zh-hans') ||
+    lower.startsWith('zh-cn') ||
+    lower.startsWith('zh-sg') ||
+    lower.startsWith('zh-my')
+  ) {
+    const hans = supported.find((item) => {
+      const l = item.toLowerCase();
+      return l === 'zh-hans' || l === 'zh-cn' || l === 'zh';
+    });
+    if (hans) return hans;
+  }
+
+  const segments = lower.split('-');
+  while (segments.length > 1) {
+    segments.pop();
+    const prefix = segments.join('-');
+    const hit = supported.find((item) => item.toLowerCase() === prefix);
+    if (hit) return hit;
+  }
+
+  const base = lower.split('-')[0];
+  return supported.find((item) => item.toLowerCase().split('-')[0] === base);
+}
+
+export function detectNavigatorLocale(supported: readonly string[]): string | undefined {
+  if (typeof navigator === 'undefined') return undefined;
+  const candidates =
+    Array.isArray(navigator.languages) && navigator.languages.length > 0
+      ? navigator.languages
+      : navigator.language
+        ? [navigator.language]
+        : [];
+  for (const candidate of candidates) {
+    const matched = matchLocaleTag(candidate, supported);
+    if (matched) return matched;
+  }
+  return undefined;
+}
+
 export interface LocaleProviderProps {
   children: ReactNode;
   locales: readonly LocaleOption[];
   defaultLocale?: string;
+  detectBrowserLocale?: boolean;
   storageKey?: string;
   cookieName?: string;
+  fallbackCookieNames?: readonly string[];
   cookieDomain?: string;
 }
 
@@ -38,16 +108,27 @@ export function LocaleProvider({
   children,
   locales,
   defaultLocale,
+  detectBrowserLocale = false,
   storageKey,
   cookieName,
+  fallbackCookieNames,
   cookieDomain,
 }: LocaleProviderProps) {
-  const values = locales.map((option) => option.value);
-  const initial = values.find((value) => value === defaultLocale) ?? values[0];
+  const values = useMemo(() => locales.map((option) => option.value), [locales]);
+  const initial =
+    (defaultLocale ? matchLocaleTag(defaultLocale, values) : undefined) ?? values[0];
   if (!initial) throw new Error('LocaleProvider requires at least one language');
+  const normalize = useCallback((raw: string) => matchLocaleTag(raw, values), [values]);
+  const resolveClientFallback = useCallback(
+    () => (detectBrowserLocale ? detectNavigatorLocale(values) : undefined),
+    [detectBrowserLocale, values],
+  );
   const [locale, setLocale] = usePreference(storageKey, initial, values, {
     cookieName,
+    fallbackCookieNames,
     cookieDomain,
+    normalize,
+    resolveClientFallback: detectBrowserLocale ? resolveClientFallback : undefined,
   });
   const direction = locales.find((option) => option.value === locale)?.dir;
   useLayoutEffect(() => {

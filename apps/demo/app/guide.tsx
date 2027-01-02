@@ -3,31 +3,43 @@
 import { useEffect, useRef, useState } from 'react';
 import { Prism, useTokenize } from 'prism-react-renderer';
 import { BrandMark, Button, LinkButton, Verbatim, toast } from '@closedwhu/luotopia-webkit';
+import { formatVars } from '../i18n';
+import { useDemoCopy } from '../i18n/client';
 import { Preferences } from './examples';
 
-const sections = [
-  ['overview', 'Overview'],
-  ['setup', 'Installation'],
-  ['tokens', 'Tokens & Typography'],
-  ['dataviz', 'Data Visualization'],
-  ['selects', 'Select & Combobox'],
-  ['tabs-nav', 'Tabs & Navigation'],
-  ['overlays', 'Overlays & Drawer'],
-  ['button', 'Buttons & Links'],
-  ['profile', 'Card & Avatar'],
-  ['field', 'Input & TextField'],
-  ['controls', 'Selection Controls'],
-  ['table', 'DataTable'],
-  ['dialog', 'Dialog & Toast'],
-  ['loading', 'Skeleton & EmptyState'],
-  ['feedback', 'Status & Retry'],
-  ['choices', 'ChoiceMenu'],
-  ['theme', 'Theme'],
-  ['language', 'Language & RTL'],
-  ['hooks', 'Hooks'],
+const SECTION_KEYS = [
+  ['overview', 'overview'],
+  ['setup', 'setup'],
+  ['tokens', 'tokens'],
+  ['dataviz', 'dataviz'],
+  ['selects', 'selects'],
+  ['tabs-nav', 'tabsNav'],
+  ['overlays', 'overlays'],
+  ['button', 'button'],
+  ['profile', 'profile'],
+  ['field', 'field'],
+  ['controls', 'controls'],
+  ['table', 'table'],
+  ['dialog', 'dialog'],
+  ['loading', 'loading'],
+  ['feedback', 'feedback'],
+  ['choices', 'choices'],
+  ['theme', 'theme'],
+  ['language', 'language'],
+  ['hooks', 'hooks'],
 ] as const;
 
+export function SkipLink({ href }: { href: string }) {
+  const { copy } = useDemoCopy();
+  return (
+    <a className="skip" href={href}>
+      {copy.common.skipToMain}
+    </a>
+  );
+}
+
 export function DemoHeader({ active }: { active: 'guide' | 'design' }) {
+  const { copy } = useDemoCopy();
   return (
     <header className="mast lt-glass-chrome">
       <div className="wrap">
@@ -37,9 +49,9 @@ export function DemoHeader({ active }: { active: 'guide' | 'design' }) {
           onContextMenu={(event) => {
             event.preventDefault();
             toast({
-              message: 'Brand mark usage and color tokens are on the Design Tokens page.',
+              message: copy.common.brandToastMessage,
               tone: 'info',
-              actionLabel: 'View tokens',
+              actionLabel: copy.common.brandToastAction,
               onAction: () => {
                 window.location.href = '/design/#brand-tokens';
               },
@@ -58,10 +70,12 @@ export function DemoHeader({ active }: { active: 'guide' | 'design' }) {
             href={active === 'design' ? '/' : '/design/'}
           >
             <span className="design-nav-full">
-              {active === 'design' ? 'Components' : 'Design Tokens'}
+              {active === 'design' ? copy.common.navComponents : copy.common.navDesignTokens}
             </span>
             <span className="design-nav-short">
-              {active === 'design' ? 'Docs' : 'Tokens'}
+              {active === 'design'
+                ? copy.common.navComponentsShort
+                : copy.common.navDesignTokensShort}
             </span>
           </LinkButton>
           <Preferences />
@@ -72,6 +86,7 @@ export function DemoHeader({ active }: { active: 'guide' | 'design' }) {
 }
 
 export function Index() {
+  const { copy } = useDemoCopy();
   const [current, setCurrent] = useState<string>('overview');
   const [expanded, setExpanded] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -119,9 +134,9 @@ export function Index() {
   }, [expanded]);
 
   useEffect(() => {
-    const headings = sections
-      .map(([id]) => document.getElementById(id))
-      .filter((node): node is HTMLElement => Boolean(node));
+    const headings = SECTION_KEYS.map(([id]) => document.getElementById(id)).filter(
+      (node): node is HTMLElement => Boolean(node),
+    );
     function update() {
       const end =
         window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
@@ -137,11 +152,13 @@ export function Index() {
     };
   }, []);
 
+  const currentKey = SECTION_KEYS.find(([id]) => id === current)?.[1] ?? 'overview';
+
   return (
     <nav
       ref={navRef}
       className="index lt-scroll-area"
-      aria-label="Demo sections"
+      aria-label={copy.guide.toc.ariaLabel}
       data-expanded={expanded}
       onBlur={(event) => {
         if (
@@ -163,15 +180,15 @@ export function Index() {
           setExpanded(!expanded);
         }}
       >
-        <span>Contents</span> {sections.find(([id]) => id === current)?.[1]}
+        <span>{copy.guide.toc.contents}</span> {copy.guide.toc.sections[currentKey]}
         <span aria-hidden="true">{expanded ? '−' : '+'}</span>
       </button>
       <div id="contents" data-expanded={expanded}>
-        {sections.map(([id, label], index) => (
+        {SECTION_KEYS.map(([id, sectionKey], index) => (
           <div key={id}>
-            {index === 0 && <h2>Getting Started</h2>}
-            {index === 3 && <h2>Components</h2>}
-            {index === 15 && <h2>Preferences</h2>}
+            {index === 0 && <h2>{copy.guide.toc.gettingStarted}</h2>}
+            {index === 3 && <h2>{copy.guide.toc.components}</h2>}
+            {index === 15 && <h2>{copy.guide.toc.preferences}</h2>}
             <a
               href={`#${id}`}
               aria-current={current === id ? 'location' : undefined}
@@ -180,7 +197,7 @@ export function Index() {
                 document.getElementById(id)?.focus({ preventScroll: true });
               }}
             >
-              {label}
+              {copy.guide.toc.sections[sectionKey]}
             </a>
           </div>
         ))}
@@ -198,6 +215,7 @@ export function Code({
   children: string;
   language?: 'tsx' | 'css' | 'shell';
 }) {
+  const { copy } = useDemoCopy();
   const lines = useTokenize({
     prism: Prism,
     language,
@@ -205,34 +223,43 @@ export function Code({
     grammar: language === 'shell' ? installCommand : Prism.languages[language],
   });
   const source = useRef<HTMLElement>(null);
-  const [status, setStatus] = useState('Copy');
+  const [status, setStatus] = useState<'idle' | 'copied' | 'selected' | 'manual'>('idle');
 
   useEffect(() => {
-    if (status === 'Copy') return;
-    const timer = window.setTimeout(() => setStatus('Copy'), 2500);
+    if (status === 'idle') return;
+    const timer = window.setTimeout(() => setStatus('idle'), 2500);
     return () => window.clearTimeout(timer);
   }, [status]);
 
-  async function copy() {
+  async function handleCopy() {
     try {
       await navigator.clipboard.writeText(children);
-      setStatus('Copied');
+      setStatus('copied');
     } catch {
       const selection = window.getSelection();
       if (source.current && selection) {
         selection.selectAllChildren(source.current);
-        setStatus('Selected');
+        setStatus('selected');
       } else {
-        setStatus('Copy manually');
+        setStatus('manual');
       }
     }
   }
 
+  const statusLabel =
+    status === 'copied'
+      ? copy.common.codeCopied
+      : status === 'selected'
+        ? copy.common.codeSelected
+        : status === 'manual'
+          ? copy.common.codeCopyManually
+          : copy.common.codeCopy;
+
   return (
     <div className="source">
       <div className="source-head">
-        <span>{language}</span>
-        <Button size="sm" variant="subtle" onClick={copy} aria-live="polite">
+        <span translate="no">{language}</span>
+        <Button size="sm" variant="subtle" onClick={handleCopy} aria-live="polite">
           <svg
             aria-hidden="true"
             width="14"
@@ -245,10 +272,14 @@ export function Code({
             <rect x="5" y="5" width="9" height="9" rx="2" />
             <path d="M3 11H2V3Q2 2 3 2H11V3" />
           </svg>
-          {status}
+          {statusLabel}
         </Button>
       </div>
-      <pre className="lt-scroll-area" tabIndex={0} aria-label={`${language} example`}>
+      <pre
+        className="lt-scroll-area"
+        tabIndex={0}
+        aria-label={formatVars(copy.common.codeExampleAria, { lang: language })}
+      >
         <code ref={source} translate="no">
           {lines.map((line, i) => (
             <span key={i}>

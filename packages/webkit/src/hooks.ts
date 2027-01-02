@@ -14,8 +14,10 @@ import {
 
 export interface PreferencePersistence<T extends string> {
   cookieName?: string;
+  fallbackCookieNames?: readonly string[];
   cookieDomain?: string;
   normalize?: (raw: string) => T | undefined;
+  resolveClientFallback?: () => T | undefined;
 }
 
 const memoryPrefs = new Map<string, string>();
@@ -66,8 +68,10 @@ export function usePreference<T extends string>(
   persistence?: PreferencePersistence<T>,
 ) {
   const cookieName = persistence?.cookieName;
+  const fallbackCookieNames = persistence?.fallbackCookieNames;
   const cookieDomain = persistence?.cookieDomain;
   const normalize = persistence?.normalize;
+  const resolveClientFallback = persistence?.resolveClientFallback;
   const slotKey = key ?? (cookieName ? `cookie:${cookieName}` : undefined);
 
   const coerce = useCallback(
@@ -104,12 +108,22 @@ export function usePreference<T extends string>(
       const fromCookie = coerce(readCookieValue(cookieName));
       if (fromCookie !== undefined) return fromCookie;
     }
+    if (fallbackCookieNames) {
+      for (const altCookie of fallbackCookieNames) {
+        const fromAlt = coerce(readCookieValue(altCookie));
+        if (fromAlt !== undefined) return fromAlt;
+      }
+    }
     if (slotKey) {
       const fromMem = coerce(memoryPrefs.get(slotKey));
       if (fromMem !== undefined) return fromMem;
     }
+    if (resolveClientFallback) {
+      const detected = coerce(resolveClientFallback());
+      if (detected !== undefined) return detected;
+    }
     return initial;
-  }, [coerce, cookieName, initial, key, slotKey]);
+  }, [coerce, cookieName, fallbackCookieNames, initial, key, resolveClientFallback, slotKey]);
 
   const value = useSyncExternalStore(subscribe, getSnapshot, () => initial);
 

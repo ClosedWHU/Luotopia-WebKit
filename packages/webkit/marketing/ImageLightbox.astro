@@ -76,14 +76,16 @@ const { id, titleId, closeLabel, zoomLabel } = Astro.props;
     flex-shrink: 0;
     border: 0;
     border-radius: var(--lt-radius-full);
-    background: var(--lt-color-surface-container);
-    box-shadow: inset 0 0 0 1px var(--lt-color-outline-variant);
+    background: var(--lt-glass-overlay);
+    box-shadow: inset 0 0 0 var(--lt-hairline-glass) var(--lt-glass-edge);
     color: var(--lt-color-on-surface-variant);
     cursor: pointer;
   }
   .lt-shot-dialog .lt-pause[aria-pressed="true"] {
-    background: var(--lt-color-primary-container);
-    color: var(--lt-color-on-primary-container);
-    box-shadow: inset 0 0 0 1px var(--lt-color-primary);
+    background: var(--lt-glass-control);
+    color: var(--lt-color-primary);
+    box-shadow:
+      inset 0 1px 0 0 var(--lt-glass-rim),
+      inset 0 0 0 1px var(--lt-color-primary);
   }
 </style>

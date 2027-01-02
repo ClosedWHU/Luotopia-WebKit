@@ -5,90 +5,574 @@ import Hero from '@closedwhu/luotopia-webkit/marketing/Hero.astro';
 import Actions from '@closedwhu/luotopia-webkit/marketing/Actions.astro';
 import FeatureCard from '@closedwhu/luotopia-webkit/marketing/FeatureCard.astro';
 import MarketingFooter from '@closedwhu/luotopia-webkit/marketing/Footer.astro';
+import {
+  DEMO_DEFAULT_LOCALE,
+  DEMO_FALLBACK_LOCALE_COOKIES,
+  DEMO_LEGACY_MARKETING_THEME_KEY,
+  DEMO_LOCALES,
+  DEMO_LOCALE_COOKIE,
+  DEMO_LOCALE_STORAGE_KEY,
+  DEMO_THEME_COOKIE,
+  DEMO_THEME_STORAGE_KEY,
+  MARKETING_DICTIONARIES,
+} from '../../../i18n';
 import { getBuildInfo } from '../../../lib/build-info';
 
 const build = getBuildInfo();
+const m = MARKETING_DICTIONARIES[DEMO_DEFAULT_LOCALE];
+const localeEntries = DEMO_LOCALES.map((item) => [item.value, item.dir ?? '']);
+const localeCookies = [DEMO_LOCALE_COOKIE, ...DEMO_FALLBACK_LOCALE_COOKIES];
 ---
 <!doctype html>
-<html lang="en">
+<html lang={DEMO_DEFAULT_LOCALE}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <title>Marketing Surfaces · Luotopia WebKit</title>
-  <script is:inline>
+  <title>{m.pageTitle}</title>
+  <script
+    is:inline
+    define:vars={{
+      themeKey: DEMO_THEME_STORAGE_KEY,
+      legacyThemeKey: DEMO_LEGACY_MARKETING_THEME_KEY,
+      themeCookie: DEMO_THEME_COOKIE,
+      localeKey: DEMO_LOCALE_STORAGE_KEY,
+      localeCookies,
+      localeEntries,
+      defaultLocale: DEMO_DEFAULT_LOCALE,
+    }}
+  >
     (() => {
       try {
-        const saved = localStorage.getItem('webkit.marketing.theme');
-        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.classList.toggle('dark', dark);
+        const root = document.documentElement;
+        const readCookie = (name) => {
+          if (!name) return '';
+          const prefix = name + '=';
+          const hit = document.cookie.split(/;\s*/).find((p) => p.startsWith(prefix));
+          if (!hit) return '';
+          try {
+            return decodeURIComponent(hit.slice(prefix.length));
+          } catch {
+            return hit.slice(prefix.length);
+          }
+        };
+        const writeCookie = (name, val) => {
+          if (!name) return;
+          const secure = location.protocol === 'https:' ? '; Secure' : '';
+          document.cookie =
+            name + '=' + encodeURIComponent(val) + '; Path=/; Max-Age=31536000; SameSite=Lax' + secure;
+        };
+
+        let rawTheme = '';
+        try {
+          rawTheme = localStorage.getItem(themeKey) || '';
+        } catch {}
+        if (!rawTheme) rawTheme = readCookie(themeCookie);
+        if (!rawTheme) {
+          let legacy = '';
+          try {
+            legacy = localStorage.getItem(legacyThemeKey) || '';
+          } catch {}
+          if (legacy === 'dark' || legacy === 'light') {
+            rawTheme = legacy;
+            try {
+              localStorage.setItem(themeKey, legacy);
+              localStorage.removeItem(legacyThemeKey);
+            } catch {}
+            writeCookie(themeCookie, legacy);
+          }
+        }
+        if (rawTheme === 'system') rawTheme = 'auto';
+        const pref =
+          rawTheme === 'light' || rawTheme === 'dark' || rawTheme === 'auto' ? rawTheme : 'auto';
+        const resolved =
+          pref === 'auto'
+            ? window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+            : pref;
+        root.dataset.theme = resolved;
+        root.dataset.themePreference = pref;
+        root.classList.toggle('dark', resolved === 'dark');
+        root.style.colorScheme = resolved;
+
+        const values = localeEntries.map((entry) => entry[0]);
+        const matchLocale = (raw) => {
+          if (!raw || !values.length) return '';
+          const tag = String(raw).trim().replace(/_/g, '-');
+          const lo = tag.toLowerCase();
+          for (let i = 0; i < values.length; i++) {
+            if (values[i].toLowerCase() === lo) return values[i];
+          }
+          if (/^zh-(hant|tw|hk|mo)/.test(lo)) return 'zh-Hant';
+          if (lo === 'zh' || /^zh-(hans|cn|sg|my)/.test(lo)) return 'zh-Hans';
+          const seg = lo.split('-');
+          while (seg.length > 1) {
+            seg.pop();
+            const prefix = seg.join('-');
+            for (let i = 0; i < values.length; i++) {
+              if (values[i].toLowerCase() === prefix) return values[i];
+            }
+          }
+          const base = lo.split('-')[0];
+          for (let i = 0; i < values.length; i++) {
+            if (values[i].toLowerCase().split('-')[0] === base) return values[i];
+          }
+          return '';
+        };
+
+        let chosen = '';
+        try {
+          chosen = matchLocale(localStorage.getItem(localeKey));
+        } catch {}
+        for (let i = 0; i < localeCookies.length && !chosen; i++) {
+          chosen = matchLocale(readCookie(localeCookies[i]));
+        }
+        if (!chosen && typeof navigator !== 'undefined') {
+          const nav =
+            Array.isArray(navigator.languages) && navigator.languages.length
+              ? navigator.languages
+              : navigator.language
+                ? [navigator.language]
+                : [];
+          for (let i = 0; i < nav.length && !chosen; i++) {
+            chosen = matchLocale(nav[i]);
+          }
+        }
+        if (!chosen) chosen = defaultLocale;
+        root.lang = chosen;
+        const found = localeEntries.find((entry) => entry[0] === chosen);
+        if (found && found[1]) root.dir = found[1];
+        else root.removeAttribute('dir');
       } catch {}
     })();
   </script>
 </head>
 <body class="min-h-screen flex flex-col">
   <AuroraBackground />
-  <header class="absolute top-4 inset-x-4 z-10 mx-auto max-w-content glass flex items-center justify-between rounded-card px-5 py-3">
-    <div class="flex items-center gap-4">
-      <a class="text-title-medium text-primary hover:underline underline-offset-4" href="/">Luotopia WebKit</a>
-      <a class="text-label-large text-on-surface-variant hover:text-primary no-underline" href="/design/">Design Tokens</a>
+  <header class="absolute top-4 inset-x-4 z-20 mx-auto max-w-content glass flex items-center justify-between gap-2 rounded-card px-3.5 sm:px-5 py-2.5 sm:py-3">
+    <div class="min-w-0 flex items-center gap-3 sm:gap-4">
+      <a class="text-title-medium text-primary hover:underline underline-offset-4 truncate" href="/" translate="no">Luotopia WebKit</a>
+      <a class="hidden sm:inline text-label-large text-on-surface-variant hover:text-primary no-underline whitespace-nowrap" href="/design/" data-i18n="designTokens">{m.designTokens}</a>
     </div>
-    <button type="button" class="state-layer lt-inset-raised rounded-full px-4 py-2 text-label-large cursor-pointer border-0" aria-pressed="false" data-theme-toggle>Dark mode</button>
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="mkt-lang" data-lang-root>
+        <button
+          type="button"
+          class="state-layer lt-inset-raised rounded-full px-2.5 sm:px-3.5 py-2 min-h-[36px] min-w-[36px] inline-flex items-center justify-center gap-1.5 text-label-large text-on-surface cursor-pointer border-0"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-controls="mkt-lang-listbox"
+          aria-label={m.languageAria}
+          data-lang-trigger
+        >
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2Q4 12 12 22Q20 12 12 2" />
+          </svg>
+          <span class="hidden sm:inline mkt-lang-current" data-lang-current>{DEMO_LOCALES[0].label}</span>
+          <svg class="hidden sm:inline" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+        </button>
+        <div
+          id="mkt-lang-listbox"
+          role="listbox"
+          aria-label={m.languageAria}
+          class="mkt-lang-panel rounded-nested"
+          hidden
+          data-lang-panel
+        >
+          <div class="mkt-lang-scroll lt-scroll-y">
+            {
+              DEMO_LOCALES.map((loc) => (
+                <button
+                  type="button"
+                  role="option"
+                  class="mkt-lang-option state-layer text-body-medium cursor-pointer border-0 bg-transparent"
+                  lang={loc.value}
+                  dir={loc.dir}
+                  aria-selected={loc.value === DEMO_DEFAULT_LOCALE ? 'true' : 'false'}
+                  data-lang-option={loc.value}
+                >
+                  <span>{loc.label}</span>
+                  <span class="mkt-lang-dot" aria-hidden="true" />
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="state-layer lt-inset-raised rounded-full px-2.5 sm:px-3.5 py-2 min-h-[36px] min-w-[36px] inline-flex items-center justify-center gap-1.5 text-label-large text-on-surface cursor-pointer border-0"
+        aria-label={m.darkMode}
+        data-theme-toggle
+      >
+        <svg class="dark:hidden" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 3a9 9 0 1 0 11 11A8 8 0 0 1 10 3Z" />
+        </svg>
+        <svg class="hidden dark:block" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+        </svg>
+        <span class="hidden sm:inline" data-theme-label>{m.darkMode}</span>
+      </button>
+    </div>
   </header>
+
   <main class="relative">
-    <Hero heroWords={['WebKit']} tail="Marketing" href="#surfaces" scrollHint="View surfaces">
-      <Fragment slot="subtitle">Aurora backgrounds and glass surface components for Astro marketing pages, with zero React runtime.</Fragment>
+    <Hero heroWords={[m.heroWord]} tail={m.heroTail} href="#surfaces" scrollHint={m.scrollHint}>
+      <Fragment slot="subtitle"><span data-i18n="subtitle">{m.subtitle}</span></Fragment>
       <Actions primaryHref="#surfaces" secondaryHref="/design/" variant="hero">
-        <Fragment slot="primary">View surfaces</Fragment>
-        <Fragment slot="secondary">Design Tokens</Fragment>
+        <Fragment slot="primary"><span data-i18n="primaryCta">{m.primaryCta}</span></Fragment>
+        <Fragment slot="secondary"><span data-i18n="secondaryCta">{m.secondaryCta}</span></Fragment>
       </Actions>
     </Hero>
-    <section id="surfaces" tabindex="-1" aria-label="Surfaces" class="mx-auto max-w-content px-4 py-24 grid gap-5 sm:grid-cols-2">
-      <FeatureCard title="Scene Light" description="Tracks pointer position across glass cards to render directional edge highlights."><span slot="icon" aria-hidden="true">◇</span></FeatureCard>
-      <FeatureCard title="Light, Dark & Reduced Transparency" description="Adapts aurora contrast across light and dark themes, falling back to opaque surfaces when Reduce Transparency is enabled."><span slot="icon" aria-hidden="true">◐</span></FeatureCard>
+    <section id="surfaces" tabindex="-1" aria-label={m.surfacesAria} class="mx-auto max-w-content px-4 py-24 grid gap-5 sm:grid-cols-2">
+      <FeatureCard title={m.feature1Title} description={m.feature1Desc}><span slot="icon" aria-hidden="true">◇</span></FeatureCard>
+      <FeatureCard title={m.feature2Title} description={m.feature2Desc}><span slot="icon" aria-hidden="true">◐</span></FeatureCard>
     </section>
   </main>
+
   <MarketingFooter
     nav={[
-      { href: '/', label: 'Components' },
-      { href: '/design/', label: 'Design Tokens' },
-      { href: '#surfaces', label: 'Marketing Surfaces' },
+      { href: '/', label: m.navComponents },
+      { href: '/design/', label: m.navDesignTokens },
+      { href: '#surfaces', label: m.navMarketingSurfaces },
     ]}
     resources={[
-      { href: 'https://github.com/ClosedWHU/Luotopia-WebKit', label: 'GitHub Repository', external: true },
-      { href: 'https://www.npmjs.com/package/@closedwhu/luotopia-webkit', label: 'npm Package', external: true },
-      { href: 'https://www.whu.sb', label: 'Luotopia Homepage', external: true },
+      { href: 'https://github.com/ClosedWHU/Luotopia-WebKit', label: m.resGithub, external: true },
+      { href: 'https://www.npmjs.com/package/@closedwhu/luotopia-webkit', label: m.resNpm, external: true },
+      { href: 'https://www.whu.sb', label: m.resHomepage, external: true },
     ]}
   >
-    <Fragment slot="brand">Luotopia WebKit</Fragment>
-    <Fragment slot="tagline">Aurora backgrounds and glass surface components for Astro marketing pages.</Fragment>
-    <Fragment slot="nav-heading">Documentation</Fragment>
-    <Fragment slot="resources-heading">Resources</Fragment>
+    <Fragment slot="brand"><span translate="no">Luotopia WebKit</span></Fragment>
+    <Fragment slot="tagline"><span data-i18n="footerTagline">{m.footerTagline}</span></Fragment>
+    <Fragment slot="nav-heading"><span data-i18n="footerNavHeading">{m.footerNavHeading}</span></Fragment>
+    <Fragment slot="resources-heading"><span data-i18n="footerResourcesHeading">{m.footerResourcesHeading}</span></Fragment>
     <Fragment slot="metadata">
       <p class="space-y-1 sm:space-y-0" lang="en">
         <span class="block sm:inline">&copy; {build.year} Made with ❤ by ClosedWHU Team</span>
         <span class="hidden mx-1.5 sm:inline" aria-hidden="true">·</span>
         <span class="block sm:inline">Code <a href="https://github.com/ClosedWHU/Luotopia-WebKit/blob/main/LICENSE" class="underline hover:text-primary transition-colors" target="_blank" rel="noopener noreferrer">MIT</a></span>
         <span class="hidden mx-1.5 sm:inline" aria-hidden="true">·</span>
-        <span class="block sm:inline" data-build-meta><a href={build.commitUrl} class="underline hover:text-primary transition-colors" target="_blank" rel="noopener noreferrer">Commit <span class="font-mono" translate="no">{build.shortHash}</span></a> built at <time class="tabular-nums" datetime={build.builtAtIso}>{build.builtAt} UTC+8</time></span>
+        <span class="block sm:inline" data-build-meta><a href={build.commitUrl} class="underline hover:text-primary transition-colors" target="_blank" rel="noopener noreferrer">Commit <span class="font-mono" translate="no">{build.shortHash}</span></a> built at <time class="tabular-nums" dir="ltr" datetime={build.builtAtIso}>{build.builtAt} UTC+8</time></span>
       </p>
     </Fragment>
   </MarketingFooter>
+
+  <script
+    is:inline
+    define:vars={{
+      dictionaries: MARKETING_DICTIONARIES,
+      locales: DEMO_LOCALES,
+      defaultLocale: DEMO_DEFAULT_LOCALE,
+      themeKey: DEMO_THEME_STORAGE_KEY,
+      legacyThemeKey: DEMO_LEGACY_MARKETING_THEME_KEY,
+      themeCookie: DEMO_THEME_COOKIE,
+      localeKey: DEMO_LOCALE_STORAGE_KEY,
+      localeCookie: DEMO_LOCALE_COOKIE,
+    }}
+  >
+    (() => {
+      const root = document.documentElement;
+      const themeBtn = document.querySelector('[data-theme-toggle]');
+      const themeLabelEl = document.querySelector('[data-theme-label]');
+      const langRoot = document.querySelector('[data-lang-root]');
+      const langTrigger = document.querySelector('[data-lang-trigger]');
+      const langCurrent = document.querySelector('[data-lang-current]');
+      const langPanel = document.querySelector('[data-lang-panel]');
+      const langOptions = Array.from(document.querySelectorAll('[data-lang-option]'));
+
+      const writeCookie = (name, val) => {
+        try {
+          const secure = location.protocol === 'https:' ? '; Secure' : '';
+          document.cookie =
+            name + '=' + encodeURIComponent(val) + '; Path=/; Max-Age=31536000; SameSite=Lax' + secure;
+        } catch {}
+      };
+
+      let activeLocale = dictionaries[root.lang] ? root.lang : defaultLocale;
+
+      const syncThemeUi = () => {
+        const isDark = root.classList.contains('dark');
+        const copy = dictionaries[activeLocale] || dictionaries[defaultLocale];
+        const nextActionLabel = isDark ? copy.lightMode : copy.darkMode;
+        if (themeLabelEl) themeLabelEl.textContent = nextActionLabel;
+        if (themeBtn) {
+          themeBtn.setAttribute('aria-label', nextActionLabel);
+        }
+      };
+
+      const applyLocale = (code, persist) => {
+        const resolved = dictionaries[code] ? code : defaultLocale;
+        activeLocale = resolved;
+        const meta = locales.find((item) => item.value === resolved) || locales[0];
+        const copy = dictionaries[resolved];
+
+        root.lang = resolved;
+        if (meta && meta.dir) root.dir = meta.dir;
+        else root.removeAttribute('dir');
+
+        document.title = copy.pageTitle;
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (key && typeof copy[key] === 'string') {
+            el.textContent = copy[key];
+          }
+        });
+
+        const heroWordEl = document.querySelector('.lt-hero-title .lt-word');
+        if (heroWordEl) heroWordEl.textContent = copy.heroWord;
+        const heroTailEl = document.querySelector('.lt-hero-title .lt-hero-accent');
+        if (heroTailEl) heroTailEl.textContent = copy.heroTail;
+        const scrollHintEl = document.querySelector('.lt-scroll-hint');
+        if (scrollHintEl) scrollHintEl.setAttribute('aria-label', copy.scrollHint);
+
+        const surfacesEl = document.getElementById('surfaces');
+        if (surfacesEl) {
+          surfacesEl.setAttribute('aria-label', copy.surfacesAria);
+          const cards = surfacesEl.querySelectorAll(':scope > div');
+          if (cards[0]) {
+            const h3 = cards[0].querySelector('h3');
+            const p = cards[0].querySelector('p');
+            if (h3) h3.textContent = copy.feature1Title;
+            if (p) p.textContent = copy.feature1Desc;
+          }
+          if (cards[1]) {
+            const h3 = cards[1].querySelector('h3');
+            const p = cards[1].querySelector('p');
+            if (h3) h3.textContent = copy.feature2Title;
+            if (p) p.textContent = copy.feature2Desc;
+          }
+        }
+
+        const footerLinks = document.querySelectorAll('footer a.lt-footer-link');
+        footerLinks.forEach((link) => {
+          const href = link.getAttribute('href') || '';
+          if (href === '/') link.textContent = copy.navComponents;
+          else if (href === '/design/') link.textContent = copy.navDesignTokens;
+          else if (href.endsWith('surfaces')) link.textContent = copy.navMarketingSurfaces;
+          else if (href.includes('github.com')) link.textContent = copy.resGithub;
+          else if (href.includes('npmjs.com')) link.textContent = copy.resNpm;
+          else if (href.includes('whu.sb')) link.textContent = copy.resHomepage;
+        });
+
+        if (langCurrent && meta) {
+          langCurrent.textContent = meta.label;
+          langCurrent.setAttribute('lang', meta.value);
+          if (meta.dir) langCurrent.setAttribute('dir', meta.dir);
+          else langCurrent.removeAttribute('dir');
+        }
+        if (langTrigger && meta) {
+          langTrigger.setAttribute('aria-label', copy.languageAria + ': ' + meta.label);
+        }
+        if (langPanel) {
+          langPanel.setAttribute('aria-label', copy.languageAria);
+        }
+        langOptions.forEach((opt) => {
+          const optCode = opt.getAttribute('data-lang-option');
+          opt.setAttribute('aria-selected', String(optCode === resolved));
+        });
+
+        syncThemeUi();
+
+        if (persist) {
+          try {
+            localStorage.setItem(localeKey, resolved);
+          } catch {}
+          writeCookie(localeCookie, resolved);
+        }
+      };
+
+      const setMenuOpen = (open, restoreFocus) => {
+        if (!langPanel || !langTrigger) return;
+        if (open) {
+          langPanel.removeAttribute('hidden');
+          langTrigger.setAttribute('aria-expanded', 'true');
+          const selected =
+            langOptions.find((o) => o.getAttribute('aria-selected') === 'true') || langOptions[0];
+          if (selected) selected.focus({ preventScroll: true });
+        } else {
+          langPanel.setAttribute('hidden', '');
+          langTrigger.setAttribute('aria-expanded', 'false');
+          if (restoreFocus) langTrigger.focus({ preventScroll: true });
+        }
+      };
+
+      applyLocale(activeLocale, false);
+
+      if (langTrigger && langPanel) {
+        langTrigger.addEventListener('click', () => {
+          const isOpen = !langPanel.hasAttribute('hidden');
+          setMenuOpen(!isOpen, false);
+        });
+        langTrigger.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            setMenuOpen(true, false);
+          }
+        });
+        langPanel.addEventListener('keydown', (e) => {
+          const idx = langOptions.indexOf(document.activeElement);
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            setMenuOpen(false, true);
+          } else if (e.key === 'Tab') {
+            setMenuOpen(false, false);
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            const next = langOptions[(idx + 1) % langOptions.length];
+            if (next) next.focus({ preventScroll: true });
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            const prev = langOptions[(idx - 1 + langOptions.length) % langOptions.length];
+            if (prev) prev.focus({ preventScroll: true });
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            if (langOptions[0]) langOptions[0].focus({ preventScroll: true });
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            const last = langOptions[langOptions.length - 1];
+            if (last) last.focus({ preventScroll: true });
+          }
+        });
+        langOptions.forEach((opt) => {
+          opt.addEventListener('click', () => {
+            const nextCode = opt.getAttribute('data-lang-option');
+            if (nextCode) applyLocale(nextCode, true);
+            setMenuOpen(false, true);
+          });
+        });
+        document.addEventListener('pointerdown', (e) => {
+          if (langPanel.hasAttribute('hidden')) return;
+          if (langRoot && e.target instanceof Node && !langRoot.contains(e.target)) {
+            setMenuOpen(false, false);
+          }
+        });
+      }
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const nextDark = root.classList.toggle('dark');
+          const nextTheme = nextDark ? 'dark' : 'light';
+          root.dataset.theme = nextTheme;
+          root.dataset.themePreference = nextTheme;
+          root.style.colorScheme = nextTheme;
+          syncThemeUi();
+          try {
+            localStorage.setItem(themeKey, nextTheme);
+            localStorage.removeItem(legacyThemeKey);
+          } catch {}
+          writeCookie(themeCookie, nextTheme);
+        });
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === localeKey && e.newValue) {
+          applyLocale(e.newValue, false);
+        } else if (e.key === themeKey && e.newValue) {
+          const pref = e.newValue === 'system' ? 'auto' : e.newValue;
+          const dark =
+            pref === 'auto'
+              ? window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              : pref === 'dark';
+          root.classList.toggle('dark', dark);
+          root.dataset.theme = dark ? 'dark' : 'light';
+          root.dataset.themePreference = pref;
+          root.style.colorScheme = dark ? 'dark' : 'light';
+          syncThemeUi();
+        }
+      });
+    })();
+  </script>
+
   <script>
     import { setupGlassLight, setupReveals } from '@closedwhu/luotopia-webkit/marketing';
-    const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
-    const root = document.documentElement;
-    function syncLabel(isDark: boolean) {
-      toggle.setAttribute('aria-pressed', String(isDark));
-    }
-    syncLabel(root.classList.contains('dark'));
-    toggle.addEventListener('click', () => {
-      const next = root.classList.toggle('dark');
-      syncLabel(next);
-      try { localStorage.setItem('webkit.marketing.theme', next ? 'dark' : 'light'); } catch {}
-    });
     setupGlassLight(new AbortController().signal);
     setupReveals(matchMedia('(prefers-reduced-motion: reduce)').matches);
   </script>
 </body>
 </html>
+
+<style>
+  .mkt-lang {
+    position: relative;
+  }
+
+  .mkt-lang-current {
+    max-width: 7.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mkt-lang-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 60;
+    min-width: 11rem;
+    overflow: hidden;
+    background-color: var(--lt-color-surface);
+    color: var(--lt-color-on-surface);
+    border: 1px solid var(--lt-color-outline-variant);
+    box-shadow: var(--lt-shadow-glass-raised);
+  }
+
+  [dir='rtl'] .mkt-lang-panel {
+    right: auto;
+    left: 0;
+  }
+
+  .mkt-lang-panel[hidden] {
+    display: none;
+  }
+
+  .mkt-lang-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    max-height: calc(100vh - 104px);
+    max-height: calc(100dvh - 104px);
+    overflow-y: auto;
+  }
+
+  .mkt-lang-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: var(--lt-radius-md);
+    color: var(--lt-color-on-surface-variant);
+    text-align: start;
+    transition: color var(--lt-duration-fast) var(--lt-ease-standard);
+  }
+
+  .mkt-lang-option[aria-selected='true'] {
+    color: var(--lt-color-primary);
+    font-weight: 500;
+  }
+
+  .mkt-lang-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--lt-radius-full);
+    background-color: transparent;
+    flex: none;
+  }
+
+  .mkt-lang-option[aria-selected='true'] .mkt-lang-dot {
+    background-color: currentColor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mkt-lang-option {
+      transition: none;
+    }
+  }
+</style>

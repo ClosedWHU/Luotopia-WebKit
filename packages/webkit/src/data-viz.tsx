@@ -81,6 +81,7 @@ export interface ScoreHeroProps extends Omit<ComponentProps<'div'>, 'title'> {
   subtitle?: ReactNode;
   badge?: ReactNode;
   emptyLabel?: ReactNode;
+  ratingLabel?: string;
   size?: 'sm' | 'md' | 'lg';
 }
 
@@ -92,6 +93,7 @@ export function ScoreHero({
   subtitle,
   badge,
   emptyLabel = '—',
+  ratingLabel,
   size = 'md',
   className,
   ...props
@@ -117,6 +119,7 @@ export function ScoreHero({
             value={hasScore ? score : 0}
             max={maxScore}
             size={size === 'lg' ? 'lg' : size === 'sm' ? 'sm' : 'md'}
+            aria-label={ratingLabel}
           />
           {badge}
         </div>
